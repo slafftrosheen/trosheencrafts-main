@@ -54,3 +54,9 @@ Migration `0020_daugavpils.sql` appends the five designs and the preset at `/con
 The initial five-piece request totals €92 with soy wax and no scent. This is a provisional quote. Review prices and physical samples before fulfilment. The Ø55 × 46 mm candle insert shown in the preview is a visual reference. Require physical fit, candle and heat tests before offering a working candle. The master mould creates only the shell.
 
 If a preset is hidden, check the published size range, availability of all five pieces, the black and natural white finishes, soy wax and the unscented option. The migration keeps existing shop settings. To withdraw the collection, disable the preset and the five pieces in Admin. Keep past order snapshots intact.
+
+## Daugavpils and Tu un es
+
+Apply `0021_valentine_and_daugavpils.sql` after 0020. It updates only matching, unchanged Daugavpils defaults in each language and imports the five Valentine designs and preset. The Daugavpils tray is unchanged. The other four designs now feature Church Hill, the Dvinsk arch, the fortress and a lattice bridge. Their asset URLs are stable, so allow for the one-hour Nginx cache when checking updates.
+
+Open `/constructor?set=valentine` for Tu un es. It uses natural white, pink, soy wax and an unscented insert. The initial €92 is a provisional request price. Review it in Admin before accepting requests. As with Daugavpils, check physical casts, card retention and candle performance before production. To withdraw the seasonal offering, disable the preset and the five pieces in Admin.

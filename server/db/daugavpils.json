@@ -72,15 +72,15 @@
       "cents": 2400,
       "group": "light",
       "detail": {
-        "en": "Twisting flutes rise to a wave-shaped rim around a removable candle insert. Choose the wax and scent.",
-        "lv": "Vītās rievas paceļas līdz viļņotai malai ap izņemamu sveci. Izvēlies vasku un aromātu.",
-        "ru": "Витые складки поднимаются к волнистому краю вокруг сменной свечи. Выберите воск и аромат.",
-        "pl": "Spiralne żłobienia biegną ku falistej krawędzi wokół wymiennego wkładu. Wybierz wosk i zapach.",
-        "uk": "Кручені складки підіймаються до хвилястого краю навколо змінної свічки. Виберіть віск і аромат."
+        "en": "The spires and domes of Church Hill rise above two lines of the Daugava. Choose wax and scent for the removable candle.",
+        "lv": "Baznīcu kalna smailes un kupoli paceļas virs divām Daugavas viļņu līnijām. Izvēlies vasku un aromātu izņemamai svecei.",
+        "ru": "Шпили и купола Церковной горки возвышаются над двумя волнами Даугавы. Выберите воск и аромат для сменной свечи.",
+        "pl": "Wieże i kopuły Wzgórza Kościelnego wznoszą się nad falami Dźwiny. Wybierz wosk i zapach do wymiennego wkładu.",
+        "uk": "Шпилі та куполи Церковної гірки височіють над хвилями Даугави. Оберіть віск та аромат для змінної свічки."
       },
       "size": [
         81.14,
-        81.14,
+        81.26,
         76.64
       ],
       "model": "/sets/49_Dinaburga.glb",
@@ -109,11 +109,11 @@
       "cents": 1400,
       "group": "desk",
       "detail": {
-        "en": "A single open span echoes the arches of Daugavpils fortress. Slip a photo or postcard into the angled slot.",
-        "lv": "Viena atvērta arka atgādina Daugavpils cietokšņa vārtus. Ievieto foto vai pastkarti slīpajā gropē.",
-        "ru": "Открытая арка напоминает ворота Даугавпилсской крепости. Вставьте фото или открытку в наклонный паз.",
-        "pl": "Otwarty łuk nawiązuje do bram twierdzy w Dyneburgu. Wsuń zdjęcie lub pocztówkę w ukośną szczelinę.",
-        "uk": "Відкрита арка нагадує браму Даугавпілської фортеці. Вставте фото чи листівку в похилий паз."
+        "en": "Dvinsk follows the stonework of a fortress arch. The slot holds a photograph or postcard.",
+        "lv": "Uz cietokšņa vārtu arkas lasāms pilsētas senais nosaukums Dvinsk. Gropē ieliec foto vai pastkarti.",
+        "ru": "Надпись Dvinsk повторяет изгиб крепостной арки. Вставьте в паз фотографию или открытку.",
+        "pl": "Napis Dvinsk biegnie wzdłuż łuku bramy twierdzy. Wsuń zdjęcie lub pocztówkę w szczelinę.",
+        "uk": "Напис Dvinsk повторює вигин фортечної арки. Вставте у паз світлину чи листівку."
       },
       "size": [
         77.0,
@@ -146,11 +146,11 @@
       "cents": 1200,
       "group": "gift",
       "detail": {
-        "en": "Four soft folds recall the turns of the ramparts around a small hollow for rings and earrings.",
-        "lv": "Četras mīkstas krokas ap iedobi gredzeniem un auskariem atgādina cietokšņa vaļņu līkumus.",
-        "ru": "Четыре плавные складки вокруг углубления для колец и серёг напоминают повороты крепостных валов.",
-        "pl": "Cztery miękkie fałdy wokół wgłębienia na pierścionki i kolczyki przypominają załamania wałów twierdzy.",
-        "uk": "Чотири плавні складки навколо заглиблення для каблучок і сережок нагадують вигини фортечних валів."
+        "en": "A miniature fortress plan surrounds the Trosheen mark inside a folded dish for rings and earrings.",
+        "lv": "Miniatūrs cietokšņa plāns ieskauj Trosheen zīmi trauciņā gredzeniem un auskariem.",
+        "ru": "Стилизованный план крепости окружает знак Trosheen на дне блюдца для колец и серёг.",
+        "pl": "Miniaturowy plan twierdzy otacza znak Trosheen w miseczce na pierścionki i kolczyki.",
+        "uk": "Мініатюрний план фортеці оточує знак Trosheen на дні блюдця для каблучок і сережок."
       },
       "size": [
         73.37,
@@ -183,11 +183,11 @@
       "cents": 1000,
       "group": "home",
       "detail": {
-        "en": "A small curved rest for a house key, shaped by the bends of the Daugava.",
-        "lv": "Neliels trauciņš mājas atslēgai ar Daugavas loku līnijām.",
-        "ru": "Небольшая подставка для ключа повторяет изгибы Даугавы.",
-        "pl": "Mała tacka na klucz do domu, której kształt nawiązuje do zakoli Dźwiny.",
-        "uk": "Невелика підставка для ключа від дому повторює вигини Даугави."
+        "en": "A lattice bridge crosses the Daugava in a small rest for a house key.",
+        "lv": "Nelielā trauciņā mājas atslēgai pār Daugavu stiepjas kopņu tilts.",
+        "ru": "Ферменный мост через Даугаву на небольшой подставке для ключа от дома.",
+        "pl": "Most kratownicowy nad Dźwiną na małej tacce na klucz do domu.",
+        "uk": "Фермовий міст через Даугаву на маленькій таці для ключа від дому."
       },
       "size": [
         84.0,

@@ -1,0 +1,249 @@
+{
+  "pieces": [
+    {
+      "id": "53_TuUnEs",
+      "name": {
+        "en": "Tu un es · Heart tray",
+        "lv": "Tu un es · Sirds paplāte",
+        "ru": "Tu un es · Поднос-сердце",
+        "pl": "Tu un es · Taca w kształcie serca",
+        "uk": "Tu un es · Таця у формі серця"
+      },
+      "active": true,
+      "cents": 3200,
+      "group": "tray",
+      "detail": {
+        "en": "Two fine lines cross this heart-shaped tray. The Latvian inscription Tu un es means You and me.",
+        "lv": "Divas smalkas līnijas krustojas uz sirdsveida paplātes ar vārdiem “Tu un es”.",
+        "ru": "На подносе в форме сердца пересекаются две тонкие линии. Tu un es по-латышски означает «Ты и я».",
+        "pl": "Dwie cienkie linie przecinają się na tacy w kształcie serca. Łotewski napis Tu un es oznacza „Ty i ja”.",
+        "uk": "На таці у формі серця перетинаються дві тонкі лінії. Латиський напис Tu un es означає «Ти і я»."
+      },
+      "size": [
+        226.0,
+        223.84,
+        22.82
+      ],
+      "model": "/sets/53_TuUnEs.glb",
+      "image": "/sets/53_TuUnEs.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [
+        [
+          -50,
+          50
+        ],
+        [
+          50,
+          50
+        ],
+        [
+          -43,
+          -35
+        ],
+        [
+          43,
+          -35
+        ]
+      ],
+      "deck": 7.6,
+      "fits": [
+        "54_Roze",
+        "55_Apskaviens",
+        "56_Sirsnina",
+        "57_Muziba"
+      ]
+    },
+    {
+      "id": "54_Roze",
+      "name": {
+        "en": "Roze · Petal candle",
+        "lv": "Roze · Ziedlapu svece",
+        "ru": "Roze · Свеча с лепестками",
+        "pl": "Roze · Świeca z płatkami róży",
+        "uk": "Roze · Свічка з пелюстками"
+      },
+      "active": true,
+      "cents": 2400,
+      "group": "light",
+      "detail": {
+        "en": "Twisted rose petals curl around a removable candle. Choose a wax and fragrance for your Valentine.",
+        "lv": "Vītas rožu ziedlapas ieskauj izņemamu sveci. Izvēlies vasku un aromātu Valentīndienas dāvanai.",
+        "ru": "Складки лепестков розы обрамляют сменную свечу. Выберите воск и аромат для подарка ко Дню влюблённых.",
+        "pl": "Płatki róży otulają wymienny wkład. Wybierz wosk i zapach na walentynki.",
+        "uk": "Пелюстки троянди огортають змінну свічку. Виберіть віск і аромат для подарунка на День закоханих."
+      },
+      "size": [
+        80.65,
+        80.25,
+        76.77
+      ],
+      "model": "/sets/54_Roze.glb",
+      "image": "/sets/54_Roze.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": true,
+      "waxLevel": 56.55,
+      "waxRadius": 26.4,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "55_Apskaviens",
+      "name": {
+        "en": "Apskāviens · Photo holder",
+        "lv": "Apskāviens · Fotogrāfiju turētājs",
+        "ru": "Apskāviens · Подставка для фото",
+        "pl": "Apskāviens · Stojak na zdjęcie",
+        "uk": "Apskāviens · Підставка для фото"
+      },
+      "active": true,
+      "cents": 1400,
+      "group": "desk",
+      "detail": {
+        "en": "Two faces meet above a small heart. The slanted slot holds a photograph or a love note.",
+        "lv": "Divas sejas satiekas virs mazas sirds. Slīpajā gropē ieliec foto vai mīlestības vēstulīti.",
+        "ru": "Два лица склонились над сердечком. В наклонный паз можно вставить фото или любовную записку.",
+        "pl": "Dwie twarze spotykają się nad serduszkiem. Wsuń zdjęcie lub liścik miłosny w ukośną szczelinę.",
+        "uk": "Два обличчя схилилися над сердечком. Вставте в похилий паз фото чи любовну записку."
+      },
+      "size": [
+        74.19,
+        30.76,
+        59.03
+      ],
+      "model": "/sets/55_Apskaviens.glb",
+      "image": "/sets/55_Apskaviens.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "56_Sirsnina",
+      "name": {
+        "en": "Sirsniņa · Ring dish",
+        "lv": "Sirsniņa · Gredzenu trauciņš",
+        "ru": "Sirsniņa · Блюдце для колец",
+        "pl": "Sirsniņa · Miseczka na pierścionki",
+        "uk": "Sirsniņa · Блюдце для каблучок"
+      },
+      "active": true,
+      "cents": 1200,
+      "group": "gift",
+      "detail": {
+        "en": "A soft heart with a rising edge for a favourite ring or earrings.",
+        "lv": "Sirds ar viegli paceltu maliņu mīļākajam gredzenam vai auskariem.",
+        "ru": "Сердечко с плавно приподнятым краем для любимого кольца или серёг.",
+        "pl": "Serce z lekko uniesionym brzegiem na ulubiony pierścionek lub kolczyki.",
+        "uk": "Сердечко з плавно піднятим краєм для улюбленої каблучки чи сережок."
+      },
+      "size": [
+        70.0,
+        69.95,
+        28.2
+      ],
+      "model": "/sets/56_Sirsnina.glb",
+      "image": "/sets/56_Sirsnina.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "57_Muziba",
+      "name": {
+        "en": "Mūžība · Twin keepsake dish",
+        "lv": "Mūžība · Dubultais rotu trauciņš",
+        "ru": "Mūžība · Двойная подставка для украшений",
+        "pl": "Mūžība · Podwójna tacka na biżuterię",
+        "uk": "Mūžība · Подвійна таця для прикрас"
+      },
+      "active": true,
+      "cents": 1000,
+      "group": "home",
+      "detail": {
+        "en": "Two round hollows share one infinity-shaped outline. A heart marks one side and the Trosheen monogram marks the other.",
+        "lv": "Divi apaļi iedobumi veido bezgalības zīmi. Vienā pusē ir sirds, otrā – Trosheen monogramma.",
+        "ru": "Две выемки образуют знак бесконечности. В одной — сердце, в другой — монограмма Trosheen.",
+        "pl": "Dwa wgłębienia tworzą znak nieskończoności. W jednym jest serce, w drugim monogram Trosheen.",
+        "uk": "Два заглиблення утворюють знак нескінченності. В одному серце, в іншому монограма Trosheen."
+      },
+      "size": [
+        80.0,
+        43.61,
+        16.4
+      ],
+      "model": "/sets/57_Muziba.glb",
+      "image": "/sets/57_Muziba.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    }
+  ],
+  "presets": [
+    {
+      "id": "valentine",
+      "name": {
+        "en": "Tu un es · Valentine’s Day",
+        "lv": "Tu un es · Valentīndiena",
+        "ru": "Tu un es · День влюблённых",
+        "pl": "Tu un es · Walentynki",
+        "uk": "Tu un es · День закоханих"
+      },
+      "image": "/sets/valentine.webp",
+      "active": true,
+      "lines": [
+        {
+          "piece": "53_TuUnEs",
+          "finish": "natural-white"
+        },
+        {
+          "piece": "54_Roze",
+          "finish": "pink",
+          "wax": "soy",
+          "scent": "none"
+        },
+        {
+          "piece": "55_Apskaviens",
+          "finish": "natural-white"
+        },
+        {
+          "piece": "56_Sirsnina",
+          "finish": "natural-white"
+        },
+        {
+          "piece": "57_Muziba",
+          "finish": "pink"
+        }
+      ]
+    }
+  ]
+}

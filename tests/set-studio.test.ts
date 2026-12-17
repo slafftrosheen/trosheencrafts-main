@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
+import valentine from "../server/db/valentine.json";
 import pack from "../server/db/daugavpils.json";
 import seed from "../server/db/baltic-relief.json";
 import {
@@ -77,23 +78,26 @@ test("price modifiers, combination limits and multiple identical pieces", () => 
   assert.equal(resolveLine(cfg, c), undefined);
 });
 
-test("Daugavpils has four deck positions and a multilingual, quotable five-piece preset", () => {
-  const full = studioSchema.parse({
-    ...seed,
-    pieces: [...seed.pieces, ...pack.pieces],
-    presets: [...seed.presets, ...pack.presets],
+for (const collection of [pack, valentine]) {
+  const id = collection.presets[0].id;
+  test(id + " has four deck positions and a multilingual, quotable five-piece preset", () => {
+    const full = studioSchema.parse({
+      ...seed,
+      pieces: [...seed.pieces, ...pack.pieces, ...valentine.pieces],
+      presets: [...seed.presets, ...pack.presets, ...valentine.presets],
+    });
+    const preset = availablePresets(full).find((p) => p.id === id)!;
+    const [tray, ...items] = collection.pieces;
+    assert.equal(tray.seats.length, items.length);
+    assert.deepEqual(tray.fits, items.map((item) => item.id));
+    assert.deepEqual(preset.lines.map((l) => l.piece), collection.pieces.map((p) => p.id));
+    assert.equal(quote(full, { ...sample, lines: preset.lines, cents: 9200 })?.unitPrice, 92);
+    for (const p of collection.pieces) {
+      for (const l of languages) assert.ok(p.detail[l] && p.name[l] && preset.name[l]);
+      const glb = readFileSync("client/public" + p.model);
+      assert.equal(glb.readUInt32LE(8), glb.length);
+      assert.ok(existsSync("client/public" + p.image));
+    }
+    assert.ok(existsSync("client/public" + preset.image));
   });
-  const preset = availablePresets(full).find((p) => p.id === "daugavpils")!;
-  const [tray, ...items] = pack.pieces;
-  assert.equal(tray.seats.length, items.length);
-  assert.deepEqual(tray.fits, items.map((item) => item.id));
-  assert.deepEqual(preset.lines.map((l) => l.piece), pack.pieces.map((p) => p.id));
-  assert.equal(quote(full, { ...sample, lines: preset.lines, cents: 9200 })?.unitPrice, 92);
-  for (const p of pack.pieces) {
-    for (const l of languages) assert.ok(p.detail[l] && p.name[l] && preset.name[l]);
-    const glb = readFileSync("client/public" + p.model);
-    assert.equal(glb.readUInt32LE(8), glb.length);
-    assert.ok(existsSync("client/public" + p.image));
-  }
-  assert.ok(existsSync("client/public" + preset.image));
-});
+}
