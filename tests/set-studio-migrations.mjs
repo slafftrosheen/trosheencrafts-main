@@ -40,7 +40,7 @@ try {
   assert.equal(installed.revision, seed.revision + 2);
   assert.equal(installed.pieces[0].cents, 4567);
   assert.equal(installed.pieces.length, 65);
-  assert.deepEqual(installed.presets.slice(seed.presets.length), [...pack.presets, ...valentine.presets]);
+  assert.deepEqual(installed.presets.slice(seed.presets.length).map(p => p.id), ["daugavpils", "valentine"]);
   await apply("0020_daugavpils.sql");
   await apply(next);
   assert.deepEqual(await current(), installed);
@@ -63,11 +63,37 @@ try {
   const final = await current();
   assert.equal(final.revision, installed.revision + 1);
   assert.equal(final.pieces[0].cents, 4567);
-  assert.deepEqual(final.pieces.slice(seed.pieces.length), [pack, valentine, ...additions].flatMap(c => c.pieces));
-  for (const key of ["finishes", "presets"])
-    assert.deepEqual(final[key], [...installed[key], ...additions.flatMap(c => c[key])]);
+  assert.deepEqual(final.finishes, [...installed.finishes, ...additions.flatMap(c => c.finishes)]);
   await apply(latest);
   assert.deepEqual(await current(), final);
+  const design = "0023_latvia_love.sql";
+  const revised = structuredClone(final);
+  const vase = revised.pieces.find(p => p.id === "60_Cirulis");
+  Object.assign(vase, { active: false, cents: 2111 });
+  vase.name.lv = "Darbnīcas vāze";
+  revised.presets.reverse();
+  revised.presets.find(k => k.id === "valentine").lines[0].finish = "malachite";
+  await pg.query("UPDATE set_studio SET value=$1", [JSON.stringify(revised)]);
+  await apply(design);
+  const preserved = await current();
+  const updated = preserved.pieces.find(p => p.id === vase.id);
+  assert.equal(updated.name.lv, vase.name.lv);
+  assert.equal(updated.name.en, additions[0].pieces[2].name.en);
+  assert.equal(updated.active, false);
+  assert.equal(updated.cents, 2111);
+  assert.deepEqual(preserved.presets.map(k => k.id), revised.presets.map(k => k.id));
+  assert.equal(preserved.presets.find(k => k.id === "valentine").lines[0].finish, "malachite");
+  await pg.query("UPDATE set_studio SET value=$1", [JSON.stringify(final)]);
+  await apply(design);
+  const release = await current();
+  assert.equal(release.revision, final.revision + 1);
+  assert.equal(release.pieces[0].cents, 4567);
+  assert.deepEqual(release.pieces.slice(seed.pieces.length), [pack, valentine, ...additions].flatMap(c => c.pieces));
+  assert.deepEqual(release.presets, [
+    ...additions[0].presets, ...valentine.presets, ...pack.presets, ...additions[1].presets, ...seed.presets,
+  ]);
+  await apply(design);
+  assert.deepEqual(await current(), release);
   await pg.exec(`
  INSERT INTO products(name,slug,price) VALUES('Original','original',8);
  INSERT INTO orders(total_amount,status,shipping_address) VALUES(8,'delivered','{"email":"past@example.com","name":"Earlier"}');

@@ -59,4 +59,16 @@ If a preset is hidden, check the published size range, availability of all five 
 
 Apply `0021_valentine_and_daugavpils.sql` after 0020. It updates only matching, unchanged Daugavpils defaults in each language and imports the five Valentine designs and preset. The Daugavpils tray is unchanged. The other four designs now feature Church Hill, the Dvinsk arch, the fortress and a lattice bridge. Their asset URLs are stable, so allow for the one-hour Nginx cache when checking updates.
 
-Open `/constructor?set=valentine` for Tu un es. It uses natural white, pink, soy wax and an unscented insert. The initial €92 is a provisional request price. Review it in Admin before accepting requests. As with Daugavpils, check physical casts, card retention and candle performance before production. To withdraw the seasonal offering, disable the preset and the five pieces in Admin.
+## Raksti, Orbīta and the revised love set
+
+Apply `0022_raksti_orbita.sql` and then `0023_latvia_love.sql` through the normal migration runner. The first adds eight pieces, the Raksti and Orbīta presets, carmine and amber finishes, and updated helpers for Daugavpils and Tu un es. The second updates each matching default field and each unchanged preset composition. It preserves custom prices, visibility, edited translations and custom preset order. Older internal IDs still identify pieces in saved selections and orders. Keep those IDs when editing the catalogue.
+
+With the original preset order, Raksti now leads the store and Tu un es appears on the homepage. Search the store by set name or open a collection directly.
+
+- `/constructor?set=raksti` includes a carmine Latvia tray, a natural white morning star candle and crown vase, and an amber daisy dish for stud earrings.
+- `/constructor?set=valentine` includes a pink tray, a carmine rose candle, a natural white envelope for notes or photos, and a heart keepsake box with a separate rose lid. The GLB mesh `carmine_detail` keeps the seal and rose red when the customer changes the body finish.
+- `/constructor?set=daugavpils` and `/constructor?set=orbita` retain their designs from 0022.
+
+Keep `fits` and `seats` in corresponding order for fitted trays. When both arrays have the same length, the preview assigns each piece its own position regardless of selection order. Extra copies appear beside the tray.
+
+The four-piece Raksti quote is €82 and the five-piece Tu un es quote is €92 with unscented soy wax. Confirm provisional prices in Admin. Check physical casts, lid fit, note retention and candle performance before production. To withdraw a collection, disable the preset and its pieces in Admin. Keep past order snapshots intact.

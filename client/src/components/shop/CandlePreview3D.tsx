@@ -46,9 +46,16 @@ function arrange(objects: T.Group[], parts: ResolvedLine[]) {
   const used = new Set<number>();
   if (tray >= 0) {
     const p = parts[tray].p;
+    // On fitted trays each entry in fits has a matching position. A repeated
+    // piece stands beside the tray if its spot is already occupied.
+    const occupied = new Set<number>();
     parts.forEach(({ p: item }, i) => {
-      if (i === tray || !p.fits.includes(item.id) || used.size >= p.seats.length) return;
-      const [x, y] = p.seats[used.size];
+      const match = p.fits.indexOf(item.id);
+      if (i === tray || match < 0 || used.size >= p.seats.length) return;
+      const seat = p.fits.length === p.seats.length ? match : used.size;
+      if (occupied.has(seat)) return;
+      occupied.add(seat);
+      const [x, y] = p.seats[seat];
       objects[i].position.set(x, p.deck, -y);
       objects[tray].add(objects[i]);
       used.add(i);
@@ -211,7 +218,9 @@ function createViewer(el: HTMLDivElement) {
               ? new T.MeshStandardMaterial({ color: 0xfff4db, side: T.DoubleSide })
               : m.name === "insert"
                 ? new T.MeshStandardMaterial({ color: 0xad8041, metalness: 0.72, roughness: 0.35 })
-                : cast(f, t);
+                : m.name === "carmine_detail"
+                  ? new T.MeshStandardMaterial({ color: 0x922d40, roughness: 0.72 })
+                  : cast(f, t);
       });
       if (w) {
         const wax = new T.Mesh(cylinder, new T.MeshStandardMaterial({ color: w.color }));

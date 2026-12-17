@@ -3,26 +3,26 @@
     {
       "id": "53_TuUnEs",
       "name": {
-        "en": "Tu un es · Heart tray",
-        "lv": "Tu un es · Sirds paplāte",
-        "ru": "Tu un es · Поднос-сердце",
-        "pl": "Tu un es · Taca w kształcie serca",
-        "uk": "Tu un es · Таця у формі серця"
+        "en": "Tu un es · Pearl heart tray",
+        "lv": "Tu un es · Sirds paplāte ar pērlītēm",
+        "ru": "Tu un es · Поднос-сердце с бусинами",
+        "pl": "Tu un es · Taca w kształcie serca z perłowym brzegiem",
+        "uk": "Tu un es · Таця-серце з намистинками"
       },
       "active": true,
       "cents": 3200,
       "group": "tray",
       "detail": {
-        "en": "Two fine lines cross this heart-shaped tray. The Latvian inscription Tu un es means You and me.",
-        "lv": "Divas smalkas līnijas krustojas uz sirdsveida paplātes ar vārdiem “Tu un es”.",
-        "ru": "На подносе в форме сердца пересекаются две тонкие линии. Tu un es по-латышски означает «Ты и я».",
-        "pl": "Dwie cienkie linie przecinają się na tacy w kształcie serca. Łotewski napis Tu un es oznacza „Ty i ja”.",
-        "uk": "На таці у формі серця перетинаються дві тонкі лінії. Латиський напис Tu un es означає «Ти і я»."
+        "en": "A row of cast pearls follows the heart rim. Tu un es means “You and me” in Latvian.",
+        "lv": "Sirds formas maliņu rotā lietu pērlīšu virkne un paplāti grezno vārdi “Tu un es”.",
+        "ru": "Ряд литых бусин повторяет контур сердца. Tu un es по-латышски значит «Ты и я».",
+        "pl": "Rząd odlanych perełek biegnie wzdłuż krawędzi serca. Tu un es po łotewsku znaczy „Ty i ja”.",
+        "uk": "Ряд литих намистинок повторює контур серця. Tu un es латиською означає «Ти і я»."
       },
       "size": [
         226.0,
-        223.84,
-        22.82
+        219.99,
+        22.3
       ],
       "model": "/sets/53_TuUnEs.glb",
       "image": "/sets/53_TuUnEs.webp",
@@ -35,19 +35,19 @@
       "waxRadius": 0,
       "seats": [
         [
-          -50,
-          50
+          -51,
+          47
         ],
         [
-          50,
-          50
+          49,
+          38
         ],
         [
-          -43,
+          -38.5,
           -35
         ],
         [
-          43,
+          38.5,
           -35
         ]
       ],
@@ -62,26 +62,26 @@
     {
       "id": "54_Roze",
       "name": {
-        "en": "Roze · Petal candle",
-        "lv": "Roze · Ziedlapu svece",
-        "ru": "Roze · Свеча с лепестками",
-        "pl": "Roze · Świeca z płatkami róży",
-        "uk": "Roze · Свічка з пелюстками"
+        "en": "Roze · Rose candle",
+        "lv": "Roze · Rozes svece",
+        "ru": "Roze · Свеча-роза",
+        "pl": "Roze · Świeca w kształcie róży",
+        "uk": "Roze · Свічка-троянда"
       },
       "active": true,
       "cents": 2400,
       "group": "light",
       "detail": {
-        "en": "Twisted rose petals curl around a removable candle. Choose a wax and fragrance for your Valentine.",
-        "lv": "Vītas rožu ziedlapas ieskauj izņemamu sveci. Izvēlies vasku un aromātu Valentīndienas dāvanai.",
-        "ru": "Складки лепестков розы обрамляют сменную свечу. Выберите воск и аромат для подарка ко Дню влюблённых.",
-        "pl": "Płatki róży otulają wymienny wkład. Wybierz wosk i zapach na walentynki.",
-        "uk": "Пелюстки троянди огортають змінну свічку. Виберіть віск і аромат для подарунка на День закоханих."
+        "en": "Six folds spiral up to a petal rim. Choose the wax and scent for the removable candle.",
+        "lv": "Sešas vītas krokas izplaukst ziedlapās. Izņemamajai svecei izvēlies vasku un aromātu.",
+        "ru": "Шесть витых складок раскрываются лепестками. Выберите воск и аромат сменной свечи.",
+        "pl": "Sześć spiralnych fałd rozchyla się jak płatki. Wybierz wosk i zapach wymiennej świecy.",
+        "uk": "Шість закручених складок розкриваються пелюстками. Виберіть віск і аромат змінної свічки."
       },
       "size": [
-        80.65,
-        80.25,
-        76.77
+        82.28,
+        83.4,
+        72.75
       ],
       "model": "/sets/54_Roze.glb",
       "image": "/sets/54_Roze.webp",
@@ -99,29 +99,29 @@
     {
       "id": "55_Apskaviens",
       "name": {
-        "en": "Apskāviens · Embrace sculpture",
-        "lv": "Apskāviens · Skulptūra",
-        "ru": "Apskāviens · Скульптура «Объятие»",
-        "pl": "Apskāviens · Rzeźba Uścisk",
-        "uk": "Apskāviens · Скульптура «Обійми»"
+        "en": "Vēstule · Love note holder",
+        "lv": "Vēstule · Zīmīšu turētājs",
+        "ru": "Vēstule · Подставка для записок",
+        "pl": "Vēstule · Stojak na liścik",
+        "uk": "Vēstule · Тримач для записок"
       },
       "active": true,
       "cents": 1400,
-      "group": "gift",
+      "group": "desk",
       "detail": {
-        "en": "Two profiles lean together. Follow the line of their arms to a tiny heart.",
-        "lv": "Divi profili satuvinās. Roku līnija ved pie mazas sirds.",
-        "ru": "Два профиля склонились друг к другу. Линии рук ведут к маленькому сердцу.",
-        "pl": "Dwa profile zbliżają się do siebie. Linia ramion prowadzi do serduszka.",
-        "uk": "Два профілі схиляються один до одного. Лінії рук ведуть до сердечка."
+        "en": "Slip a note or photograph into the envelope. Its raised heart seal has a hand-painted carmine finish.",
+        "lv": "Ieliec aploksnē zīmīti vai foto. Reljefo sirds zīmogu ar roku krāso karmīnsarkanu.",
+        "ru": "Вставьте записку или фотографию в конверт. Рельефная печать с сердцем вручную окрашена кармином.",
+        "pl": "Wsuń liścik lub zdjęcie do koperty. Wypukła pieczęć z sercem jest ręcznie malowana karminem.",
+        "uk": "Вставте записку або фото в конверт. Рельєфну печатку із серцем вручну пофарбовано карміном."
       },
       "size": [
-        74.19,
-        30.76,
-        59.03
+        76.0,
+        30.25,
+        42.1
       ],
-      "model": "/sets/55_Apskaviens.glb",
-      "image": "/sets/55_Apskaviens.webp",
+      "model": "/sets/55_Vestule.glb",
+      "image": "/sets/55_Vestule.webp",
       "preview": false,
       "finishes": [],
       "waxes": [],
@@ -136,26 +136,26 @@
     {
       "id": "56_Sirsnina",
       "name": {
-        "en": "Sirsniņa · Ring dish",
-        "lv": "Sirsniņa · Gredzenu trauciņš",
-        "ru": "Sirsniņa · Блюдце для колец",
-        "pl": "Sirsniņa · Miseczka na pierścionki",
-        "uk": "Sirsniņa · Блюдце для каблучок"
+        "en": "Sirsniņa · Keepsake box",
+        "lv": "Sirsniņa · Rotu kastīte",
+        "ru": "Sirsniņa · Шкатулка",
+        "pl": "Sirsniņa · Szkatułka",
+        "uk": "Sirsniņa · Скринька"
       },
       "active": true,
       "cents": 1200,
       "group": "gift",
       "detail": {
-        "en": "A soft heart with a rising edge for a favourite ring or earrings.",
-        "lv": "Sirds ar viegli paceltu maliņu mīļākajam gredzenam vai auskariem.",
-        "ru": "Сердечко с плавно приподнятым краем для любимого кольца или серёг.",
-        "pl": "Serce z lekko uniesionym brzegiem na ulubiony pierścionek lub kolczyki.",
-        "uk": "Сердечко з плавно піднятим краєм для улюбленої каблучки чи сережок."
+        "en": "A heart-shaped box for small jewellery. Use it open or add the separate Zieds lid.",
+        "lv": "Sirds formas kastīte mazām rotām. Lieto atvērtu vai pievieno atsevišķo Zieds vāciņu.",
+        "ru": "Шкатулка-сердце для небольших украшений. Используйте открытой или добавьте отдельную крышку Zieds.",
+        "pl": "Szkatułka w kształcie serca na drobną biżuterię. Można dobrać osobną pokrywkę Zieds.",
+        "uk": "Скринька-серце для невеликих прикрас. Використовуйте відкритою або додайте окрему кришку Zieds."
       },
       "size": [
-        70.0,
-        69.95,
-        28.2
+        71.3,
+        69.41,
+        26.5
       ],
       "model": "/sets/56_Sirsnina.glb",
       "image": "/sets/56_Sirsnina.webp",
@@ -173,29 +173,29 @@
     {
       "id": "57_Muziba",
       "name": {
-        "en": "Mūžība · Twin ring spires",
-        "lv": "Mūžība · Divi gredzenu turētāji",
-        "ru": "Mūžība · Парная подставка для колец",
-        "pl": "Mūžība · Podwójny stojak na pierścionki",
-        "uk": "Mūžība · Парна підставка для каблучок"
+        "en": "Zieds · Rose lid",
+        "lv": "Zieds · Vāciņš ar rozi",
+        "ru": "Zieds · Крышка с розой",
+        "pl": "Zieds · Pokrywka z różą",
+        "uk": "Zieds · Кришка з трояндою"
       },
       "active": true,
       "cents": 1000,
-      "group": "home",
+      "group": "gift",
       "detail": {
-        "en": "Two tapering stems lean towards each other on an infinity-shaped base. One for each ring.",
-        "lv": "Divas smailes uz bezgalības zīmes pamatnes liecas viena pret otru. Katra savam gredzenam.",
-        "ru": "Два наклонных конуса на основании в форме знака бесконечности. По одному для каждого кольца.",
-        "pl": "Dwa stożki na podstawie w kształcie znaku nieskończoności pochylają się ku sobie. Po jednym na każdy pierścionek.",
-        "uk": "Два конуси на основі у формі знака нескінченності нахилені один до одного. По одному для кожної каблучки."
+        "en": "A fitted lid for the Sirsniņa box. The rose is cast in relief and hand-painted carmine. The box is a separate piece.",
+        "lv": "Vāciņš Sirsniņa kastītei ar reljefu, ar roku karmīnsarkanu krāsotu rozi. Kastīte ir atsevišķa detaļa.",
+        "ru": "Крышка для шкатулки Sirsniņa с литой розой, вручную окрашенной кармином. Шкатулка идёт отдельно.",
+        "pl": "Pokrywka do szkatułki Sirsniņa z odlaną różą ręcznie malowaną karminem. Szkatułka jest osobnym elementem.",
+        "uk": "Кришка для скриньки Sirsniņa з литою трояндою, вручну пофарбованою карміном. Скринька окремо."
       },
       "size": [
-        78.0,
-        43.15,
-        53.92
+        71.3,
+        69.41,
+        23.66
       ],
-      "model": "/sets/57_Muziba.glb",
-      "image": "/sets/57_Muziba.webp",
+      "model": "/sets/57_Zieds.glb",
+      "image": "/sets/57_Zieds.webp",
       "preview": false,
       "finishes": [],
       "waxes": [],
@@ -223,11 +223,11 @@
       "lines": [
         {
           "piece": "53_TuUnEs",
-          "finish": "natural-white"
+          "finish": "pink"
         },
         {
           "piece": "54_Roze",
-          "finish": "pink",
+          "finish": "carmine",
           "wax": "soy",
           "scent": "none"
         },
@@ -241,7 +241,7 @@
         },
         {
           "piece": "57_Muziba",
-          "finish": "pink"
+          "finish": "natural-white"
         }
       ]
     }

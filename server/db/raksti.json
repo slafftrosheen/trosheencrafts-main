@@ -3,26 +3,26 @@
     {
       "id": "58_Raksti",
       "name": {
-        "en": "Saule · Sun tray",
-        "lv": "Saule · Saules paplāte",
-        "ru": "Saule · Поднос-солнце",
-        "pl": "Saule · Słoneczna taca",
-        "uk": "Saule · Таця-сонце"
+        "en": "Latvija · Map tray",
+        "lv": "Latvija · Latvijas formas paplāte",
+        "ru": "Latvija · Поднос в форме Латвии",
+        "pl": "Latvija · Taca w kształcie Łotwy",
+        "uk": "Latvija · Таця у формі Латвії"
       },
       "active": true,
       "cents": 3200,
       "group": "tray",
       "detail": {
-        "en": "Twelve rising scallops frame the diamonds of a woven belt. A small sun marks the centre.",
-        "lv": "Divpadsmit viļņi apņem austas jostas rombus. Vidū mirdz maza saule.",
-        "ru": "Двенадцать волн обрамляют ромбы тканого пояса. В центре маленькое солнце.",
-        "pl": "Dwanaście fal otacza romby tkanego pasa. Pośrodku świeci małe słońce.",
-        "uk": "Дванадцять хвиль обрамляють ромби тканого пояса. У центрі маленьке сонце."
+        "en": "Follow the coast around the Gulf of Riga. The crown vase sits in Kurzeme, the candle in the east and the daisy between them.",
+        "lv": "Seko Rīgas līča piekrastei. Vainaga vāzīte atrodas Kurzemē, svece austrumos, bet pīpene starp tām.",
+        "ru": "Очертания Рижского залива разделяют вазочку в Курземе и свечу на востоке. Между ними цветёт ромашка.",
+        "pl": "Brzeg Zatoki Ryskiej oddziela wazonik w Kurlandii od świecy na wschodzie. Między nimi kwitnie margerytka.",
+        "uk": "Обриси Ризької затоки відділяють вазочку в Курземе від свічки на сході. Між ними квітне ромашка."
       },
       "size": [
-        226.0,
-        226.0,
-        20.6
+        226.34,
+        148.68,
+        15.3
       ],
       "model": "/sets/58_Raksti.glb",
       "image": "/sets/58_Raksti.webp",
@@ -35,16 +35,16 @@
       "waxRadius": 0,
       "seats": [
         [
-          -48,
-          24
+          48,
+          -3
         ],
         [
-          46,
-          25
+          -66,
+          5
         ],
         [
-          0,
-          -55
+          -11.5,
+          -12
         ]
       ],
       "deck": 7.6,
@@ -57,26 +57,26 @@
     {
       "id": "59_Mals",
       "name": {
-        "en": "Māls · Belt candle",
-        "lv": "Māls · Jostas svece",
-        "ru": "Māls · Свеча с поясом",
-        "pl": "Māls · Świeca z pasem",
-        "uk": "Māls · Свічка з поясом"
+        "en": "Māls · Morning star candle",
+        "lv": "Māls · Ausekļa svece",
+        "ru": "Māls · Свеча с утренней звездой",
+        "pl": "Māls · Świeca z gwiazdą poranną",
+        "uk": "Māls · Свічка з ранковою зіркою"
       },
       "active": true,
       "cents": 2400,
       "group": "light",
       "detail": {
-        "en": "A raised band of lozenges circles a rounded vessel inspired by Latgale pottery. Choose wax and fragrance for the insert.",
-        "lv": "Reljefa rombu josla apvij apaļo trauku, ko iedvesmojusi Latgales keramika. Izvēlies sveces vasku un aromātu.",
-        "ru": "Пояс рельефных ромбов огибает сосуд в духе латгальской керамики. Выберите воск и аромат.",
-        "pl": "Wypukły pas rombów otacza naczynie inspirowane ceramiką Łatgalii. Wybierz wosk i zapach.",
-        "uk": "Пояс рельєфних ромбів огортає посудину в дусі латгальської кераміки. Виберіть віск і аромат."
+        "en": "Stars and diamonds wrap around a softly fluted vessel. Choose wax and fragrance for the removable candle.",
+        "lv": "Ausekļi un rombi apvij rievoto trauku. Izņemamajai svecei izvēlies vasku un aromātu.",
+        "ru": "Звёзды и ромбы украшают рельефный сосуд. Выберите воск и аромат для сменной свечи.",
+        "pl": "Gwiazdy i romby oplatają żłobione naczynie. Wybierz wosk i zapach wymiennej świecy.",
+        "uk": "Зірки й ромби прикрашають рельєфну посудину. Виберіть віск і аромат для змінної свічки."
       },
       "size": [
-        80.1,
-        80.1,
-        71.0
+        77.8,
+        77.8,
+        68.76
       ],
       "model": "/sets/59_Mals.glb",
       "image": "/sets/59_Mals.webp",
@@ -94,29 +94,29 @@
     {
       "id": "60_Cirulis",
       "name": {
-        "en": "Cīrulis · Lark stem holder",
-        "lv": "Cīrulis · Sauso ziedu turētājs",
-        "ru": "Cīrulis · Жаворонок для сухоцвета",
-        "pl": "Cīrulis · Skowronek na suszony kwiat",
-        "uk": "Cīrulis · Жайворонок для сухоцвіту"
+        "en": "Vainags · Crown vase",
+        "lv": "Vainags · Vāzīte",
+        "ru": "Vainags · Вазочка-венок",
+        "pl": "Vainags · Wazonik z wiankiem",
+        "uk": "Vainags · Вазочка-вінок"
       },
       "active": true,
       "cents": 1400,
       "group": "green",
       "detail": {
-        "en": "Slip a dried grass stem into the tail of this little bird. A star sits inside its wing.",
-        "lv": "Ieliec sausu smilgu putniņa astē. Spārnā paslēpta zvaigzne.",
-        "ru": "Вставьте сухой колосок в хвост птички. На крыле спрятана звезда.",
-        "pl": "Wsuń źdźbło suchej trawy w ogon ptaszka. Na skrzydle kryje się gwiazda.",
-        "uk": "Вставте сухий колосок у хвіст пташки. На крилі сховалася зірка."
+        "en": "The folds of a festive skirt rise to a little crown. Slip one dried meadow stem into the neck.",
+        "lv": "Svētku brunču krokas pārtop mazā vainagā. Vāzītē ieliec vienu sausu pļavas smilgu.",
+        "ru": "Складки праздничной юбки переходят в маленький венок. Поставьте в вазочку один сухой колосок.",
+        "pl": "Fałdy odświętnej spódnicy przechodzą w mały wianek. Wstaw do wazonika źdźbło suszonej trawy.",
+        "uk": "Складки святкової спідниці переходять у маленький вінок. Поставте у вазочку один сухий колосок."
       },
       "size": [
-        72.32,
-        34.0,
-        63.96
+        46.8,
+        46.8,
+        79.6
       ],
-      "model": "/sets/60_Cirulis.glb",
-      "image": "/sets/60_Cirulis.webp",
+      "model": "/sets/60_Vainags.glb",
+      "image": "/sets/60_Vainags.webp",
       "preview": false,
       "finishes": [],
       "waxes": [],
@@ -131,29 +131,29 @@
     {
       "id": "61_Cimds",
       "name": {
-        "en": "Cimds · Mitten paperweight",
-        "lv": "Cimds · Papīra prese",
-        "ru": "Cimds · Пресс-папье «Варежка»",
-        "pl": "Cimds · Przycisk do papieru",
-        "uk": "Cimds · Преспап’є «Рукавичка»"
+        "en": "Pīpene · Daisy stud dish",
+        "lv": "Pīpene · Trauciņš auskariem",
+        "ru": "Pīpene · Ромашка для серёг",
+        "pl": "Pīpene · Margerytka na kolczyki",
+        "uk": "Pīpene · Ромашка для сережок"
       },
       "active": true,
       "cents": 1200,
-      "group": "desk",
+      "group": "gift",
       "detail": {
-        "en": "An eight-pointed star and a patterned cuff bring a knitted Latvian mitten to the writing table.",
-        "lv": "Astoņstaru zvaigzne un rakstaina aproce atgādina adītu latviešu dūraini.",
-        "ru": "Восьмиконечная звезда и узорная манжета напоминают латышскую вязаную варежку.",
-        "pl": "Ośmioramienna gwiazda i wzorzysty mankiet przypominają łotewską rękawiczkę z dzianiny.",
-        "uk": "Восьмипроменева зірка й візерункова манжета нагадують латиську в’язану рукавичку."
+        "en": "A tiny meadow daisy with twelve rounded petals and a hollow just big enough for a pair of small studs.",
+        "lv": "Maza pļavas pīpene ar divpadsmit ziedlapiņām un iedobi maziem auskariem.",
+        "ru": "Луговая ромашка с двенадцатью лепестками и углублением для пары маленьких пусет.",
+        "pl": "Łąkowa margerytka o dwunastu płatkach z wgłębieniem na drobne kolczyki.",
+        "uk": "Лугова ромашка з дванадцятьма пелюстками й заглибленням для пари маленьких сережок."
       },
       "size": [
-        54.71,
-        75.54,
-        12.0
+        35.86,
+        35.86,
+        13.64
       ],
-      "model": "/sets/61_Cimds.glb",
-      "image": "/sets/61_Cimds.webp",
+      "model": "/sets/61_Pipene.glb",
+      "image": "/sets/61_Pipene.webp",
       "preview": false,
       "finishes": [],
       "waxes": [],
@@ -181,11 +181,11 @@
       "lines": [
         {
           "piece": "58_Raksti",
-          "finish": "natural-white"
+          "finish": "carmine"
         },
         {
           "piece": "59_Mals",
-          "finish": "carmine",
+          "finish": "natural-white",
           "wax": "soy",
           "scent": "none"
         },
@@ -195,7 +195,7 @@
         },
         {
           "piece": "61_Cimds",
-          "finish": "carmine"
+          "finish": "amber"
         }
       ]
     }

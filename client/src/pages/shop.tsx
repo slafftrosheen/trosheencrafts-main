@@ -1,4 +1,4 @@
-import { SetFeature, SetShelf, useStudio } from "@/components/shop/SetCollection";
+import { matchesCollection, SetFeature, SetShelf, useStudio } from "@/components/shop/SetCollection";
 import { useSetText } from "@/lib/setCopy";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -221,11 +221,12 @@ export default function ShopPage() {
             !savedOnly &&
             (!published.length ||
               (!!search.trim() &&
+                ((chip <= 0 && studio.presets.some((preset) => matchesCollection(preset, search))) ||
                 studio.pieces.some((p) =>
                   (p.name[language] + " " + p.detail[language] + " " + st(p.group))
                     .toLowerCase()
                     .includes(search.trim().toLowerCase()),
-                ))) ? null : (
+                )))) ? null : (
             <>
               <div className="divider" aria-hidden="true">
                 <Ornament name="auseklis" size="sm" draw />
