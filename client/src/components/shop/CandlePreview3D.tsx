@@ -209,7 +209,9 @@ function createViewer(el: HTMLDivElement) {
           m.material =
             m.name === "shade"
               ? new T.MeshStandardMaterial({ color: 0xfff4db, side: T.DoubleSide })
-              : cast(f, t);
+              : m.name === "insert"
+                ? new T.MeshStandardMaterial({ color: 0xad8041, metalness: 0.72, roughness: 0.35 })
+                : cast(f, t);
       });
       if (w) {
         const wax = new T.Mesh(cylinder, new T.MeshStandardMaterial({ color: w.color }));

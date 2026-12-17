@@ -46,3 +46,11 @@ Upload self-contained GLB files with millimetre coordinates, Y up, base at zero 
 ## Checks
 
 Run `npm ci --legacy-peer-deps`, `npm run test:sets`, `node --test tests/*.test.cjs` and `npm run build`. The migration test runs PostgreSQL in memory and does not use a production connection.
+
+## Daugavpils
+
+Migration `0020_daugavpils.sql` appends the five designs and the preset at `/constructor?set=daugavpils`. Existing IDs keep their current values. The document revision advances once when additions are made. The release fixture is `server/db/daugavpils.json`. Future edits belong in Admin.
+
+The initial five-piece request totals €92 with soy wax and no scent. This is a provisional quote. Review prices and physical samples before fulfilment. The Ø55 × 46 mm candle insert shown in the preview is a visual reference. Require physical fit, candle and heat tests before offering a working candle. The master mould creates only the shell.
+
+If a preset is hidden, check the published size range, availability of all five pieces, the black and natural white finishes, soy wax and the unscented option. The migration keeps existing shop settings. To withdraw the collection, disable the preset and the five pieces in Admin. Keep past order snapshots intact.

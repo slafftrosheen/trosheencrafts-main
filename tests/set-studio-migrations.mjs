@@ -14,10 +14,20 @@ const rows = async (q) => (await pg.query(q)).rows;
 const seed = JSON.parse(readFileSync(new URL("../server/db/baltic-relief.json", import.meta.url), "utf8"));
 try {
   await pg.exec("CREATE TABLE _migrations(name text PRIMARY KEY)");
-  for (const f of files) await apply(f);
+  for (const f of files.filter((f) => f < "0020")) await apply(f);
   const current = async () =>
     (await rows("SELECT value FROM set_studio WHERE key='balticReliefStudio'"))[0].value;
   assert.deepEqual(await current(), seed);
+  const pack = JSON.parse(readFileSync(new URL("../server/db/daugavpils.json", import.meta.url), "utf8"));
+  await pg.exec("UPDATE set_studio SET value=jsonb_set(value,'{pieces,0,cents}','4567')");
+  for (const f of files.filter((f) => f >= "0020")) await apply(f);
+  const installed = await current();
+  assert.equal(installed.revision, seed.revision + 1);
+  assert.equal(installed.pieces[0].cents, 4567);
+  assert.deepEqual(installed.pieces.slice(seed.pieces.length), pack.pieces);
+  assert.deepEqual(installed.presets.slice(seed.presets.length), pack.presets);
+  await apply("0020_daugavpils.sql");
+  assert.deepEqual(await current(), installed);
   await pg.exec(`
  INSERT INTO products(name,slug,price) VALUES('Original','original',8);
  INSERT INTO orders(total_amount,status,shipping_address) VALUES(8,'delivered','{"email":"past@example.com","name":"Earlier"}');
