@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import valentine from "../server/db/valentine.json";
+import raksti from "../server/db/raksti.json";
+import orbita from "../server/db/orbita.json";
 import pack from "../server/db/daugavpils.json";
 import seed from "../server/db/baltic-relief.json";
 import {
@@ -78,20 +80,22 @@ test("price modifiers, combination limits and multiple identical pieces", () => 
   assert.equal(resolveLine(cfg, c), undefined);
 });
 
-for (const collection of [pack, valentine]) {
+for (const collection of [pack, valentine, raksti, orbita]) {
   const id = collection.presets[0].id;
-  test(id + " has four deck positions and a multilingual, quotable five-piece preset", () => {
+  test(id + " has matching deck positions and a multilingual, quotable preset", () => {
     const full = studioSchema.parse({
       ...seed,
-      pieces: [...seed.pieces, ...pack.pieces, ...valentine.pieces],
-      presets: [...seed.presets, ...pack.presets, ...valentine.presets],
+      finishes: [...seed.finishes, ...raksti.finishes, ...orbita.finishes],
+      pieces: [...seed.pieces, ...pack.pieces, ...valentine.pieces, ...raksti.pieces, ...orbita.pieces],
+      presets: [...seed.presets, ...pack.presets, ...valentine.presets, ...raksti.presets, ...orbita.presets],
     });
     const preset = availablePresets(full).find((p) => p.id === id)!;
     const [tray, ...items] = collection.pieces;
     assert.equal(tray.seats.length, items.length);
     assert.deepEqual(tray.fits, items.map((item) => item.id));
     assert.deepEqual(preset.lines.map((l) => l.piece), collection.pieces.map((p) => p.id));
-    assert.equal(quote(full, { ...sample, lines: preset.lines, cents: 9200 })?.unitPrice, 92);
+    const cents = collection.pieces.length === 4 ? 8200 : 9200;
+    assert.equal(quote(full, { ...sample, lines: preset.lines, cents })?.unitPrice, cents / 100);
     for (const p of collection.pieces) {
       for (const l of languages) assert.ok(p.detail[l] && p.name[l] && preset.name[l]);
       const glb = readFileSync("client/public" + p.model);

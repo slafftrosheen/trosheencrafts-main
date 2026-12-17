@@ -39,11 +39,35 @@ try {
   const installed = await current();
   assert.equal(installed.revision, seed.revision + 2);
   assert.equal(installed.pieces[0].cents, 4567);
-  assert.deepEqual(installed.pieces.slice(seed.pieces.length), [...pack.pieces, ...valentine.pieces]);
+  assert.equal(installed.pieces.length, 65);
   assert.deepEqual(installed.presets.slice(seed.presets.length), [...pack.presets, ...valentine.presets]);
   await apply("0020_daugavpils.sql");
   await apply(next);
   assert.deepEqual(await current(), installed);
+  const additions = ["raksti", "orbita"].map(name =>
+    JSON.parse(readFileSync(new URL("../server/db/" + name + ".json", import.meta.url), "utf8")));
+  const latest = "0022_raksti_orbita.sql";
+  const custom = structuredClone(installed);
+  const bridge = custom.pieces.find(p => p.id === "52_Loki");
+  Object.assign(bridge, { cents: 7777, active: false });
+  bridge.detail.en = "Custom bridge";
+  await pg.query("UPDATE set_studio SET value=$1", [JSON.stringify(custom)]);
+  await apply(latest);
+  const after = (await current()).pieces.find(p => p.id === bridge.id);
+  assert.equal(after.detail.en, bridge.detail.en);
+  assert.equal(after.cents, 7777);
+  assert.equal(after.active, false);
+  assert.deepEqual(after.size, pack.pieces[4].size);
+  await pg.query("UPDATE set_studio SET value=$1", [JSON.stringify(installed)]);
+  await apply(latest);
+  const final = await current();
+  assert.equal(final.revision, installed.revision + 1);
+  assert.equal(final.pieces[0].cents, 4567);
+  assert.deepEqual(final.pieces.slice(seed.pieces.length), [pack, valentine, ...additions].flatMap(c => c.pieces));
+  for (const key of ["finishes", "presets"])
+    assert.deepEqual(final[key], [...installed[key], ...additions.flatMap(c => c[key])]);
+  await apply(latest);
+  assert.deepEqual(await current(), final);
   await pg.exec(`
  INSERT INTO products(name,slug,price) VALUES('Original','original',8);
  INSERT INTO orders(total_amount,status,shipping_address) VALUES(8,'delivered','{"email":"past@example.com","name":"Earlier"}');

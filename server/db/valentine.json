@@ -99,21 +99,21 @@
     {
       "id": "55_Apskaviens",
       "name": {
-        "en": "Apskāviens · Photo holder",
-        "lv": "Apskāviens · Fotogrāfiju turētājs",
-        "ru": "Apskāviens · Подставка для фото",
-        "pl": "Apskāviens · Stojak na zdjęcie",
-        "uk": "Apskāviens · Підставка для фото"
+        "en": "Apskāviens · Embrace sculpture",
+        "lv": "Apskāviens · Skulptūra",
+        "ru": "Apskāviens · Скульптура «Объятие»",
+        "pl": "Apskāviens · Rzeźba Uścisk",
+        "uk": "Apskāviens · Скульптура «Обійми»"
       },
       "active": true,
       "cents": 1400,
-      "group": "desk",
+      "group": "gift",
       "detail": {
-        "en": "Two faces meet above a small heart. The slanted slot holds a photograph or a love note.",
-        "lv": "Divas sejas satiekas virs mazas sirds. Slīpajā gropē ieliec foto vai mīlestības vēstulīti.",
-        "ru": "Два лица склонились над сердечком. В наклонный паз можно вставить фото или любовную записку.",
-        "pl": "Dwie twarze spotykają się nad serduszkiem. Wsuń zdjęcie lub liścik miłosny w ukośną szczelinę.",
-        "uk": "Два обличчя схилилися над сердечком. Вставте в похилий паз фото чи любовну записку."
+        "en": "Two profiles lean together. Follow the line of their arms to a tiny heart.",
+        "lv": "Divi profili satuvinās. Roku līnija ved pie mazas sirds.",
+        "ru": "Два профиля склонились друг к другу. Линии рук ведут к маленькому сердцу.",
+        "pl": "Dwa profile zbliżają się do siebie. Linia ramion prowadzi do serduszka.",
+        "uk": "Два профілі схиляються один до одного. Лінії рук ведуть до сердечка."
       },
       "size": [
         74.19,
@@ -173,26 +173,26 @@
     {
       "id": "57_Muziba",
       "name": {
-        "en": "Mūžība · Twin keepsake dish",
-        "lv": "Mūžība · Dubultais rotu trauciņš",
-        "ru": "Mūžība · Двойная подставка для украшений",
-        "pl": "Mūžība · Podwójna tacka na biżuterię",
-        "uk": "Mūžība · Подвійна таця для прикрас"
+        "en": "Mūžība · Twin ring spires",
+        "lv": "Mūžība · Divi gredzenu turētāji",
+        "ru": "Mūžība · Парная подставка для колец",
+        "pl": "Mūžība · Podwójny stojak na pierścionki",
+        "uk": "Mūžība · Парна підставка для каблучок"
       },
       "active": true,
       "cents": 1000,
       "group": "home",
       "detail": {
-        "en": "Two round hollows share one infinity-shaped outline. A heart marks one side and the Trosheen monogram marks the other.",
-        "lv": "Divi apaļi iedobumi veido bezgalības zīmi. Vienā pusē ir sirds, otrā – Trosheen monogramma.",
-        "ru": "Две выемки образуют знак бесконечности. В одной — сердце, в другой — монограмма Trosheen.",
-        "pl": "Dwa wgłębienia tworzą znak nieskończoności. W jednym jest serce, w drugim monogram Trosheen.",
-        "uk": "Два заглиблення утворюють знак нескінченності. В одному серце, в іншому монограма Trosheen."
+        "en": "Two tapering stems lean towards each other on an infinity-shaped base. One for each ring.",
+        "lv": "Divas smailes uz bezgalības zīmes pamatnes liecas viena pret otru. Katra savam gredzenam.",
+        "ru": "Два наклонных конуса на основании в форме знака бесконечности. По одному для каждого кольца.",
+        "pl": "Dwa stożki na podstawie w kształcie znaku nieskończoności pochylają się ku sobie. Po jednym na każdy pierścionek.",
+        "uk": "Два конуси на основі у формі знака нескінченності нахилені один до одного. По одному для кожної каблучки."
       },
       "size": [
-        80.0,
-        43.61,
-        16.4
+        78.0,
+        43.15,
+        53.92
       ],
       "model": "/sets/57_Muziba.glb",
       "image": "/sets/57_Muziba.webp",

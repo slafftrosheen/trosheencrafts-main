@@ -3,6 +3,8 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 import { readdirSync, statSync } from 'node:fs';
 import valentine from '../server/db/valentine.json';
+import raksti from '../server/db/raksti.json';
+import orbita from '../server/db/orbita.json';
 import daugavpils from '../server/db/daugavpils.json';
 import studio from '../server/db/baltic-relief.json';
 
@@ -14,8 +16,8 @@ async function buildServer() {
   const dir = path.join(__dirname, '../dist/public/sets');
   const assets = new Set(readdirSync(dir).map(name => '/sets/' + name));
   const expected = new Set([
-    ...[...studio.pieces, ...daugavpils.pieces, ...valentine.pieces].flatMap(piece => [piece.model, piece.image]),
-    ...[...studio.presets, ...daugavpils.presets, ...valentine.presets].map(preset => preset.image),
+    ...[...studio.pieces, ...daugavpils.pieces, ...valentine.pieces, ...raksti.pieces, ...orbita.pieces].flatMap(piece => [piece.model, piece.image]),
+    ...[...studio.presets, ...daugavpils.presets, ...valentine.presets, ...raksti.presets, ...orbita.presets].map(preset => preset.image),
     ...studio.finishes.map(f => '/sets/' + (f.texture === 'plain' ? 'grain' : f.texture) + '.png'),
   ]);
   for (const asset of expected) {

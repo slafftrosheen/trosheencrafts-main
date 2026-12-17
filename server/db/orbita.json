@@ -1,0 +1,220 @@
+{
+  "pieces": [
+    {
+      "id": "62_Orbita",
+      "name": {
+        "en": "Orbīta · Orbit tray",
+        "lv": "Orbīta · Paplāte",
+        "ru": "Orbīta · Поднос",
+        "pl": "Orbīta · Taca",
+        "uk": "Orbīta · Таця"
+      },
+      "active": true,
+      "cents": 3200,
+      "group": "tray",
+      "detail": {
+        "en": "Three raised edges and intersecting orbits trace an asymmetric path around the desk objects.",
+        "lv": "Trīs paceltas malas un krustojošās orbītas asimetriski ieskauj galda piederumus.",
+        "ru": "Три приподнятых края и пересекающиеся орбиты огибают предметы на столе.",
+        "pl": "Trzy uniesione brzegi i przecinające się orbity otaczają przybory na biurku.",
+        "uk": "Три підняті краї й орбіти, що перетинаються, огинають настільні речі."
+      },
+      "size": [
+        214.23,
+        210.44,
+        29.0
+      ],
+      "model": "/sets/62_Orbita.glb",
+      "image": "/sets/62_Orbita.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [
+        [
+          -54,
+          4
+        ],
+        [
+          40,
+          47
+        ],
+        [
+          29,
+          -46
+        ]
+      ],
+      "deck": 7.6,
+      "fits": [
+        "63_Virpe",
+        "64_Stabules",
+        "65_Vilnis"
+      ]
+    },
+    {
+      "id": "63_Virpe",
+      "name": {
+        "en": "Virpe · Twist candle",
+        "lv": "Virpe · Vītā svece",
+        "ru": "Virpe · Витая свеча",
+        "pl": "Virpe · Skręcona świeca",
+        "uk": "Virpe · Вита свічка"
+      },
+      "active": true,
+      "cents": 2400,
+      "group": "light",
+      "detail": {
+        "en": "A soft square turns as it rises to a sloping lip. Choose wax and scent for the removable insert.",
+        "lv": "Noapaļots kvadrāts savijas līdz slīpai malai. Izvēlies vasku un aromātu izņemamai svecei.",
+        "ru": "Скруглённый квадрат закручивается к наклонному краю. Выберите воск и аромат сменной свечи.",
+        "pl": "Zaokrąglony kwadrat skręca się ku skośnej krawędzi. Wybierz wosk i zapach wkładu.",
+        "uk": "Заокруглений квадрат закручується до похилого краю. Виберіть віск і аромат змінної свічки."
+      },
+      "size": [
+        83.4,
+        83.4,
+        80.0
+      ],
+      "model": "/sets/63_Virpe.glb",
+      "image": "/sets/63_Virpe.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": true,
+      "waxLevel": 56.55,
+      "waxRadius": 26.4,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "64_Stabules",
+      "name": {
+        "en": "Stabules · Pen trio",
+        "lv": "Stabules · Zīmuļu turētājs",
+        "ru": "Stabules · Тройная карандашница",
+        "pl": "Stabules · Potrójny stojak na ołówki",
+        "uk": "Stabules · Потрійна підставка для олівців"
+      },
+      "active": true,
+      "cents": 1400,
+      "group": "desk",
+      "detail": {
+        "en": "Three pipes rise to different heights for a pencil, brush and favourite pen.",
+        "lv": "Trīs dažāda augstuma caurulītes zīmulim, otai un mīļākajai pildspalvai.",
+        "ru": "Три трубки разной высоты для карандаша, кисти и любимой ручки.",
+        "pl": "Trzy rurki różnej wysokości na ołówek, pędzel i ulubione pióro.",
+        "uk": "Три трубки різної висоти для олівця, пензля й улюбленої ручки."
+      },
+      "size": [
+        64.1,
+        61.1,
+        87.0
+      ],
+      "model": "/sets/64_Stabules.glb",
+      "image": "/sets/64_Stabules.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "65_Vilnis",
+      "name": {
+        "en": "Vilnis · Phone cradle",
+        "lv": "Vilnis · Tālruņa statīvs",
+        "ru": "Vilnis · Подставка для телефона",
+        "pl": "Vilnis · Stojak na telefon",
+        "uk": "Vilnis · Підставка для телефона"
+      },
+      "active": true,
+      "cents": 1200,
+      "group": "desk",
+      "detail": {
+        "en": "A curved crest supports a phone. An open notch divides the front lip. Check case thickness before ordering.",
+        "lv": "Izliekta mala balsta tālruni. Priekšpusē ir izgriezums. Pirms pasūtīšanas pārbaudi vāciņa biezumu.",
+        "ru": "Изогнутый гребень поддерживает телефон. Спереди есть выемка. Уточните толщину чехла перед заказом.",
+        "pl": "Zakrzywiony grzbiet podpiera telefon. Z przodu jest wycięcie. Przed zamówieniem sprawdź grubość etui.",
+        "uk": "Вигнутий гребінь підтримує телефон. Спереду є виїмка. Перевірте товщину чохла перед замовленням."
+      },
+      "size": [
+        61.0,
+        59.3,
+        54.57
+      ],
+      "model": "/sets/65_Vilnis.glb",
+      "image": "/sets/65_Vilnis.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    }
+  ],
+  "presets": [
+    {
+      "id": "orbita",
+      "name": {
+        "en": "Orbīta · Designer’s desk",
+        "lv": "Orbīta · Dizainera galds",
+        "ru": "Orbīta · Стол дизайнера",
+        "pl": "Orbīta · Biurko projektanta",
+        "uk": "Orbīta · Стіл дизайнера"
+      },
+      "image": "/sets/orbita.webp",
+      "active": true,
+      "lines": [
+        {
+          "piece": "62_Orbita",
+          "finish": "black"
+        },
+        {
+          "piece": "63_Virpe",
+          "finish": "natural-white",
+          "wax": "soy",
+          "scent": "none"
+        },
+        {
+          "piece": "64_Stabules",
+          "finish": "amber"
+        },
+        {
+          "piece": "65_Vilnis",
+          "finish": "natural-white"
+        }
+      ]
+    }
+  ],
+  "finishes": [
+    {
+      "id": "amber",
+      "color": "#b97236",
+      "active": true,
+      "texture": "plain",
+      "accent": "#ffffff",
+      "cents": 0,
+      "name": {
+        "en": "Burnt amber",
+        "lv": "Tumšs dzintars",
+        "ru": "Тёмный янтарь",
+        "pl": "Ciemny bursztyn",
+        "uk": "Темний бурштин"
+      }
+    }
+  ]
+}

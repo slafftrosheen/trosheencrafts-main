@@ -136,26 +136,26 @@
     {
       "id": "51_Valnis",
       "name": {
-        "en": "Valnis · Ring dish",
-        "lv": "Valnis · Gredzenu trauciņš",
-        "ru": "Valnis · Блюдце для колец",
-        "pl": "Valnis · Miseczka na pierścionki",
-        "uk": "Valnis · Блюдце для каблучок"
+        "en": "Valnis · Fortress LED holder",
+        "lv": "Valnis · Cietokšņa LED svečturis",
+        "ru": "Valnis · Крепость для LED-свечи",
+        "pl": "Valnis · Twierdza na świeczkę LED",
+        "uk": "Valnis · Фортеця для LED-свічки"
       },
       "active": true,
       "cents": 1200,
-      "group": "gift",
+      "group": "light",
       "detail": {
-        "en": "A miniature fortress plan surrounds the Trosheen mark inside a folded dish for rings and earrings.",
-        "lv": "Miniatūrs cietokšņa plāns ieskauj Trosheen zīmi trauciņā gredzeniem un auskariem.",
-        "ru": "Стилизованный план крепости окружает знак Trosheen на дне блюдца для колец и серёг.",
-        "pl": "Miniaturowy plan twierdzy otacza znak Trosheen w miseczce na pierścionki i kolczyki.",
-        "uk": "Мініатюрний план фортеці оточує знак Trosheen на дні блюдця для каблучок і сережок."
+        "en": "Eight bastions surround a recessed courtyard for a small LED tealight only.",
+        "lv": "Astoņi bastioni apņem pagalmu mazai LED tējas svecei. Tikai LED.",
+        "ru": "Восемь бастионов окружают дворик только для небольшой светодиодной свечи.",
+        "pl": "Osiem bastionów otacza dziedziniec wyłącznie na małą świeczkę LED.",
+        "uk": "Вісім бастіонів оточують дворик лише для маленької LED-свічки."
       },
       "size": [
-        73.37,
-        73.37,
-        27.0
+        79.0,
+        79.0,
+        28.0
       ],
       "model": "/sets/51_Valnis.glb",
       "image": "/sets/51_Valnis.webp",
@@ -173,26 +173,26 @@
     {
       "id": "52_Loki",
       "name": {
-        "en": "Loki · Key rest",
-        "lv": "Loki · Atslēgu trauciņš",
-        "ru": "Loki · Подставка для ключей",
-        "pl": "Loki · Tacka na klucze",
-        "uk": "Loki · Таця для ключів"
+        "en": "Loki · Viaduct cable rest",
+        "lv": "Loki · Tilts vadiem",
+        "ru": "Loki · Мост для проводов",
+        "pl": "Loki · Mostek na przewody",
+        "uk": "Loki · Міст для кабелів"
       },
       "active": true,
       "cents": 1000,
-      "group": "home",
+      "group": "desk",
       "detail": {
-        "en": "A lattice bridge crosses the Daugava in a small rest for a house key.",
-        "lv": "Nelielā trauciņā mājas atslēgai pār Daugavu stiepjas kopņu tilts.",
-        "ru": "Ферменный мост через Даугаву на небольшой подставке для ключа от дома.",
-        "pl": "Most kratownicowy nad Dźwiną na małej tacce na klucz do domu.",
-        "uk": "Фермовий міст через Даугаву на маленькій таці для ключа від дому."
+        "en": "A railway bridge in miniature. Two open saddles keep charging cables apart above three arches.",
+        "lv": "Mazs dzelzceļa tilts ar divām gropēm uzlādes vadiem virs trim arkām.",
+        "ru": "Два паза над тремя арками железнодорожного моста разделяют провода зарядки.",
+        "pl": "Dwa rowki nad trzema łukami kolejowego wiaduktu rozdzielają przewody do ładowania.",
+        "uk": "Дві виїмки над трьома арками залізничного мосту розділяють кабелі заряджання."
       },
       "size": [
-        84.0,
-        51.65,
-        33.31
+        78.0,
+        28.0,
+        36.0
       ],
       "model": "/sets/52_Loki.glb",
       "image": "/sets/52_Loki.webp",

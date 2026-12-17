@@ -1,0 +1,220 @@
+{
+  "pieces": [
+    {
+      "id": "58_Raksti",
+      "name": {
+        "en": "Saule · Sun tray",
+        "lv": "Saule · Saules paplāte",
+        "ru": "Saule · Поднос-солнце",
+        "pl": "Saule · Słoneczna taca",
+        "uk": "Saule · Таця-сонце"
+      },
+      "active": true,
+      "cents": 3200,
+      "group": "tray",
+      "detail": {
+        "en": "Twelve rising scallops frame the diamonds of a woven belt. A small sun marks the centre.",
+        "lv": "Divpadsmit viļņi apņem austas jostas rombus. Vidū mirdz maza saule.",
+        "ru": "Двенадцать волн обрамляют ромбы тканого пояса. В центре маленькое солнце.",
+        "pl": "Dwanaście fal otacza romby tkanego pasa. Pośrodku świeci małe słońce.",
+        "uk": "Дванадцять хвиль обрамляють ромби тканого пояса. У центрі маленьке сонце."
+      },
+      "size": [
+        226.0,
+        226.0,
+        20.6
+      ],
+      "model": "/sets/58_Raksti.glb",
+      "image": "/sets/58_Raksti.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [
+        [
+          -48,
+          24
+        ],
+        [
+          46,
+          25
+        ],
+        [
+          0,
+          -55
+        ]
+      ],
+      "deck": 7.6,
+      "fits": [
+        "59_Mals",
+        "60_Cirulis",
+        "61_Cimds"
+      ]
+    },
+    {
+      "id": "59_Mals",
+      "name": {
+        "en": "Māls · Belt candle",
+        "lv": "Māls · Jostas svece",
+        "ru": "Māls · Свеча с поясом",
+        "pl": "Māls · Świeca z pasem",
+        "uk": "Māls · Свічка з поясом"
+      },
+      "active": true,
+      "cents": 2400,
+      "group": "light",
+      "detail": {
+        "en": "A raised band of lozenges circles a rounded vessel inspired by Latgale pottery. Choose wax and fragrance for the insert.",
+        "lv": "Reljefa rombu josla apvij apaļo trauku, ko iedvesmojusi Latgales keramika. Izvēlies sveces vasku un aromātu.",
+        "ru": "Пояс рельефных ромбов огибает сосуд в духе латгальской керамики. Выберите воск и аромат.",
+        "pl": "Wypukły pas rombów otacza naczynie inspirowane ceramiką Łatgalii. Wybierz wosk i zapach.",
+        "uk": "Пояс рельєфних ромбів огортає посудину в дусі латгальської кераміки. Виберіть віск і аромат."
+      },
+      "size": [
+        80.1,
+        80.1,
+        71.0
+      ],
+      "model": "/sets/59_Mals.glb",
+      "image": "/sets/59_Mals.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": true,
+      "waxLevel": 56.55,
+      "waxRadius": 26.4,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "60_Cirulis",
+      "name": {
+        "en": "Cīrulis · Lark stem holder",
+        "lv": "Cīrulis · Sauso ziedu turētājs",
+        "ru": "Cīrulis · Жаворонок для сухоцвета",
+        "pl": "Cīrulis · Skowronek na suszony kwiat",
+        "uk": "Cīrulis · Жайворонок для сухоцвіту"
+      },
+      "active": true,
+      "cents": 1400,
+      "group": "green",
+      "detail": {
+        "en": "Slip a dried grass stem into the tail of this little bird. A star sits inside its wing.",
+        "lv": "Ieliec sausu smilgu putniņa astē. Spārnā paslēpta zvaigzne.",
+        "ru": "Вставьте сухой колосок в хвост птички. На крыле спрятана звезда.",
+        "pl": "Wsuń źdźbło suchej trawy w ogon ptaszka. Na skrzydle kryje się gwiazda.",
+        "uk": "Вставте сухий колосок у хвіст пташки. На крилі сховалася зірка."
+      },
+      "size": [
+        72.32,
+        34.0,
+        63.96
+      ],
+      "model": "/sets/60_Cirulis.glb",
+      "image": "/sets/60_Cirulis.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "61_Cimds",
+      "name": {
+        "en": "Cimds · Mitten paperweight",
+        "lv": "Cimds · Papīra prese",
+        "ru": "Cimds · Пресс-папье «Варежка»",
+        "pl": "Cimds · Przycisk do papieru",
+        "uk": "Cimds · Преспап’є «Рукавичка»"
+      },
+      "active": true,
+      "cents": 1200,
+      "group": "desk",
+      "detail": {
+        "en": "An eight-pointed star and a patterned cuff bring a knitted Latvian mitten to the writing table.",
+        "lv": "Astoņstaru zvaigzne un rakstaina aproce atgādina adītu latviešu dūraini.",
+        "ru": "Восьмиконечная звезда и узорная манжета напоминают латышскую вязаную варежку.",
+        "pl": "Ośmioramienna gwiazda i wzorzysty mankiet przypominają łotewską rękawiczkę z dzianiny.",
+        "uk": "Восьмипроменева зірка й візерункова манжета нагадують латиську в’язану рукавичку."
+      },
+      "size": [
+        54.71,
+        75.54,
+        12.0
+      ],
+      "model": "/sets/61_Cimds.glb",
+      "image": "/sets/61_Cimds.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    }
+  ],
+  "presets": [
+    {
+      "id": "raksti",
+      "name": {
+        "en": "Raksti · Latvian Heritage",
+        "lv": "Raksti · Latviešu mantojums",
+        "ru": "Raksti · Латышское наследие",
+        "pl": "Raksti · Łotewskie dziedzictwo",
+        "uk": "Raksti · Латиська спадщина"
+      },
+      "image": "/sets/raksti.webp",
+      "active": true,
+      "lines": [
+        {
+          "piece": "58_Raksti",
+          "finish": "natural-white"
+        },
+        {
+          "piece": "59_Mals",
+          "finish": "carmine",
+          "wax": "soy",
+          "scent": "none"
+        },
+        {
+          "piece": "60_Cirulis",
+          "finish": "natural-white"
+        },
+        {
+          "piece": "61_Cimds",
+          "finish": "carmine"
+        }
+      ]
+    }
+  ],
+  "finishes": [
+    {
+      "id": "carmine",
+      "color": "#922d40",
+      "active": true,
+      "texture": "plain",
+      "accent": "#ffffff",
+      "cents": 0,
+      "name": {
+        "en": "Carmine",
+        "lv": "Karmīnsarkans",
+        "ru": "Карминовый",
+        "pl": "Karmin",
+        "uk": "Карміновий"
+      }
+    }
+  ]
+}
