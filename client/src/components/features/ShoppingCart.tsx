@@ -1,3 +1,5 @@
+import {useBasketCopy} from "@/components/shop/SetCollection";
+import {useSetText} from "@/lib/setCopy";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Link, useLocation } from "wouter";
@@ -12,8 +14,10 @@ export function ShoppingCartComponent() {
   const { items, updateQuantity, removeItem, getTotalPrice } = useCartStore();
   const [open, setOpen] = useState(false);
   const { t } = useLanguage();
+  const st=useSetText(),basketCopy=useBasketCopy();
+  const stale=items.some(item=>basketCopy(item).stale);
   const [, navigate] = useLocation();
-  const hasStockIssue = items.some(item => item.maxStock !== undefined && item.quantity > item.maxStock);
+  const hasStockIssue = stale||items.some(item => item.maxStock !== undefined && item.quantity > item.maxStock);
   const totalItems = items.reduce((acc, item) => acc + item.quantity, 0);
   const totalPrice = getTotalPrice();
 
@@ -53,15 +57,15 @@ export function ShoppingCartComponent() {
               {items.map((item) => (
                 <div key={String(item.id) + (item.variant || "")} className="flex gap-4 border-b border-border pb-6 last:border-0">
                   <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden bg-muted">
-                    {item.image ? <img src={item.image} alt={item.name} className="h-full w-full object-cover" /> :
+                    {item.image ? <img src={item.image} alt={basketCopy(item).name} className="h-full w-full object-cover" /> :
                       <img src="/brand/icons/candle.svg" alt="" className="h-10 w-10 opacity-60" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="line-clamp-2 text-sm font-semibold">{item.name}</h3>
+                        <h3 className="line-clamp-2 text-sm font-semibold">{basketCopy(item).name}</h3>
                         {item.variant && (
-                          <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">{item.variant}</p>
+                          <p className="mt-1 whitespace-pre-line text-xs text-muted-foreground">{basketCopy(item).details}</p>
                         )}
                       </div>
                       <button
@@ -112,7 +116,8 @@ export function ShoppingCartComponent() {
               </span>
               <span className="font-serif text-3xl font-semibold">€{totalPrice.toFixed(2)}</span>
             </div>
-            {hasStockIssue && <p className="mb-3 text-sm text-destructive" role="alert">{t("cart.stock_issue")}</p>}
+            {hasStockIssue && <p className="mb-3 text-sm text-destructive" role="alert">{stale?st("stale"):t("cart.stock_issue")}</p>}
+            <p className="text-xs mb-3">{st("manual")}</p>
             <Button className="w-full" size="lg" disabled={hasStockIssue} onClick={() => { setOpen(false); navigate("/checkout"); }}>
               {t("cart.checkout")}
             </Button>

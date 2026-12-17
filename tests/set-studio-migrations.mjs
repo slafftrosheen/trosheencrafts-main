@@ -1,0 +1,41 @@
+// Run against an isolated, in-memory PostgreSQL database. No DATABASE_URL is used.
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync, readdirSync } from "node:fs";
+import assert from "node:assert/strict";
+const root = new URL("../migrations/", import.meta.url);
+const sql = (name) => readFileSync(new URL(name, root), "utf8").replace(/^\uFEFF/, "");
+const pg = new PGlite();
+const files = readdirSync(root)
+  .filter((n) => n.endsWith(".sql"))
+  .sort();
+const apply = async (name) => pg.exec("BEGIN;\n" + sql(name) + "\nCOMMIT;");
+const upgrade = files.filter((f) => /^001[89]_/.test(f));
+const rows = async (q) => (await pg.query(q)).rows;
+const seed = JSON.parse(readFileSync(new URL("../server/db/baltic-relief.json", import.meta.url), "utf8"));
+try {
+  await pg.exec("CREATE TABLE _migrations(name text PRIMARY KEY)");
+  for (const f of files) await apply(f);
+  const current = async () =>
+    (await rows("SELECT value FROM set_studio WHERE key='balticReliefStudio'"))[0].value;
+  assert.deepEqual(await current(), seed);
+  await pg.exec(`
+ INSERT INTO products(name,slug,price) VALUES('Original','original',8);
+ INSERT INTO orders(total_amount,status,shipping_address) VALUES(8,'delivered','{"email":"past@example.com","name":"Earlier"}');
+ INSERT INTO order_items(order_id,product_id,quantity,price,variant) VALUES(1,1,1,8,'old finish');
+ INSERT INTO constructor_options(type,key,name_translations,active) VALUES
+ ('wax','old','{}',true),('finish','hidden','{}',false);
+ UPDATE set_studio SET value=jsonb_set(value,'{revision}','17');`);
+  for (const f of upgrade) await apply(f);
+  assert.equal((await current()).revision, 17);
+  assert.equal((await rows("select * from constructor_options where active")).length, 0);
+  assert.equal((await rows("select * from order_items"))[0].variant, "old finish");
+  assert.equal((await rows("select * from orders"))[0].status, "delivered");
+  assert.equal((await rows("select * from products"))[0].name, "Original");
+  await pg.exec(sql("rollback/0018_0019_set_studio.sql"));
+  assert.deepEqual(await rows("select key from constructor_options where active"), [{ key: "old" }]);
+  for (const f of upgrade) await apply(f);
+  assert.equal((await current()).revision, 17);
+  console.log(files.length + " SQL files applied, seed, legacy data, rollback and re-apply verified");
+} finally {
+  await pg.close();
+}

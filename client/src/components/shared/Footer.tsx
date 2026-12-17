@@ -1,3 +1,5 @@
+import {useSetText} from "@/lib/setCopy";
+import {useStudio} from "@/components/shop/SetCollection";
 import { Link } from "wouter";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
@@ -6,6 +8,7 @@ import { SiteLogo } from "@/components/shared/SiteLogo";
 
 /** Trosheen v4 site footer: band, four columns, legal base. */
 export function Footer() {
+  const st=useSetText(),{data:studio}=useStudio();
   const { t } = useLanguage();
   const config = useSiteConfig();
 
@@ -18,6 +21,7 @@ export function Footer() {
 
   const explore = [
     { href: "/shop", label: t("v4.nav.shop") },
+    ...(studio?.enabled && studio.promote ? [{href:"/constructor",label:st("nav")}] : []),
     { href: "/about", label: t("v4.nav.story") },
     { href: "/gallery", label: t("v4.nav.gallery") },
     { href: "/blog", label: t("v4.nav.journal") },

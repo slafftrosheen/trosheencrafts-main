@@ -89,9 +89,9 @@ const promotions = text("client/src/components/PromotionalGallery.tsx");
 expect(promotions.includes("isKitBanner") && promotions.includes("brand-promo-media--kit"), "Kit collection banners must preserve their complete artwork");
 expect(!promotions.includes('bg-gradient-to-t'), "Do not cover promo photography with heavy text gradients");
 const shop = text("client/src/pages/shop.tsx");
-expect(routes.includes('path="/constructor"') && routes.includes("<Constructor />"), "The existing stock-aware candle constructor remains at its dedicated route");
+expect(routes.includes('path="/constructor"') && routes.includes("<Constructor />"), "The Trosheen studio remains at its dedicated route");
 expect(!shop.includes("CustomWorkshopWizard") && !shop.includes("v4.shop.tab.custom"), "Remove the unapproved custom-shop request wizard");
-expect(shop.includes('url.searchParams.get("view") === "custom"'), "Retired custom-shop deep links must normalize to the catalogue");
+expect(shop.includes('url.searchParams.get("view") === "custom"'), "Custom shop links continue to reach the set studio");
 expect(shop.includes('url.searchParams.get("view") === "saved"'), "Preserve the saved-products deep link");
 const care = text("client/src/pages/guide.tsx");
 expect(care.includes("v4.care.materials.note") && care.includes("v4.care.candle.warning"), "Care page must explain material-specific limits and candle-vessel safety");
@@ -129,7 +129,7 @@ expect(!seo.includes("window.location.href"), "Never publish checkout token in c
 // Prevent silent UI regressions where t("missing.key") prints the key verbatim.
 const translationText = text("client/src/lib/LanguageContext.tsx") + "\n" +
   text("client/src/lib/brandCopy.ts") + "\n" +
-  text("client/src/lib/v4Copy.ts");
+  text("client/src/lib/v4Copy.ts") + "\n" + text("client/src/lib/setCopy.ts");
 const translationKeys = new Set();
 for (const match of translationText.matchAll(/(?:^|[,\n])\s*(?:"([^"]+)"|'([^']+)'|([a-zA-Z_][\w.]*))\s*:\s*\{\s*["']?(?:en|lv|ru|pl|uk)["']?\s*:/g)) {
   translationKeys.add(match[1] || match[2] || match[3]);

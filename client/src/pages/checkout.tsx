@@ -1,9 +1,10 @@
+import {useBasketCopy} from "@/components/shop/SetCollection";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowLeft, Loader2, Lock, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Loader2, Send, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,7 +13,7 @@ import { apiClient } from "@/lib/apiClient";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/LanguageContext";
 import { LazyImage } from "@/components/shared/LazyImage";
-import { SumupAvailabilityNotice, useSumupAvailability } from "@/components/checkout/SumupAvailability";
+import { useSetText } from "@/lib/setCopy";
 
 function checkoutSchema(t: (key: string) => string) {
   return z.object({
@@ -32,15 +33,17 @@ export default function CheckoutPage() {
   const { items, getTotalPrice } = useCartStore();
   const [loading, setLoading] = useState(false);
   const { t } = useLanguage();
-  const payment = useSumupAvailability();
+  const st=useSetText(),basketCopy=useBasketCopy();
+  const stale=items.some(item=>basketCopy(item).stale);
+  const [sent,receipt]=useState<number>();
   const totalPrice = getTotalPrice();
-  const hasStockIssue = items.some(item => item.maxStock !== undefined && item.quantity > item.maxStock);
+  const hasStockIssue = stale||items.some(item => item.maxStock !== undefined && item.quantity > item.maxStock);
 
   useEffect(() => {
-    if (items.length === 0) {
+    if (items.length === 0&&!sent) {
       navigate("/shop");
     }
-  }, [items.length, navigate]);
+  }, [items.length, navigate,sent]);
 
   const {
     register,
@@ -51,34 +54,35 @@ export default function CheckoutPage() {
   });
 
   const onSubmit = async (data: CheckoutFormData) => {
-    if (!payment.available) { toast.error(payment.copy.unavailable); return; }
-    if (hasStockIssue) { toast.error(t("cart.stock_issue")); return; }
+    if (hasStockIssue) { toast.error(stale?st("stale"):t("cart.stock_issue")); return; }
     try {
       setLoading(true);
-      const response: any = await apiClient.post("/checkout/create-session", {
+      const response = await apiClient.post<{request:boolean;orderId:number}>("/checkout/create-session", {
+        mode:"request",
         items: items.map((item) => ({
           productId: item.id,
           quantity: item.quantity,
-          variant: item.variant,
-          customConfiguration: item.customConfiguration,
+          variant:item.set?undefined:item.variant,
+          expectedCents:Math.round(item.price*100),
+          set:item.set,
         })),
         shippingAddress: data,
         email: data.email,
       });
 
-      if (!response.sessionUrl) {
-        throw new Error("Failed to create checkout session");
-      }
-
-      window.location.assign(response.sessionUrl);
+      if (!response.request||!response.orderId)throw new Error("Missing receipt");
+      receipt(response.orderId);
+      useCartStore.getState().clearCart();
+      window.scrollTo(0,0);
     } catch (error: any) {
       console.error("Checkout error:", error);
-      toast.error(t("checkout.payment_error"));
+      toast.error(st("error"));
       setLoading(false);
-      void payment.refresh();
+
     }
   };
 
+  if(sent)return <div className="wrap section"><p className="eyebrow">Trosheen · № {sent}</p><h1>{st("sent")}</h1><p className="lead">{st("free")}. {st("followUp")}</p><Link className="btn" href="/shop">{t("v4.nav.shop")}</Link></div>;
   if (items.length === 0) return null;
 
   const fieldClass = "h-12 rounded-xl border-border bg-card px-4";
@@ -102,7 +106,7 @@ export default function CheckoutPage() {
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t("checkout.shipping.desc")}</p>
 
             <form onSubmit={handleSubmit(onSubmit)} noValidate aria-busy={loading} className="mt-8 space-y-6">
-              <SumupAvailabilityNotice payment={payment} />
+              <p className="rounded-xl bg-[#e6ebdf] p-4">{st("manual")}</p>
               <div className="space-y-2">
                 <Label htmlFor="checkout-email">{t("checkout.shipping.email")}</Label>
                 <Input id="checkout-email" type="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "checkout-email-error" : undefined} required {...register("email")} className={fieldClass} disabled={loading} autoComplete="email" />
@@ -150,21 +154,21 @@ export default function CheckoutPage() {
                 {errors.country && <p id="checkout-country-error" role="alert" className="text-xs text-destructive">{errors.country.message}</p>}
               </div>
 
-              {hasStockIssue && <p className="text-sm text-destructive" role="alert">{t("cart.stock_issue")}</p>}
-              <Button type="submit" size="lg" className="w-full" disabled={loading || hasStockIssue || !payment.available}>
+              {hasStockIssue && <p className="text-sm text-destructive" role="alert">{stale?st("stale"):t("cart.stock_issue")}</p>}
+              <Button type="submit" size="lg" className="w-full" disabled={loading || hasStockIssue}>
                 {loading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
                   <>
-                    <Lock className="h-4 w-4" />
-                    {t("cart.checkout")} · €{totalPrice.toFixed(2)}
+                    <Send className="h-4 w-4" />
+                    {st("send")} · €{totalPrice.toFixed(2)}
                   </>
                 )}
               </Button>
 
               <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                <ShieldCheck className="h-4 w-4 text-primary" />
-                {payment.copy.secure}
+                <Mail className="h-4 w-4 text-primary" />
+                {st("offline")}
               </div>
             </form>
           </section>
@@ -176,10 +180,11 @@ export default function CheckoutPage() {
                 {items.map((item) => (
                   <div key={String(item.id) + (item.variant || "")} className="flex items-center gap-3">
                     <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-muted">
-                      {item.image ? <LazyImage src={item.image} alt={item.name} className="h-full w-full object-cover" /> : <img src="/brand/icons/candle.svg" alt="" className="h-full w-full object-contain p-3 opacity-65" />}
+                      {item.image ? <LazyImage src={item.image} alt={basketCopy(item).name} className="h-full w-full object-cover" /> : <img src="/brand/icons/candle.svg" alt="" className="h-full w-full object-contain p-3 opacity-65" />}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">{item.name}</p>
+                      <p className="truncate text-sm font-semibold">{basketCopy(item).name}</p>
+                      {item.variant&&<p className="whitespace-pre-line text-xs">{basketCopy(item).details}</p>}
                       <p className="text-xs text-muted-foreground">
                         {t("checkout.summary.qty")}: {item.quantity}
                       </p>

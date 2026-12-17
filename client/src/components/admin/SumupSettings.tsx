@@ -127,6 +127,7 @@ function SumupForm({ settings, reload }: { settings: SumupAdminSettings; reload:
     {problem && <div role="alert" className="rounded-xl border border-destructive/40 p-4 text-destructive">{problem}</div>}
     <section className="space-y-4 rounded-xl border border-border p-4 sm:p-5">
       <h3 className="text-lg font-semibold">3. Запуск оплаты</h3>
+      <p className="rounded border p-3 font-semibold">В этой версии магазин принимает только заявки без оплаты. Настройки SumUp не включают оплату на витрине.</p>
       <p className="text-sm leading-relaxed">Рабочий аккаунт включается отдельно и проверяется повторно. Выключение не мешает подтвердить уже созданные платежи. Sandbox никогда не используется для заказов покупателей.</p>
       {dirty && <p className="text-sm font-medium">Есть несохранённые изменения. Сначала сохраните или отмените их.</p>}
       <div className="flex flex-wrap gap-3">

@@ -1,0 +1,164 @@
+import { useState } from "react";
+import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowUpRight, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { apiClient } from "@/lib/apiClient";
+import { useLanguage } from "@/lib/LanguageContext";
+import { useSetText } from "@/lib/setCopy";
+import { resolveLine, describe, quote, type Studio } from "../../../../shared/setStudio";
+import "./sets.css";
+
+export function useStudio() {
+  return useQuery<Studio>({
+    queryKey: ["setStudio"],
+    queryFn: () => apiClient.get("/constructor-options"),
+    staleTime: 60000,
+    retry: 1,
+  });
+}
+export function SetFeature({ shop = false }: { shop?: boolean }) {
+  const { data: s } = useStudio(),
+    { language: l } = useLanguage(),
+    t = useSetText();
+  const [slide, show] = useState(shop ? 0 : 1);
+  if (!s?.enabled || !s.promote) return null;
+  const n = s.presets.length,
+    preset = s.presets[slide % n],
+    url = "/constructor" + (preset ? "?set=" + preset.id : "");
+  if (!preset)
+    return (
+      <div className="wrap">
+        <Link className="btn" href={url}>
+          {s.title[l]} <ArrowRight />
+        </Link>
+      </div>
+    );
+  return (
+    <section className={"ts-feature wrap " + (shop ? "ts-shop" : "")}>
+      <div className="ts-hero">
+        <div>
+          <p className="ts-label">Trosheen &nbsp; / &nbsp; Baltic Relief</p>
+          <h2>{s.title[l]}</h2>
+          <p>{s.intro[l]}</p>
+          <Link className="btn" href={url}>
+            {t("build")} <ArrowUpRight size={19} />
+          </Link>
+        </div>
+        <figure>
+          <Link href={url}>
+            <img key={preset.id} src={preset.image} loading={shop ? "eager" : "lazy"} alt={preset.name[l]} />
+          </Link>
+          <figcaption>
+            <span>
+              {String((slide % n) + 1).padStart(2, "0")} &nbsp; / &nbsp; {preset.name[l]}
+            </span>
+            {n > 1 && (
+              <div>
+                <button aria-label="←" onClick={() => show((slide + n - 1) % n)}>
+                  <ChevronLeft />
+                </button>
+                <button aria-label="→" onClick={() => show((slide + 1) % n)}>
+                  <ChevronRight />
+                </button>
+              </div>
+            )}
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  );
+}
+export function SetShelf({
+  term = "",
+  saved = false,
+  onlySets = false,
+  sort = "featured",
+}: {
+  term?: string;
+  saved?: boolean;
+  onlySets?: boolean;
+  sort?: string;
+}) {
+  const { data: s } = useStudio(),
+    { language: l } = useLanguage(),
+    t = useSetText();
+  if (!s?.enabled || saved) return null;
+  const q = term.trim().toLowerCase();
+  const found = s.pieces.filter((p) =>
+    (p.name[l] + " " + p.detail[l] + " " + t(p.group)).toLowerCase().includes(q),
+  );
+  if (sort === "price-asc" || sort === "price-desc")
+    found.sort((a, b) => (a.cents - b.cents) * (sort === "price-asc" ? 1 : -1));
+  if (sort === "newest") found.sort((a, b) => parseInt(b.id) - parseInt(a.id));
+  if (!onlySets && !q) return null;
+  return (
+    <section className="ts-shelf">
+      <div className="ts-grid">
+        {found.map((p) => (
+          <Link className="ts-tile" key={p.id} href={"/constructor?piece=" + p.id}>
+            <img src={p.image} loading="lazy" alt="" />
+            <small>TROSHEEN</small>
+            <strong>{p.name[l]}</strong>
+            <span>{p.detail[l]}</span>
+            <b>{p.preview ? t("preview") : "€" + (p.cents / 100).toFixed(2)} ↗</b>
+          </Link>
+        ))}
+      </div>
+      {!found.length && onlySets && <p>{t("none")}</p>}
+    </section>
+  );
+}
+function presetSummary(s: Studio, preset: Studio["presets"][number], language: keyof Studio["title"]) {
+  const counts = new Map<string, number>();
+  let cents = 0;
+  for (const line of preset.lines) {
+    const row = resolveLine(s, line);
+    if (!row) continue;
+    const name = row.p.name[language].split(" · ")[0];
+    counts.set(name, (counts.get(name) || 0) + 1);
+    cents += row.cents;
+  }
+  return (
+    Array.from(counts, ([name, n]) => (n === 1 ? name : n + " × " + name)).join(" / ") +
+    " · €" +
+    (cents / 100).toFixed(2)
+  );
+}
+export function SetStories({ s, pick }: { s: Studio; pick: (i: number) => void }) {
+  const { language: l } = useLanguage(),
+    t = useSetText();
+  if (!s.presets.length) return null;
+  return (
+    <section className="ts-stories">
+      <h2>{t("studio")}</h2>
+      <div>
+        {s.presets.map((k, i) => (
+          <button onClick={() => pick(i)} key={k.id}>
+            <img loading="lazy" src={k.image} alt="" />
+            <strong>
+              {k.name[l]} <ArrowUpRight size={20} />
+            </strong>
+            <span>{presetSummary(s, k, l)}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function useBasketCopy() {
+  const { data: s } = useStudio(),
+    { language: l } = useLanguage(),
+    t = useSetText();
+  return (item: import("@/lib/stores/cartStore").CartItem) => {
+    const stale = typeof item.id === "string" && (!item.set || (!!s && (!s.enabled || !quote(s, item.set))));
+    if (!s?.enabled || stale || !item.set) return { name: item.name, details: item.variant, stale };
+    const { lines, note } = item.set;
+    return {
+      name: "Trosheen · " + t("nav") + " / " + lines.length,
+      details:
+        lines.map((line) => describe(resolveLine(s, line)!, l)).join("\n") + (note ? "\n✎ " + note : ""),
+      stale,
+    };
+  };
+}

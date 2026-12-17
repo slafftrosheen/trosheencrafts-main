@@ -30,7 +30,7 @@ export default function TermsPage() {
           <section>
             <h2 className="font-serif text-3xl font-semibold text-foreground">2. Orders and payment</h2>
             <p className="mt-3">
-              The price shown at checkout is the order price. Payment is processed by SumUp. An order is accepted subject to successful payment and product availability.
+              Online payment is not available yet. Submitting a request does not charge you or reserve stock. The workshop will contact you to confirm availability, delivery, the final price and payment arrangements.
             </p>
           </section>
 
