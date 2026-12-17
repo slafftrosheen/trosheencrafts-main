@@ -46,3 +46,29 @@ Upload self-contained GLB files with millimetre coordinates, Y up, base at zero 
 ## Checks
 
 Run `npm ci --legacy-peer-deps`, `npm run test:sets`, `node --test tests/*.test.cjs` and `npm run build`. The migration test runs PostgreSQL in memory and does not use a production connection.
+
+## Daugavpils
+
+Migration `0020_daugavpils.sql` appends the five designs and the preset at `/constructor?set=daugavpils`. Existing IDs keep their current values. The document revision advances once when additions are made. The release fixture is `server/db/daugavpils.json`. Future edits belong in Admin.
+
+The initial five-piece request totals €92 with soy wax and no scent. This is a provisional quote. Review prices and physical samples before fulfilment. The Ø55 × 46 mm candle insert shown in the preview is a visual reference. Require physical fit, candle and heat tests before offering a working candle. The master mould creates only the shell.
+
+If a preset is hidden, check the published size range, availability of all five pieces, the black and natural white finishes, soy wax and the unscented option. The migration keeps existing shop settings. To withdraw the collection, disable the preset and the five pieces in Admin. Keep past order snapshots intact.
+
+## Daugavpils and Tu un es
+
+Apply `0021_valentine_and_daugavpils.sql` after 0020. It updates only matching, unchanged Daugavpils defaults in each language and imports the five Valentine designs and preset. The Daugavpils tray is unchanged. The other four designs now feature Church Hill, the Dvinsk arch, the fortress and a lattice bridge. Their asset URLs are stable, so allow for the one-hour Nginx cache when checking updates.
+
+## Raksti, Orbīta and the revised love set
+
+Apply `0022_raksti_orbita.sql` and then `0023_latvia_love.sql` through the normal migration runner. The first adds eight pieces, the Raksti and Orbīta presets, carmine and amber finishes, and updated helpers for Daugavpils and Tu un es. The second updates each matching default field and each unchanged preset composition. It preserves custom prices, visibility, edited translations and custom preset order. Older internal IDs still identify pieces in saved selections and orders. Keep those IDs when editing the catalogue.
+
+With the original preset order, Raksti now leads the store and Tu un es appears on the homepage. Search the store by set name or open a collection directly.
+
+- `/constructor?set=raksti` includes a carmine Latvia tray, a natural white morning star candle and crown vase, and an amber daisy dish for stud earrings.
+- `/constructor?set=valentine` includes a pink tray, a carmine rose candle, a natural white envelope for notes or photos, and a heart keepsake box with a separate rose lid. The GLB mesh `carmine_detail` keeps the seal and rose red when the customer changes the body finish.
+- `/constructor?set=daugavpils` and `/constructor?set=orbita` retain their designs from 0022.
+
+Keep `fits` and `seats` in corresponding order for fitted trays. When both arrays have the same length, the preview assigns each piece its own position regardless of selection order. Extra copies appear beside the tray.
+
+The four-piece Raksti quote is €82 and the five-piece Tu un es quote is €92 with unscented soy wax. Confirm provisional prices in Admin. Check physical casts, lid fit, note retention and candle performance before production. To withdraw a collection, disable the preset and its pieces in Admin. Keep past order snapshots intact.

@@ -68,6 +68,14 @@ export function SetFeature({ shop = false }: { shop?: boolean }) {
     </section>
   );
 }
+function normalized(value: string) {
+  return value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+export function matchesCollection(preset: Studio["presets"][number], term: string) {
+  return normalized([preset.id, ...Object.values(preset.name)].join(" ")).includes(normalized(term));
+}
+
 export function SetShelf({
   term = "",
   saved = false,
@@ -84,6 +92,7 @@ export function SetShelf({
     t = useSetText();
   if (!s?.enabled || saved) return null;
   const q = term.trim().toLowerCase();
+  const collections = s.presets.filter((k) => matchesCollection(k, term));
   const found = s.pieces.filter((p) =>
     (p.name[l] + " " + p.detail[l] + " " + t(p.group)).toLowerCase().includes(q),
   );
@@ -93,6 +102,21 @@ export function SetShelf({
   if (!onlySets && !q) return null;
   return (
     <section className="ts-shelf">
+      {collections.length > 0 && (
+        <div className="ts-stories ts-shop-sets">
+          <h2>{t("studio")}</h2>
+          <div>
+            {collections.map((preset) => (
+              <Link key={preset.id} href={"/constructor?set=" + preset.id}>
+                <img loading="lazy" src={preset.image} alt="" />
+                <strong>{preset.name[l]} <ArrowUpRight size={20} /></strong>
+                <span>{presetSummary(s, preset, l)}</span>
+              </Link>
+            ))}
+          </div>
+          {found.length > 0 && <h2>{t("pieces")}</h2>}
+        </div>
+      )}
       <div className="ts-grid">
         {found.map((p) => (
           <Link className="ts-tile" key={p.id} href={"/constructor?piece=" + p.id}>
@@ -104,7 +128,7 @@ export function SetShelf({
           </Link>
         ))}
       </div>
-      {!found.length && onlySets && <p>{t("none")}</p>}
+      {!found.length && !collections.length && onlySets && <p>{t("none")}</p>}
     </section>
   );
 }

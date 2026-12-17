@@ -1,0 +1,249 @@
+{
+  "pieces": [
+    {
+      "id": "48_Daugavpils",
+      "name": {
+        "en": "Daugavpils · Three names tray",
+        "lv": "Daugavpils · Paplāte Trīs vārdi",
+        "ru": "Даугавпилс · Поднос Три имени",
+        "pl": "Dyneburg · Taca Trzy nazwy",
+        "uk": "Даугавпілс · Таця Три назви"
+      },
+      "active": true,
+      "cents": 3200,
+      "group": "tray",
+      "detail": {
+        "en": "Three names for one city. Fine currents wind between four places inside a rim shaped by the banks of the Daugava.",
+        "lv": "Viena pilsēta, trīs vārdi. Starp četriem priekšmetiem vijas smalkas straumes, bet paplātes mala atkārto Daugavas krastu līnijas.",
+        "ru": "Один город, три имени. Между четырьмя предметами бегут тонкие струи воды, а край подноса повторяет изгибы берегов Даугавы.",
+        "pl": "Trzy nazwy jednego miasta. Między czterema miejscami płyną delikatne strugi, a brzeg tacy nawiązuje do zakoli Dźwiny.",
+        "uk": "Одне місто, три назви. Між чотирма предметами в’ються тонкі струмені, а край таці повторює вигини берегів Даугави."
+      },
+      "size": [
+        224.0,
+        222.0,
+        23.63
+      ],
+      "model": "/sets/48_Daugavpils.glb",
+      "image": "/sets/48_Daugavpils.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [
+        [
+          -46,
+          44
+        ],
+        [
+          46,
+          44
+        ],
+        [
+          -46,
+          -41
+        ],
+        [
+          46,
+          -41
+        ]
+      ],
+      "deck": 7.6,
+      "fits": [
+        "49_Dinaburga",
+        "50_Varti",
+        "51_Valnis",
+        "52_Loki"
+      ]
+    },
+    {
+      "id": "49_Dinaburga",
+      "name": {
+        "en": "Dinaburga · Fluted candle",
+        "lv": "Dinaburga · Rievota svece",
+        "ru": "Динабург · Свеча в рельефном корпусе",
+        "pl": "Dinaburga · Żłobiona świeca",
+        "uk": "Дінабург · Свічка в рельєфному корпусі"
+      },
+      "active": true,
+      "cents": 2400,
+      "group": "light",
+      "detail": {
+        "en": "The spires and domes of Church Hill rise above two lines of the Daugava. Choose wax and scent for the removable candle.",
+        "lv": "Baznīcu kalna smailes un kupoli paceļas virs divām Daugavas viļņu līnijām. Izvēlies vasku un aromātu izņemamai svecei.",
+        "ru": "Шпили и купола Церковной горки возвышаются над двумя волнами Даугавы. Выберите воск и аромат для сменной свечи.",
+        "pl": "Wieże i kopuły Wzgórza Kościelnego wznoszą się nad falami Dźwiny. Wybierz wosk i zapach do wymiennego wkładu.",
+        "uk": "Шпилі та куполи Церковної гірки височіють над хвилями Даугави. Оберіть віск та аромат для змінної свічки."
+      },
+      "size": [
+        81.14,
+        81.26,
+        76.64
+      ],
+      "model": "/sets/49_Dinaburga.glb",
+      "image": "/sets/49_Dinaburga.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": true,
+      "waxLevel": 56.55,
+      "waxRadius": 26.4,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "50_Varti",
+      "name": {
+        "en": "Vārti · Photo arch",
+        "lv": "Vārti · Foto arka",
+        "ru": "Vārti · Арка для фото",
+        "pl": "Vārti · Łuk na zdjęcie",
+        "uk": "Vārti · Арка для фото"
+      },
+      "active": true,
+      "cents": 1400,
+      "group": "desk",
+      "detail": {
+        "en": "Dvinsk follows the stonework of a fortress arch. The slot holds a photograph or postcard.",
+        "lv": "Uz cietokšņa vārtu arkas lasāms pilsētas senais nosaukums Dvinsk. Gropē ieliec foto vai pastkarti.",
+        "ru": "Надпись Dvinsk повторяет изгиб крепостной арки. Вставьте в паз фотографию или открытку.",
+        "pl": "Napis Dvinsk biegnie wzdłuż łuku bramy twierdzy. Wsuń zdjęcie lub pocztówkę w szczelinę.",
+        "uk": "Напис Dvinsk повторює вигин фортечної арки. Вставте у паз світлину чи листівку."
+      },
+      "size": [
+        77.0,
+        34.8,
+        62.4
+      ],
+      "model": "/sets/50_Varti.glb",
+      "image": "/sets/50_Varti.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "51_Valnis",
+      "name": {
+        "en": "Valnis · Fortress LED holder",
+        "lv": "Valnis · Cietokšņa LED svečturis",
+        "ru": "Valnis · Крепость для LED-свечи",
+        "pl": "Valnis · Twierdza na świeczkę LED",
+        "uk": "Valnis · Фортеця для LED-свічки"
+      },
+      "active": true,
+      "cents": 1200,
+      "group": "light",
+      "detail": {
+        "en": "Eight bastions surround a recessed courtyard for a small LED tealight only.",
+        "lv": "Astoņi bastioni apņem pagalmu mazai LED tējas svecei. Tikai LED.",
+        "ru": "Восемь бастионов окружают дворик только для небольшой светодиодной свечи.",
+        "pl": "Osiem bastionów otacza dziedziniec wyłącznie na małą świeczkę LED.",
+        "uk": "Вісім бастіонів оточують дворик лише для маленької LED-свічки."
+      },
+      "size": [
+        79.0,
+        79.0,
+        28.0
+      ],
+      "model": "/sets/51_Valnis.glb",
+      "image": "/sets/51_Valnis.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "52_Loki",
+      "name": {
+        "en": "Loki · Viaduct cable rest",
+        "lv": "Loki · Tilts vadiem",
+        "ru": "Loki · Мост для проводов",
+        "pl": "Loki · Mostek na przewody",
+        "uk": "Loki · Міст для кабелів"
+      },
+      "active": true,
+      "cents": 1000,
+      "group": "desk",
+      "detail": {
+        "en": "A railway bridge in miniature. Two open saddles keep charging cables apart above three arches.",
+        "lv": "Mazs dzelzceļa tilts ar divām gropēm uzlādes vadiem virs trim arkām.",
+        "ru": "Два паза над тремя арками железнодорожного моста разделяют провода зарядки.",
+        "pl": "Dwa rowki nad trzema łukami kolejowego wiaduktu rozdzielają przewody do ładowania.",
+        "uk": "Дві виїмки над трьома арками залізничного мосту розділяють кабелі заряджання."
+      },
+      "size": [
+        78.0,
+        28.0,
+        36.0
+      ],
+      "model": "/sets/52_Loki.glb",
+      "image": "/sets/52_Loki.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    }
+  ],
+  "presets": [
+    {
+      "id": "daugavpils",
+      "name": {
+        "en": "Daugavpils · One river, three names",
+        "lv": "Daugavpils · Viena upe, trīs vārdi",
+        "ru": "Даугавпилс · Одна река, три имени",
+        "pl": "Dyneburg · Jedna rzeka, trzy nazwy",
+        "uk": "Даугавпілс · Одна ріка, три назви"
+      },
+      "image": "/sets/daugavpils.webp",
+      "active": true,
+      "lines": [
+        {
+          "piece": "48_Daugavpils",
+          "finish": "natural-white"
+        },
+        {
+          "piece": "49_Dinaburga",
+          "finish": "natural-white",
+          "wax": "soy",
+          "scent": "none"
+        },
+        {
+          "piece": "50_Varti",
+          "finish": "black"
+        },
+        {
+          "piece": "51_Valnis",
+          "finish": "black"
+        },
+        {
+          "piece": "52_Loki",
+          "finish": "natural-white"
+        }
+      ]
+    }
+  ]
+}

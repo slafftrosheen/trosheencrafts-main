@@ -1,0 +1,220 @@
+{
+  "pieces": [
+    {
+      "id": "58_Raksti",
+      "name": {
+        "en": "Latvija · Map tray",
+        "lv": "Latvija · Latvijas formas paplāte",
+        "ru": "Latvija · Поднос в форме Латвии",
+        "pl": "Latvija · Taca w kształcie Łotwy",
+        "uk": "Latvija · Таця у формі Латвії"
+      },
+      "active": true,
+      "cents": 3200,
+      "group": "tray",
+      "detail": {
+        "en": "Follow the coast around the Gulf of Riga. The crown vase sits in Kurzeme, the candle in the east and the daisy between them.",
+        "lv": "Seko Rīgas līča piekrastei. Vainaga vāzīte atrodas Kurzemē, svece austrumos, bet pīpene starp tām.",
+        "ru": "Очертания Рижского залива разделяют вазочку в Курземе и свечу на востоке. Между ними цветёт ромашка.",
+        "pl": "Brzeg Zatoki Ryskiej oddziela wazonik w Kurlandii od świecy na wschodzie. Między nimi kwitnie margerytka.",
+        "uk": "Обриси Ризької затоки відділяють вазочку в Курземе від свічки на сході. Між ними квітне ромашка."
+      },
+      "size": [
+        226.34,
+        148.68,
+        15.3
+      ],
+      "model": "/sets/58_Raksti.glb",
+      "image": "/sets/58_Raksti.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [
+        [
+          48,
+          -3
+        ],
+        [
+          -66,
+          5
+        ],
+        [
+          -11.5,
+          -12
+        ]
+      ],
+      "deck": 7.6,
+      "fits": [
+        "59_Mals",
+        "60_Cirulis",
+        "61_Cimds"
+      ]
+    },
+    {
+      "id": "59_Mals",
+      "name": {
+        "en": "Māls · Morning star candle",
+        "lv": "Māls · Ausekļa svece",
+        "ru": "Māls · Свеча с утренней звездой",
+        "pl": "Māls · Świeca z gwiazdą poranną",
+        "uk": "Māls · Свічка з ранковою зіркою"
+      },
+      "active": true,
+      "cents": 2400,
+      "group": "light",
+      "detail": {
+        "en": "Stars and diamonds wrap around a softly fluted vessel. Choose wax and fragrance for the removable candle.",
+        "lv": "Ausekļi un rombi apvij rievoto trauku. Izņemamajai svecei izvēlies vasku un aromātu.",
+        "ru": "Звёзды и ромбы украшают рельефный сосуд. Выберите воск и аромат для сменной свечи.",
+        "pl": "Gwiazdy i romby oplatają żłobione naczynie. Wybierz wosk i zapach wymiennej świecy.",
+        "uk": "Зірки й ромби прикрашають рельєфну посудину. Виберіть віск і аромат для змінної свічки."
+      },
+      "size": [
+        77.8,
+        77.8,
+        68.76
+      ],
+      "model": "/sets/59_Mals.glb",
+      "image": "/sets/59_Mals.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": true,
+      "waxLevel": 56.55,
+      "waxRadius": 26.4,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "60_Cirulis",
+      "name": {
+        "en": "Vainags · Crown vase",
+        "lv": "Vainags · Vāzīte",
+        "ru": "Vainags · Вазочка-венок",
+        "pl": "Vainags · Wazonik z wiankiem",
+        "uk": "Vainags · Вазочка-вінок"
+      },
+      "active": true,
+      "cents": 1400,
+      "group": "green",
+      "detail": {
+        "en": "The folds of a festive skirt rise to a little crown. Slip one dried meadow stem into the neck.",
+        "lv": "Svētku brunču krokas pārtop mazā vainagā. Vāzītē ieliec vienu sausu pļavas smilgu.",
+        "ru": "Складки праздничной юбки переходят в маленький венок. Поставьте в вазочку один сухой колосок.",
+        "pl": "Fałdy odświętnej spódnicy przechodzą w mały wianek. Wstaw do wazonika źdźbło suszonej trawy.",
+        "uk": "Складки святкової спідниці переходять у маленький вінок. Поставте у вазочку один сухий колосок."
+      },
+      "size": [
+        46.8,
+        46.8,
+        79.6
+      ],
+      "model": "/sets/60_Vainags.glb",
+      "image": "/sets/60_Vainags.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "61_Cimds",
+      "name": {
+        "en": "Pīpene · Daisy stud dish",
+        "lv": "Pīpene · Trauciņš auskariem",
+        "ru": "Pīpene · Ромашка для серёг",
+        "pl": "Pīpene · Margerytka na kolczyki",
+        "uk": "Pīpene · Ромашка для сережок"
+      },
+      "active": true,
+      "cents": 1200,
+      "group": "gift",
+      "detail": {
+        "en": "A tiny meadow daisy with twelve rounded petals and a hollow just big enough for a pair of small studs.",
+        "lv": "Maza pļavas pīpene ar divpadsmit ziedlapiņām un iedobi maziem auskariem.",
+        "ru": "Луговая ромашка с двенадцатью лепестками и углублением для пары маленьких пусет.",
+        "pl": "Łąkowa margerytka o dwunastu płatkach z wgłębieniem na drobne kolczyki.",
+        "uk": "Лугова ромашка з дванадцятьма пелюстками й заглибленням для пари маленьких сережок."
+      },
+      "size": [
+        35.86,
+        35.86,
+        13.64
+      ],
+      "model": "/sets/61_Pipene.glb",
+      "image": "/sets/61_Pipene.webp",
+      "preview": false,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    }
+  ],
+  "presets": [
+    {
+      "id": "raksti",
+      "name": {
+        "en": "Raksti · Latvian Heritage",
+        "lv": "Raksti · Latviešu mantojums",
+        "ru": "Raksti · Латышское наследие",
+        "pl": "Raksti · Łotewskie dziedzictwo",
+        "uk": "Raksti · Латиська спадщина"
+      },
+      "image": "/sets/raksti.webp",
+      "active": true,
+      "lines": [
+        {
+          "piece": "58_Raksti",
+          "finish": "carmine"
+        },
+        {
+          "piece": "59_Mals",
+          "finish": "natural-white",
+          "wax": "soy",
+          "scent": "none"
+        },
+        {
+          "piece": "60_Cirulis",
+          "finish": "natural-white"
+        },
+        {
+          "piece": "61_Cimds",
+          "finish": "amber"
+        }
+      ]
+    }
+  ],
+  "finishes": [
+    {
+      "id": "carmine",
+      "color": "#922d40",
+      "active": true,
+      "texture": "plain",
+      "accent": "#ffffff",
+      "cents": 0,
+      "name": {
+        "en": "Carmine",
+        "lv": "Karmīnsarkans",
+        "ru": "Карминовый",
+        "pl": "Karmin",
+        "uk": "Карміновий"
+      }
+    }
+  ]
+}
