@@ -2,7 +2,32 @@
 
 The storefront at `/constructor` and the editor at `/admin/constructor` use the same versioned collection. The shop, home page, navigation and product pages read the published settings. A new revision expires previous basket quotes. Use **Edit set** in the basket to review and save current prices.
 
-## Release
+## Raspberry Pi release
+
+The production Pi uses Docker Compose. Pushing to main leaves the running site unchanged. Use the existing checkout and Compose project so PostgreSQL keeps its original volume. Keep the existing session and encryption secrets, database password, R2 configuration and tunnel token. Confirm that the Pi has room for a backup and a new image. Run these commands from the project directory in Bash.
+
+```bash
+set -euo pipefail
+git switch main
+git pull --ff-only origin main
+docker compose config --quiet
+umask 077
+backup=$(mktemp "$HOME/trosheen-$(date +%Y%m%d-%H%M%S)-XXXXXX.dump")
+docker compose exec -T postgres pg_dump -U postgres -d trosheencrafts -Fc > "$backup"
+docker compose exec -T postgres pg_restore --list < "$backup" > /dev/null
+echo "Database backup saved in $backup"
+./deploy.sh
+docker compose exec -T postgres psql -U postgres -d trosheencrafts -c \
+  "SELECT name, applied_at FROM _migrations ORDER BY name DESC LIMIT 3"
+```
+
+For a new empty volume, skip the two backup commands and their file setup. The script builds the image, waits for PostgreSQL, runs the SQL files in order, starts the services and checks both the app and Nginx. A failed migration stops the release before the app restart. A failed health check after restart requires investigation. Inspect `docker compose logs --tail=80 app nginx` and retry `bash scripts/check-deployment.sh http://127.0.0.1` after correcting the problem.
+
+Open `/constructor` through the public domain and check the models and unpaid request notice. Verify the catalogue in `/admin/constructor` before promoting it. A disabled catalogue is a valid response to the health check.
+
+For a separate native PM2 installation, use `./deploy-raspberry-pi.sh` with its own backup and DATABASE_URL. Both scripts require an empty database or a tracked SQL migration history. If a legacy installation was built only with schema push, reconcile its schema and migration ledger against a backup first. Never mark unverified migrations as applied.
+
+## Migrations
 
 - Back up PostgreSQL before deploying. The existing Raspberry Pi deploy script runs `node scripts/migrate.cjs` before restarting the app. For a separate install, run `npm run migrate` with the intended DATABASE_URL and then start the matching build. Do not start the new server against an unmigrated database.
 - `0011a` supplies the promotions table for clean installs before the existing translation migration. `0018` adds set storage, structured order snapshots, an unpaid request flag and a compatibility trigger for the required legacy customer and amount columns. It records and deactivates active legacy builder options. Normal products, uploaded media and order history stay in place.

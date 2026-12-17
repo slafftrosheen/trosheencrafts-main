@@ -1,11 +1,27 @@
 import { build } from 'esbuild';
 import { fileURLToPath } from 'url';
 import path from 'path';
+import { readdirSync, statSync } from 'node:fs';
+import studio from '../server/db/baltic-relief.json';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function buildServer() {
+  // Vite copies public assets separately. Check exact casing even on Windows.
+  const dir = path.join(__dirname, '../dist/public/sets');
+  const assets = new Set(readdirSync(dir).map(name => '/sets/' + name));
+  const expected = new Set([
+    ...studio.pieces.flatMap(piece => [piece.model, piece.image]),
+    ...studio.presets.map(preset => preset.image),
+    ...studio.finishes.map(f => '/sets/' + (f.texture === 'plain' ? 'grain' : f.texture) + '.png'),
+  ]);
+  for (const asset of expected) {
+    if (!assets.has(asset) || !statSync(path.join(dir, path.basename(asset))).size) {
+      throw new Error('Missing built catalogue asset: ' + asset);
+    }
+  }
+  console.log('Verified ' + expected.size + ' catalogue assets.');
   console.log('Building server...');
   
   await build({

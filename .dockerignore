@@ -9,4 +9,6 @@ coverage
 certbot/www
 certbot/conf
 .env
+.env.*
+*.dump
 .env.example

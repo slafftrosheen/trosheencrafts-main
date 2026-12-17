@@ -1,25 +1,15 @@
 #!/bin/bash
 
-echo "Deploying Trosheen Crafts to Raspberry Pi..."
-
-# Stop existing process
-pm2 stop trosheencrafts || true
-
-# Pull latest code
-git pull origin main
-
-# Install dependencies
-npm install --production
-
-# Build application
+# Native PM2 installation only. Docker Compose installations use deploy.sh.
+set -euo pipefail
+cd "$(dirname "$0")"
+git pull --ff-only origin main
+command -v pm2 >/dev/null
+command -v curl >/dev/null
+npm ci --include=dev --legacy-peer-deps
 npm run build
-
-# Push database schema
-npm run db:push
-
-# Start with PM2
-pm2 start ecosystem.config.cjs
+npm run migrate
+pm2 startOrRestart ecosystem.config.cjs --update-env
+bash scripts/check-deployment.sh
 pm2 save
-
-echo "Deployment complete!"
-echo "Application running on http://localhost:5000"
+echo "Trosheen PM2 deployment complete."
