@@ -33,6 +33,7 @@ ordersRouter.get("/", authMiddleware, async (req, res, next) => {
         quantity: orderItems.quantity,
         price: orderItems.price,
         variant: orderItems.variant,
+        setConfiguration: orderItems.setConfiguration,
         productName: products.name,
         productSlug: products.slug,
       })
@@ -76,6 +77,11 @@ ordersRouter.patch(
       const id = Number(req.params.id);
       const { status } = req.body;
 
+      if (status==="cancelled") {
+        const [request]=await db.update(orders).set({status,updatedAt:new Date()})
+          .where(and(eq(orders.id,id),eq(orders.status,"pending"),eq(orders.requestOnly,true))).returning();
+        if(request)return res.json(request);
+      }
       // Payment state belongs to the verified SumUp webhook, never the admin UI.
       // Do not let a manual status change turn an unpaid/review order into a paid order.
       const transitions: Record<string, string[]> = {

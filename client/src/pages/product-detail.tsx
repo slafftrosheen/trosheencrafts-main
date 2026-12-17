@@ -1,3 +1,5 @@
+import {useSetText} from "@/lib/setCopy";
+import {useStudio} from "@/components/shop/SetCollection";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -16,6 +18,7 @@ export default function ProductDetail() {
   const [, params] = useRoute("/shop/:id");
   const id = params?.id;
   const { language, t } = useLanguage();
+  const st=useSetText(),{data:studio}=useStudio();
   const addItem = useCartStore((state) => state.addItem);
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);

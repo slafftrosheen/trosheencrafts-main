@@ -1,11 +1,13 @@
+import { quote, setSchema, type Selection } from "../../shared/setStudio";
+import { readStudio } from "./constructor";
 import { Router, Request } from "express";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { db } from "../db";
-import { constructorOptions, orders, orderItems, products } from "../db/schema";
+import { orders, orderItems, products } from "../db/schema";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { validateRequest } from "../middleware/validation";
-import { createSumupCheckout, verifySumupCheckout, getSumupCheckoutContext, sumupConfiguration } from "../lib/sumup";
+import { createSumupCheckout, getSumupCheckoutContext, verifySumupCheckout } from "../lib/sumup";
 import { SumupError } from "../../shared/sumup";
 import { queuePaidWorkshopOrder } from "../lib/telegramWorkshop";
 
@@ -13,8 +15,7 @@ export const checkoutRouter = Router();
 
 checkoutRouter.get("/availability", async (_req, res) => {
   res.setHeader("Cache-Control", "no-store");
-  try { res.json(await sumupConfiguration.availability()); }
-  catch { res.json({ available: false, currency: "EUR" }); }
+  res.json({ available: false, currency: "EUR" });
 });
 
 // Opaque, order-scoped token: status can be checked after the hosted payment redirect,
@@ -47,19 +48,12 @@ checkoutRouter.get("/status/:id", async (req, res, next) => {
 });
 
 
-interface CustomConfiguration {
-  vesselId: number;
-  finishId: number;
-  waxId: number;
-  aromaId: number;
-  customDescription?: string;
-}
-
 interface CartItem {
   productId: number | string;
   quantity: number;
   variant?: string;
-  customConfiguration?: CustomConfiguration;
+  set?: Selection;
+  expectedCents?: number;
 }
 
 interface ShippingAddress {
@@ -75,23 +69,17 @@ interface AuthenticatedRequest extends Request {
   user?: Express.User;
 }
 
-const customConfigurationSchema = z.object({
-  vesselId: z.number().int().positive(),
-  finishId: z.number().int().positive(),
-  waxId: z.number().int().positive(),
-  aromaId: z.number().int().positive(),
-  customDescription: z.string().trim().max(500).optional(),
-});
-
 const createCheckoutSchema = z.object({
   body: z.object({
+    mode:z.enum(["request","online"]),
     items: z
       .array(
         z.object({
           productId: z.union([z.number().int().positive(), z.string().min(1)]),
           quantity: z.number().int().positive().max(99),
           variant: z.string().max(1000).optional(),
-          customConfiguration: customConfigurationSchema.optional(),
+          set: setSchema.optional(),
+          expectedCents:z.number().int().positive().optional(),
         })
       )
       .min(1)
@@ -108,17 +96,18 @@ const createCheckoutSchema = z.object({
   }),
 });
 
-const optionName = (option: typeof constructorOptions.$inferSelect) => {
-  const names = option.nameTranslations as { en?: string };
-  return names?.en || option.key;
-};
-
 checkoutRouter.post(
   "/create-session",
   validateRequest(createCheckoutSchema),
   async (req: AuthenticatedRequest, res, next) => {
     try {
-      const paymentContext = await getSumupCheckoutContext();
+      // Requests remain pending until the workshop confirms payment and stock.
+      const requestOnly = req.body.mode === "request";
+      // Keep the provider integration for a future launch. No hosted checkout on this storefront.
+      if (!requestOnly && (req.body.mode !== "online" || process.env.STOREFRONT_ONLINE_PAYMENTS !== "true")) {
+        return res.status(503).json({code:"PAYMENT_UNAVAILABLE",message:"Online payments are not available yet."});
+      }
+      const paymentContext = requestOnly ? null : await getSumupCheckoutContext();
       const { items, shippingAddress, email } = req.body as {
         items: CartItem[];
         shippingAddress: ShippingAddress;
@@ -144,17 +133,17 @@ checkoutRouter.post(
       // Validate cumulative quantities across all lines for the same product.
       const requestedQuantities = new Map<number, number>();
       for (const item of items) {
-        if (typeof item.productId === "string" && !item.productId.startsWith("custom-")) {
+        if (typeof item.productId === "string" && !/^custom-set-[a-zA-Z0-9-]{1,70}$/.test(item.productId)) {
           return res.status(400).json({ message: "A selected piece is not valid." });
         }
         if (typeof item.productId !== "number") continue;
         const product = foundProducts.find((candidate) => candidate.id === item.productId);
-        if (!product || product.published === false) {
+        if (item.set || !product || !product.published || Math.round(Number(product.price)*100)!==item.expectedCents) {
           return res.status(400).json({ message: "A selected piece is not available." });
         }
         requestedQuantities.set(item.productId, (requestedQuantities.get(item.productId) || 0) + item.quantity);
       }
-      for (const [productId, quantity] of requestedQuantities) {
+      for (const [productId, quantity] of Array.from(requestedQuantities)) {
         const product = foundProducts.find((candidate) => candidate.id === productId)!;
         if (Number(product.stock ?? 0) < quantity) {
           return res.status(400).json({ message: product.name + " does not have enough stock for that quantity." });
@@ -165,29 +154,7 @@ checkoutRouter.post(
         (item) => typeof item.productId === "string" && item.productId.startsWith("custom-")
       );
 
-      for (const item of customItems) {
-        if (!item.customConfiguration) {
-          return res.status(400).json({
-            message: "A custom piece is missing its configuration. Please rebuild it in the workshop.",
-          });
-        }
-      }
-
-      const optionIds = Array.from(
-        new Set(
-          customItems.flatMap((item) => {
-            const config = item.customConfiguration!;
-            return [config.vesselId, config.finishId, config.waxId, config.aromaId];
-          })
-        )
-      );
-
-      const foundOptions = optionIds.length
-        ? await db.select().from(constructorOptions).where(inArray(constructorOptions.id, optionIds))
-        : [];
-
-      const optionById = new Map(foundOptions.map((option) => [option.id, option]));
-
+      const studio=customItems.length ? await readStudio():undefined;
       const pricedItems = items.map((item) => {
         if (typeof item.productId === "number") {
           const product = foundProducts.find((candidate) => candidate.id === item.productId)!;
@@ -198,45 +165,9 @@ checkoutRouter.post(
           };
         }
 
-        const config = item.customConfiguration!;
-        const vessel = optionById.get(config.vesselId);
-        const finish = optionById.get(config.finishId);
-        const wax = optionById.get(config.waxId);
-        const aroma = optionById.get(config.aromaId);
-
-        const typedOptions = [
-          ["vessel", vessel],
-          ["finish", finish],
-          ["wax", wax],
-          ["aroma", aroma],
-        ] as const;
-
-        for (const [expectedType, option] of typedOptions) {
-          if (!option || option.type !== expectedType || option.active === false) {
-            throw new Error("INVALID_CUSTOM_CONFIGURATION");
-          }
-        }
-
-        const unitPrice =
-          Number(vessel!.price) +
-          Number(finish!.price) +
-          Number(wax!.price) +
-          Number(aroma!.price);
-
-        const customNote = config.customDescription?.trim();
-        const finishLabel =
-          optionName(finish!) + (customNote ? " (" + customNote + ")" : "");
-
-        return {
-          item,
-          unitPrice,
-          variant: [
-            optionName(vessel!),
-            finishLabel,
-            optionName(wax!),
-            optionName(aroma!),
-          ].join(" / "),
-        };
+        const result=studio && item.set && quote(studio,item.set);
+        if(!result || Math.round(result.unitPrice*100)!==item.expectedCents)throw new Error("INVALID_CUSTOM_CONFIGURATION");
+        return {item,...result};
       });
 
       const totalAmount = Number(pricedItems.reduce(
@@ -248,42 +179,21 @@ checkoutRouter.post(
         return res.status(400).json({ message: "Unable to calculate a valid order total." });
       }
 
-      let customProductId: number | null = null;
-
-      if (customItems.length > 0) {
-        const [existingCustom] = await db
-          .select()
-          .from(products)
-          .where(eq(products.slug, "custom-candle-builder"))
-          .limit(1);
-
-        if (existingCustom) {
-          customProductId = existingCustom.id;
-        } else {
-          const [createdCustom] = await db
-            .insert(products)
-            .values({
-              name: "Custom Crafted Candle",
-              slug: "custom-candle-builder",
-              description: "A custom configured candle built by the customer.",
-              price: "0.00",
-              category: "Custom",
-              published: false,
-              stock: 0,
-            })
-            .returning();
-
-          customProductId = createdCustom.id;
-        }
-      }
-
       const order = await db.transaction(async (tx) => {
+        let customProductId:number|undefined;
+        if(customItems.length){
+          const slug="trosheen-custom-set";
+          await tx.insert(products).values({slug,name:"Trosheen · Baltic Relief",description:"Custom set",price:"0.00",category:"Custom",published:false,stock:0}).onConflictDoNothing({target:products.slug});
+          const [row]=await tx.select({id:products.id}).from(products).where(eq(products.slug,slug)).limit(1);
+          customProductId=row.id;
+        }
         const [createdOrder] = await tx
           .insert(orders)
           .values({
             userId: req.user?.id,
             totalAmount: totalAmount.toFixed(2),
             status: "pending",
+            requestOnly,
             shippingAddress: { ...shippingAddress, email },
           })
           .returning();
@@ -298,15 +208,15 @@ checkoutRouter.post(
             quantity: item.quantity,
             price: unitPrice.toFixed(2),
             variant,
+            setConfiguration: item.set,
           }))
         );
 
         return createdOrder;
       });
 
+      if (!paymentContext) return res.status(201).json({orderId:order.id,request:true});
       const publicBaseUrl = paymentContext.siteUrl;
-      // Binding and payment_method_id are persisted atomically before the buyer gets the URL.
-      // Retain the pending order on remote/network errors: SumUp may have accepted the request.
       const checkout = await createSumupCheckout({
         context: paymentContext,
         amount: totalAmount,
@@ -314,7 +224,7 @@ checkoutRouter.post(
         successUrl: publicBaseUrl + "/order-confirmation?order_id=" + order.id + "&token=" + statusToken(order.id),
         callbackUrl: publicBaseUrl + "/api/checkout/webhook",
       });
-      return res.json({ orderId: order.id, sessionId: checkout.id, sessionUrl: checkout.hosted_checkout_url });
+      return res.json({orderId:order.id,sessionId:checkout.id,sessionUrl:checkout.hosted_checkout_url});
     } catch (error: any) {
       if (error?.message === "INVALID_CUSTOM_CONFIGURATION") {
         return res.status(400).json({
@@ -322,11 +232,8 @@ checkoutRouter.post(
         });
       }
 
-      console.error("Checkout creation failed", error instanceof SumupError ? error.code : "INTERNAL_ERROR");
-      return res.status(error instanceof SumupError ? error.statusCode : 500).json({
-        code: "PAYMENT_UNAVAILABLE",
-        message: "Unable to start payment. Please contact the workshop before retrying if a payment was already attempted.",
-      });
+      if (error instanceof SumupError) return res.status(error.statusCode).json({code:"PAYMENT_UNAVAILABLE",message:"Unable to start online payment."});
+      next(error);
     }
   }
 );
@@ -371,11 +278,11 @@ checkoutRouter.post("/webhook", async (req, res, next) => {
           const quantityByProduct = new Map<number, number>();
           for (const item of items) {
             const [product] = await tx.select().from(products).where(eq(products.id, item.productId)).limit(1);
-            if (!product || product.slug === "custom-candle-builder") continue;
+            if (!product || product.slug === "custom-candle-builder" || product.slug === "trosheen-custom-set") continue;
             quantityByProduct.set(item.productId, (quantityByProduct.get(item.productId) || 0) + item.quantity);
           }
 
-          for (const [productId, quantity] of quantityByProduct) {
+          for (const [productId, quantity] of Array.from(quantityByProduct)) {
             // Atomic decrement prevents competing paid orders from overselling.
             const [updated] = await tx
               .update(products)

@@ -1,3 +1,4 @@
+import {SetFeature} from "@/components/shop/SetCollection";
 import { useMemo } from "react";
 import { Link } from "wouter";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -164,6 +165,7 @@ export default function HomePage() {
       </section>
 
       {/* ---------- three paths ---------- */}
+      <SetFeature/>
       <section className="section section--tight cats-sec" aria-label={t("v4.cats.title")}>
         <div className="wrap">
           <div className="center" data-reveal>

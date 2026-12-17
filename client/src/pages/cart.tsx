@@ -1,3 +1,5 @@
+import {useBasketCopy} from "@/components/shop/SetCollection";
+import {useSetText} from "@/lib/setCopy";
 import { Link, useLocation } from "wouter";
 import { Trash2, Plus, Minus, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,8 +12,10 @@ export default function CartPage() {
   const [, navigate] = useLocation();
   const { items, removeItem, updateQuantity, getTotalPrice } = useCartStore();
   const { t } = useLanguage();
+  const st=useSetText(),basketCopy=useBasketCopy();
+  const stale=items.some(item=>basketCopy(item).stale);
   const totalPrice = getTotalPrice();
-  const hasStockIssue = items.some((item) => item.maxStock !== undefined && item.quantity > item.maxStock);
+  const hasStockIssue = stale||items.some((item) => item.maxStock !== undefined && item.quantity > item.maxStock);
 
   if (items.length === 0) {
     return (
@@ -47,14 +51,15 @@ export default function CartPage() {
                 className="grid grid-cols-[88px_1fr] gap-4 border-b border-border py-5 first:pt-0 sm:grid-cols-[112px_1fr]"
               >
                 <div className="aspect-square overflow-hidden rounded-2xl bg-muted">
-                  <LazyImage src={item.image} alt={item.name} className="h-full w-full object-cover" />
+                  <LazyImage src={item.image} alt={basketCopy(item).name} className="h-full w-full object-cover" />
                 </div>
 
                 <div className="flex min-w-0 flex-col justify-between">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <h2 className="font-serif text-xl font-semibold sm:text-2xl">{item.name}</h2>
-                      {item.variant && <p className="mt-1 text-xs text-muted-foreground">{item.variant}</p>}
+                      <h2 className="font-serif text-xl font-semibold sm:text-2xl">{basketCopy(item).name}</h2>
+                      {item.set&&<Link className="underline" href={"/constructor?edit="+item.id}>{st("edit")}</Link>}
+                      {item.variant && <p className="mt-1 whitespace-pre-line text-xs text-muted-foreground">{basketCopy(item).details}</p>}
                     </div>
                     <button
                       type="button"
@@ -106,7 +111,7 @@ export default function CartPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t("cart.delivery")}</span>
-                  <span className="font-semibold text-primary">{t("cart.free")}</span>
+                  <span className="font-semibold text-primary">{t("cart.stock_confirm")}</span>
                 </div>
               </div>
               <div className="mt-6 flex items-end justify-between border-t border-border pt-5">
@@ -115,8 +120,8 @@ export default function CartPage() {
                 </span>
                 <span className="font-serif text-3xl font-semibold">€{totalPrice.toFixed(2)}</span>
               </div>
-              <p className="mt-5 text-xs leading-relaxed text-muted-foreground">{t("cart.stock_confirm")}</p>
-              {hasStockIssue && <p className="mt-3 text-sm font-semibold text-destructive" role="alert">{t("cart.stock_issue")}</p>}
+              <p className="mt-5 text-xs leading-relaxed text-muted-foreground">{st("manual")}</p>
+              {hasStockIssue && <p className="mt-3 text-sm font-semibold text-destructive" role="alert">{stale?st("stale"):t("cart.stock_issue")}</p>}
               <Button size="lg" className="mt-7 w-full" disabled={hasStockIssue} onClick={() => navigate("/checkout")}>
                 {t("cart.checkout")}
                 <ArrowRight className="h-4 w-4" />

@@ -1,3 +1,5 @@
+import {useSetText} from "@/lib/setCopy";
+import {useStudio} from "@/components/shop/SetCollection";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -30,6 +32,7 @@ const ICONS = {
 /** Trosheen v4 site header: season ribbon sits above it (see Layout), drawer below. */
 export function Navigation() {
   const [location] = useLocation();
+  const st=useSetText(),{data:studio}=useStudio();
   const { t, language, setLanguage } = useLanguage();
   const [compact, setCompact] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -56,6 +59,7 @@ export function Navigation() {
   const links = [
     { href: "/", label: t("v4.nav.home") },
     { href: "/shop", label: t("v4.nav.shop") },
+    ...(studio?.enabled && studio.promote ? [{href:"/constructor",label:st("nav")}] : []),
     { href: "/about", label: t("v4.nav.story") },
     { href: "/gallery", label: t("v4.nav.gallery") },
     { href: "/blog", label: t("v4.nav.journal") },

@@ -3,7 +3,7 @@ import { Readable } from 'node:stream';
 import { z } from 'zod';
 import { db } from '../db';
 import {
-  products, blogPosts, galleryItems, promotions, siteConfig, constructorOptions,
+  products, blogPosts, galleryItems, promotions, siteConfig, constructorOptions, setStudio,
 } from '../db/schema';
 import { adminAuthMiddleware } from '../middleware/auth';
 import {
@@ -28,7 +28,7 @@ r2MediaRouter.get('/files', async (req, res, next) => {
 
 /** Used before physical removal so CMS references never become broken links. */
 async function referenceLocations(url: string): Promise<string[]> {
-  const [productRows, journalRows, galleryRows, promoRows, configRows, options] = await Promise.all([
+  const [productRows, journalRows, galleryRows, promoRows, configRows, studios, options] = await Promise.all([
     db.select({ id: products.id, images: products.images }).from(products),
     db.select({ id: blogPosts.id, image: blogPosts.image, video: blogPosts.video,
       content: blogPosts.content, translatedContent: blogPosts.contentTranslations }).from(blogPosts),
@@ -36,12 +36,14 @@ async function referenceLocations(url: string): Promise<string[]> {
       thumbnail: galleryItems.thumbnailUrl, metadata: galleryItems.metadata }).from(galleryItems),
     db.select({ id: promotions.id, image: promotions.imageUrl, video: promotions.videoUrl }).from(promotions),
     db.select({ key: siteConfig.key, value: siteConfig.value }).from(siteConfig),
+    db.select({ value:setStudio.value }).from(setStudio),
     db.select({ id: constructorOptions.id, image: constructorOptions.imageUrl }).from(constructorOptions),
   ]);
   const found: string[] = [];
   const matches = (value: unknown): boolean => typeof value === 'string'
     ? value.includes(url)
     : !!value && JSON.stringify(value).includes(url);
+  if (studios.some(row=>matches(row.value))) found.push("Trosheen · Конструктор наборов");
   for (const row of productRows) if (matches(row.images)) found.push('Товар #' + row.id);
   for (const row of journalRows)
     if (matches([row.image, row.video, row.content, row.translatedContent]))

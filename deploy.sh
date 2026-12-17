@@ -6,6 +6,8 @@ cd "$(dirname "$0")"
 
 echo "Deploying Trosheen..."
 git pull --ff-only origin main
+command -v curl >/dev/null
+docker compose config --quiet
 
 # Build does not alter live containers. Postgres must be available to the migrator.
 docker compose build app
@@ -31,20 +33,13 @@ docker compose run --rm --no-deps -T app node scripts/migrate.cjs
 # Restart only after successful database migration.
 docker compose up -d --remove-orphans
 
-# Health is not instantaneous after container recreation. This is used only
-# during an explicit manual deployment, never in source-only coding passes.
-healthy=0
-for attempt in $(seq 1 30); do
-  if curl --fail --silent --show-error http://localhost:5000/api/health >/dev/null 2>&1; then
-    healthy=1
-    break
-  fi
-  sleep 2
-done
-if [ "$healthy" -ne 1 ]; then
-  echo "Deployment failed: the app did not become healthy." >&2
+if ! bash scripts/check-deployment.sh; then
   docker compose logs --tail=80 app >&2
   exit 1
 fi
+
+# Resolve the current app container address even when nginx was not recreated.
+docker compose exec -T nginx nginx -s reload
+bash scripts/check-deployment.sh http://127.0.0.1
 
 echo "Trosheen deployment complete."

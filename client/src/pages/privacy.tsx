@@ -34,7 +34,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-serif text-3xl font-semibold text-foreground">2. Orders and payments</h2>
             <p className="mt-3">
-              We use your order and delivery information to fulfil purchases, provide support and meet accounting or legal obligations. Online payment is handled by SumUp. Trosheen.Crafts does not store your full payment-card details.
+              We use your order and delivery information to fulfil purchases, provide support and meet accounting or legal obligations. Online payment is not available yet. We use the details in your request to contact you about availability, delivery and payment.
             </p>
           </section>
 

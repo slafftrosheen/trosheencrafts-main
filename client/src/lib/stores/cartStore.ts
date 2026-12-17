@@ -1,13 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 
-export interface CustomConfiguration {
-  vesselId: number;
-  finishId: number;
-  waxId: number;
-  aromaId: number;
-  customDescription?: string;
-}
+import type { Selection } from "../../../../shared/setStudio";
 
 export interface CartItem {
   id: number | string;
@@ -16,7 +10,7 @@ export interface CartItem {
   quantity: number;
   image?: string;
   variant?: string;
-  customConfiguration?: CustomConfiguration;
+  set?: Selection;
   maxStock?: number;
 }
 

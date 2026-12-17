@@ -51,6 +51,7 @@ export const orders = pgTable('orders', {
     phone?: string;
     email?: string;
   }>(),
+  requestOnly: boolean('request_only').notNull().default(false),
   paymentMethodId: text('payment_method_id'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
@@ -85,6 +86,7 @@ export const orderItems = pgTable('order_items', {
   quantity: integer('quantity').notNull(),
   price: decimal('price', { precision: 10, scale: 2 }).notNull(),
   variant: text('variant'),
+  setConfiguration: jsonb('set_configuration').$type<import('../../shared/setStudio').Selection>(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 }, (table) => ({
   orderIdIdx: index('order_items_order_id_idx').on(table.orderId),
@@ -254,3 +256,8 @@ export const constructorOptions = pgTable('constructor_options', {
   activeIdx: index('constructor_options_active_idx').on(table.active),
   sortOrderIdx: index('constructor_options_sort_order_idx').on(table.sortOrder),
 }));
+export const setStudio = pgTable('set_studio', {
+  key: text('key').primaryKey(),
+  value: jsonb('value').notNull(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});

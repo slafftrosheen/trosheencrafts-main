@@ -55,6 +55,7 @@ interface AdminOrder {
   createdAt: string;
   updatedAt: string;
   paymentMethodId?: string | null;
+  requestOnly?: boolean;
   shippingAddress?: {
     name?: string;
     email?: string;
@@ -284,7 +285,7 @@ export default function AdminOrders() {
                       </TableCell>
                       <TableCell>
                         <Badge variant={statusVariants[order.status]} className="capitalize">
-                          {statusLabels[order.status]}
+                          {order.status==="pending" && order.requestOnly?"Заявка · без оплаты":statusLabels[order.status]}
                         </Badge>
                       </TableCell>
                       <TableCell className="px-6">
@@ -300,7 +301,7 @@ export default function AdminOrders() {
                               {rowPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <SelectValue />}
                             </SelectTrigger>
                             <SelectContent>
-                              {statuses.map((status) => (
+                              {statuses.filter(status=>!order.requestOnly||status===order.status||status==="cancelled").map((status) => (
                                 <SelectItem key={status} value={status} className="capitalize">
                                   {statusLabels[status]}
                                 </SelectItem>
@@ -336,7 +337,7 @@ export default function AdminOrders() {
                                           Кол-во {item.quantity} × {euro.format(Number(item.price || 0))}
                                         </p>
                                         {item.variant && (
-                                          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                                          <p className="mt-1 whitespace-pre-line text-xs leading-5 text-muted-foreground">
                                             {item.variant}
                                           </p>
                                         )}

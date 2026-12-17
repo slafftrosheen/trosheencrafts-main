@@ -1,84 +1,67 @@
-import { Router } from 'express';
-import { db } from '../db';
-import { constructorOptions } from '../db/schema';
-import { eq, asc } from 'drizzle-orm';
-import { adminAuthMiddleware } from '../middleware/auth';
+import { managedKeyFromUrl } from "../lib/r2";
+import { Router } from "express";
+import { db } from "../db";
+import { setStudio } from "../db/schema";
+import { and, eq, sql } from "drizzle-orm";
+import { adminAuthMiddleware } from "../middleware/auth";
+
+import { studioSchema, availablePresets } from "../../shared/setStudio";
 
 export const constructorRouter = Router();
-
-// GET /api/constructor - Public endpoint to get active options
-constructorRouter.get('/', async (req, res) => {
+const key = "balticReliefStudio";
+export async function readStudio() {
+  const [row] = await db.select().from(setStudio).where(eq(setStudio.key, key)).limit(1);
+  return studioSchema.parse(row?.value);
+}
+constructorRouter.get("/", async (_req, res, next) => {
   try {
-    const options = await db
-      .select()
-      .from(constructorOptions)
-      .where(eq(constructorOptions.active, true))
-      .orderBy(asc(constructorOptions.sortOrder));
-    
-    // Group by type for easy consumption
-    const grouped = options.reduce((acc, opt) => {
-      if (!acc[opt.type]) acc[opt.type] = [];
-      acc[opt.type].push(opt);
-      return acc;
-    }, {} as Record<string, typeof options>);
-
-    res.json(grouped);
-  } catch (error) {
-    console.error('Failed to fetch constructor options:', error);
-    res.status(500).json({ message: 'Internal server error' });
+    const s = await readStudio();
+    res.set("Cache-Control", "no-store");
+    if (!s.enabled) return res.json({ enabled: false });
+    res.json({
+      ...s,
+      pieces: s.pieces.filter((o) => o.active),
+      finishes: s.finishes.filter((o) => o.active),
+      waxes: s.waxes.filter((o) => o.active),
+      scents: s.scents.filter((o) => o.active),
+      presets: availablePresets(s),
+    });
+  } catch (e) {
+    next(e);
   }
 });
-
-// Admin routes
-// GET all options (including inactive)
-constructorRouter.get('/admin', adminAuthMiddleware, async (req, res) => {
+constructorRouter.get("/admin", adminAuthMiddleware, async (_req, res, next) => {
   try {
-    const options = await db
-      .select()
-      .from(constructorOptions)
-      .orderBy(asc(constructorOptions.type), asc(constructorOptions.sortOrder));
-    res.json(options);
-  } catch (error) {
-    res.status(500).json({ message: 'Internal server error' });
+    res.set("Cache-Control", "no-store").json(await readStudio());
+  } catch (e) {
+    next(e);
   }
 });
-
-// POST new option
-constructorRouter.post('/admin', adminAuthMiddleware, async (req, res) => {
-  try {
-    const newOption = await db.insert(constructorOptions).values(req.body).returning();
-    res.json(newOption[0]);
-  } catch (error) {
-    console.error('Failed to create option:', error);
-    res.status(500).json({ message: 'Internal server error' });
+constructorRouter.put("/admin", adminAuthMiddleware, async (req, res, next) => {
+  const parsed = studioSchema.safeParse(req.body);
+  if (!parsed.success)
+    return res
+      .status(400)
+      .json({ message: parsed.error.issues.map((i) => i.path.join(".") + " " + i.message).join(", ") });
+  const assets = [
+    ...parsed.data.pieces.flatMap((piece) => [piece.image, piece.model]),
+    ...parsed.data.presets.map((preset) => preset.image),
+  ];
+  if (assets.some((url) => !url.startsWith("/sets/") && !managedKeyFromUrl(url))) {
+    return res.status(400).json({ message: "Используйте файлы каталога /sets/ или медиатеки R2." });
   }
-});
-
-// PUT update option
-constructorRouter.put('/admin/:id', adminAuthMiddleware, async (req, res) => {
+  const value = { ...parsed.data, revision: parsed.data.revision + 1 };
   try {
-    const id = parseInt(req.params.id);
-    const updated = await db
-      .update(constructorOptions)
-      .set({ ...req.body, updatedAt: new Date() })
-      .where(eq(constructorOptions.id, id))
+    const saved = await db
+      .update(setStudio)
+      .set({ value, updatedAt: new Date() })
+      .where(
+        and(eq(setStudio.key, key), sql`${setStudio.value}->>'revision' = ${String(parsed.data.revision)}`),
+      )
       .returning();
-    
-    if (!updated.length) return res.status(404).json({ message: 'Option not found' });
-    res.json(updated[0]);
-  } catch (error) {
-    res.status(500).json({ message: 'Internal server error' });
-  }
-});
-
-// DELETE option
-constructorRouter.delete('/admin/:id', adminAuthMiddleware, async (req, res) => {
-  try {
-    const id = parseInt(req.params.id);
-    const deleted = await db.delete(constructorOptions).where(eq(constructorOptions.id, id)).returning();
-    if (!deleted.length) return res.status(404).json({ message: 'Option not found' });
-    res.json({ message: 'Option deleted' });
-  } catch (error) {
-    res.status(500).json({ message: 'Internal server error' });
+    if (!saved.length) return res.status(409).json({ message: "Конфликт версий. Обновите страницу." });
+    res.json(value);
+  } catch (e) {
+    next(e);
   }
 });

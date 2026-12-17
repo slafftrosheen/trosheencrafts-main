@@ -333,6 +333,8 @@ function checkoutHandlers(overrides={}) {
   const code=ts.transpileModule(fs.readFileSync(filename,'utf8'),{fileName:filename,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   const imports=(name)=>{
     if(name==='express')return {Router:()=>({get:(path,...fn)=>{handlers['GET '+path]=fn.at(-1);},post:(path,...fn)=>{handlers['POST '+path]=fn.at(-1);}})};
+    if(name==='../../shared/setStudio')return {setSchema:schema};
+    if(name==='./constructor')return {};
     if(name==='zod')return {z:schema};
     if(name==='../db')return {db:{transaction:async(fn)=>{const before=claimed;try{return await fn(tx);}catch(error){claimed=before;throw error;}}}};
     if(name==='../db/schema')return {orders:table,orderItems:table,products:table,constructorOptions:table};

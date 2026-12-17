@@ -1,397 +1,515 @@
-import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { Plus, Edit, Trash2, Loader2, Sparkles, Droplets, Wind, Package } from 'lucide-react';
-import { toast } from 'sonner';
-import { apiClient } from '@/lib/apiClient';
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiClient } from "@/lib/apiClient";
+import { toast } from "sonner";
+import {
+  languages,
+  studioSchema,
+  groups,
+  textures,
+  firstLine,
+  resolveLine,
+  allowed,
+  type Studio,
+  type Language,
+  type Line,
+} from "../../../../shared/setStudio";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ArrowUp, ArrowDown, Plus, Trash2 } from "lucide-react";
 
-interface NameTranslations {
-  en: string;
-  lv?: string;
-  ru?: string;
-  pl?: string;
-  uk?: string;
-}
-
-interface DescTranslations {
-  en?: string;
-  lv?: string;
-  ru?: string;
-  pl?: string;
-  uk?: string;
-}
-
-interface ConstructorOption {
-  id: number;
-  type: string;
-  key: string;
-  nameTranslations: NameTranslations;
-  descTranslations: DescTranslations;
-  price: string;
-  color: string | null;
-  border: string | null;
-  imageUrl: string | null;
-  active: boolean;
-  sortOrder: number;
-}
-
-const optionTypeLabels: Record<string, string> = {
-  vessel: "Сосуды",
-  finish: "Отделка",
-  wax: "Воск",
-  aroma: "Ароматы",
+const sections = {
+  settings: "Витрина",
+  pieces: "Изделия",
+  finishes: "Отделка",
+  waxes: "Воск",
+  scents: "Ароматы",
+  presets: "Подборки",
 };
-
-const optionTypeSingular: Record<string, string> = {
-  vessel: "сосуд",
-  finish: "вариант отделки",
-  wax: "вариант воска",
-  aroma: "аромат",
+const names = {
+  light: "Свет",
+  tray: "Подносы",
+  gift: "Сувениры",
+  green: "Вазы",
+  home: "Для дома",
+  desk: "Для стола",
 };
-
-const optionTypeGenitive: Record<string, string> = {
-  vessel: "сосудов",
-  finish: "вариантов отделки",
-  wax: "вариантов воска",
-  aroma: "ароматов",
-};
-
-const translationLanguages = ['en', 'lv', 'ru', 'pl', 'uk'] as const;
-const languageLabels: Record<(typeof translationLanguages)[number], string> = {
-  en: 'Английский',
-  lv: 'Латышский',
-  ru: 'Русский',
-  pl: 'Польский',
-  uk: 'Украинский',
-};
-
+const path = "/constructor-options/admin";
 export default function ConstructorConfig() {
-  const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState('finish');
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingOption, setEditingOption] = useState<ConstructorOption | null>(null);
-
-  const { data: options = [], isLoading } = useQuery<ConstructorOption[]>({
-    queryKey: ['adminConstructorOptions'],
-    queryFn: () => apiClient.get<ConstructorOption[]>('/constructor-options/admin'),
+  const { data, isError } = useQuery({
+    queryKey: ["adminStudio"],
+    queryFn: () => apiClient.get<Studio>(path),
   });
-
-  const [formData, setFormData] = useState<Partial<ConstructorOption>>({
-    type: 'finish',
-    key: '',
-    nameTranslations: { en: '', lv: '', ru: '', pl: '', uk: '' },
-    descTranslations: { en: '', lv: '', ru: '', pl: '', uk: '' },
-    price: '0.00',
-    color: '',
-    border: '',
-    imageUrl: '',
-    active: true,
-    sortOrder: 0,
-  });
-
-  const createMutation = useMutation({
-    mutationFn: (data: Partial<ConstructorOption>) => apiClient.post('/constructor-options/admin', data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminConstructorOptions'] });
-      queryClient.invalidateQueries({ queryKey: ['constructorOptions'] });
-      toast.success('Опция создана');
-      setIsDialogOpen(false);
+  if (!data) return <p>{isError ? "Не удалось открыть каталог" : "Загрузка…"}</p>;
+  return <Editor source={data} />;
+}
+function Editor({ source }: { source: Studio }) {
+  const [s, set] = useState(source),
+    [tab, choose] = useState<keyof typeof sections>("settings"),
+    [i, index] = useState(0),
+    [filter, search] = useState("");
+  const qc = useQueryClient();
+  const save = useMutation({
+    mutationFn: (value: Studio) => apiClient.put<Studio>(path, value),
+    onSuccess: (value) => {
+      set(value);
+      qc.setQueryData(["adminStudio"], value);
+      qc.invalidateQueries({ queryKey: ["setStudio"] });
+      toast.success("Изменения опубликованы");
     },
-    onError: (error: any) => toast.error(error.message || 'Не удалось создать опцию'),
+    onError: (e: Error) => toast.error(e.message),
   });
-
-  const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: Partial<ConstructorOption> }) => 
-      apiClient.put(`/constructor-options/admin/${id}`, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminConstructorOptions'] });
-      queryClient.invalidateQueries({ queryKey: ['constructorOptions'] });
-      toast.success('Опция обновлена');
-      setIsDialogOpen(false);
-    },
-    onError: (error: any) => toast.error(error.message || 'Не удалось обновить опцию'),
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: number) => apiClient.delete(`/constructor-options/admin/${id}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminConstructorOptions'] });
-      queryClient.invalidateQueries({ queryKey: ['constructorOptions'] });
-      toast.success('Опция удалена');
-    },
-    onError: (error: any) => toast.error(error.message || 'Не удалось удалить опцию'),
-  });
-
-  const openDialog = (type: string, option?: ConstructorOption) => {
-    if (option) {
-      setEditingOption(option);
-      setFormData({
-        ...option,
-        nameTranslations: { en: '', lv: '', ru: '', pl: '', uk: '', ...option.nameTranslations },
-        descTranslations: { en: '', lv: '', ru: '', pl: '', uk: '', ...(option.descTranslations || {}) }
-      });
-    } else {
-      setEditingOption(null);
-      setFormData({
-        type,
-        key: '',
-        nameTranslations: { en: '', lv: '', ru: '', pl: '', uk: '' },
-        descTranslations: { en: '', lv: '', ru: '', pl: '', uk: '' },
-        price: '0.00',
-        color: type === 'finish' ? '#cccccc' : '',
-        border: type === 'finish' ? '#999999' : '',
-        imageUrl: type === 'vessel' ? '' : null,
-        active: true,
-        sortOrder: 0,
-      });
-    }
-    setIsDialogOpen(true);
+  const list = tab === "settings" ? [] : s[tab],
+    row = list[i];
+  const change = (fn: (d: Studio) => void) => {
+    const d = structuredClone(s);
+    fn(d);
+    set(d);
   };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (editingOption) {
-      updateMutation.mutate({ id: editingOption.id, data: formData });
-    } else {
-      createMutation.mutate(formData);
-    }
-  };
-
-  const renderOptionsTable = (type: string) => {
-    const filteredOptions = options.filter(o => o.type === type).sort((a, b) => a.sortOrder - b.sortOrder);
-    
-    if (isLoading) {
-      return <div className="flex justify-center p-8"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
-    }
-
-    if (filteredOptions.length === 0) {
-      return (
-        <div className="text-center p-12 bg-muted/20 rounded-2xl border border-dashed border-border">
-          <p className="text-muted-foreground mb-4">Пока нет настроенных {optionTypeGenitive[type] || type}.</p>
-          <Button onClick={() => openDialog(type)}>
-            <Plus className="w-4 h-4 mr-2" />
-            Добавить {optionTypeSingular[type] || type}
-          </Button>
-        </div>
-      );
-    }
-
+  function patch(data: object) {
+    change((d) => {
+      if (tab === "settings") Object.assign(d, data);
+      else Object.assign(d[tab][i], data);
+    });
+  }
+  const [uploading, setUploading] = useState(false);
+  function media(field: "model" | "image") {
+    const model = field === "model";
     return (
-      <div className="space-y-4">
-        {filteredOptions.map((option) => (
-          <div key={option.id} className="flex items-center justify-between p-4 bg-card rounded-2xl border border-border shadow-sm">
-            <div className="flex items-center gap-4">
-              {type === 'vessel' && option.imageUrl && (
-                <div className="w-12 h-12 flex-shrink-0 flex items-center justify-center bg-muted/20 rounded-xl overflow-hidden">
-                  <img src={option.imageUrl} alt={option.key} className="w-full h-full object-contain" />
-                </div>
-              )}
-              {type === 'finish' && (
-                <div 
-                  className="w-12 h-12 rounded-full shadow-inner flex-shrink-0"
-                  style={{ 
-                    background: option.color || '#ccc',
-                    border: option.border ? `2px solid ${option.border}` : 'none'
-                  }}
-                />
-              )}
-              <div>
-                <h4 className="font-bold">{option.nameTranslations.ru || option.nameTranslations.en || option.key} <span className="text-muted-foreground text-sm font-normal">({option.key})</span></h4>
-                <div className="flex gap-2 mt-1">
-                  <span className={`text-[11px] uppercase font-semibold px-2 py-0.5 rounded-full ${option.active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                    {option.active ? 'Активна' : 'Отключена'}
-                  </span>
-                  <span className="text-xs text-muted-foreground font-medium">+{option.price}€</span>
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="icon" onClick={() => openDialog(type, option)}>
-                <Edit className="w-4 h-4" />
-              </Button>
-              <Button variant="ghost" size="icon" className="text-red-500 hover:text-red-600 hover:bg-red-50" onClick={() => {
-                if (window.confirm('Удалить эту опцию?')) {
-                  deleteMutation.mutate(option.id);
-                }
-              }}>
-                <Trash2 className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
-        ))}
-      </div>
+      <label className="block rounded border border-dashed p-3 text-sm">
+        {uploading ? "Загрузка…" : model ? "Загрузить модель GLB · R2" : "Загрузить изображение · R2"}
+        <input
+          className="mt-1 block w-full"
+          type="file"
+          accept={model ? ".glb" : "image/jpeg,image/webp,image/png"}
+          onChange={async (event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (!file) return;
+            setUploading(true);
+            try {
+              const uploaded = await apiClient.uploadFile(model ? "/upload/gallery" : "/upload/image", file);
+              patch({ [field]: uploaded.url });
+            } catch (e) {
+              toast.error(e instanceof Error ? e.message : "Не удалось загрузить файл");
+            } finally {
+              setUploading(false);
+            }
+          }}
+        />
+      </label>
     );
-  };
-
+  }
+  function text(label: string, value: string, setter: (v: string) => void) {
+    return (
+      <label className="block text-sm">
+        {label}
+        <Input value={value} onChange={(e) => setter(e.target.value)} />
+      </label>
+    );
+  }
+  function number(label: string, value: number, setter: (v: number) => void, step = 1) {
+    return (
+      <label className="block text-sm">
+        {label}
+        <Input type="number" step={step} value={value} onChange={(e) => setter(Number(e.target.value))} />
+      </label>
+    );
+  }
+  function flag(label: string, value: boolean, setter: (v: boolean) => void) {
+    return (
+      <label className="flex items-center gap-2">
+        <input type="checkbox" checked={value} onChange={(e) => setter(e.target.checked)} />
+        {label}
+      </label>
+    );
+  }
+  function translate(label: string, value: Record<Language, string>, key: string, long = false) {
+    return (
+      <fieldset className="space-y-2">
+        <legend className="font-semibold">{label}</legend>
+        {languages.map((l) => (
+          <label key={l} className="flex items-center gap-2 text-xs uppercase">
+            {l}
+            <textarea
+              rows={long ? 3 : 1}
+              className="w-full rounded-md border p-2 text-sm"
+              value={value[l]}
+              onChange={(e) => patch({ [key]: { ...value, [l]: e.target.value } })}
+            />
+          </label>
+        ))}
+      </fieldset>
+    );
+  }
+  function add() {
+    if (tab === "settings") return;
+    const base = structuredClone(row || list[0] || source[tab][0]);
+    if (!base) return;
+    base.id = tab + "-" + crypto.getRandomValues(new Uint32Array(2)).join("-");
+    base.active = false;
+    for (const l of languages) base.name[l] += " *";
+    change((d) => {
+      (d[tab] as (typeof base)[]).push(base);
+    });
+    index(list.length);
+    search("");
+  }
+  function move(step: number) {
+    if (tab === "settings") return;
+    change((d) => {
+      const a = d[tab];
+      [a[i], a[i + step]] = [a[i + step], a[i]];
+    });
+    index(i + step);
+  }
+  function remove() {
+    if (!row || tab === "settings" || !confirm("Удалить " + row.name.ru + "?")) return;
+    change((d) => {
+      d[tab].splice(i, 1);
+    });
+    index(Math.max(0, i - 1));
+  }
+  const result = studioSchema.safeParse(s);
+  const p = s.pieces[i],
+    k = s.presets[i];
+  function lines(arr: Line[]) {
+    patch({ lines: arr });
+  }
+  function updateLine(j: number, line: Line) {
+    lines(k.lines.map((l, n) => (n === j ? line : l)));
+  }
+  const invalid = s.presets.filter(
+    (k) =>
+      k.active &&
+      (k.lines.length < s.min || k.lines.length > s.max || k.lines.some((l) => !resolveLine(s, l))),
+  );
   return (
-    <div className="space-y-8">
-      <header className="flex justify-between items-center">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-serif font-bold tracking-tight mb-2">
-            Настройки <span className="text-primary italic">конструктора</span>
-          </h1>
-          <p className="text-muted-foreground font-medium">
-            Управляйте сосудами, отделкой, воском и ароматами для конструктора свечей.
+          <h1 className="text-2xl font-semibold">Trosheen · Конструктор наборов</h1>
+          <p className="text-sm text-muted-foreground">
+            Версия {s.revision} · Заказы без онлайн-оплаты.{" "}
+            {s.revision === 0 && "Проверьте стартовые цены, воск и ароматы."}
           </p>
         </div>
-      </header>
-
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="bg-card border border-border p-1 rounded-2xl mb-8 flex w-full max-w-2xl">
-          <TabsTrigger value="vessel" className="flex-1 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-2">
-            <Package className="w-4 h-4" /> Сосуды
-          </TabsTrigger>
-          <TabsTrigger value="finish" className="flex-1 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-2">
-            <Sparkles className="w-4 h-4" /> Отделка
-          </TabsTrigger>
-          <TabsTrigger value="wax" className="flex-1 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-2">
-            <Droplets className="w-4 h-4" /> Воск
-          </TabsTrigger>
-          <TabsTrigger value="aroma" className="flex-1 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-2">
-            <Wind className="w-4 h-4" /> Ароматы
-          </TabsTrigger>
-        </TabsList>
-
-        <Card className="overflow-hidden border-border bg-card shadow-sm">
-          <CardHeader className="p-8 pb-0 flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="font-serif text-2xl capitalize">{optionTypeLabels[activeTab] || activeTab}</CardTitle>
-              <CardDescription className="font-medium">
-                Настройте доступные {optionTypeGenitive[activeTab] || activeTab} и переводы.
-              </CardDescription>
-            </div>
-            <Button onClick={() => openDialog(activeTab)} className="rounded-xl shadow-lg shadow-primary/20">
-              <Plus className="w-4 h-4 mr-2" /> Добавить {optionTypeSingular[activeTab] || activeTab}
+        <div className="flex gap-2">
+          <Button variant="outline" asChild>
+            <a href="/constructor" target="_blank" rel="noreferrer">
+              Открыть витрину ↗
+            </a>
+          </Button>
+          <Button onClick={() => save.mutate(s)} disabled={!result.success || save.isPending || uploading}>
+            {save.isPending ? "Сохранение…" : "Опубликовать"}
+          </Button>
+        </div>
+      </div>
+      {!result.success && (
+        <p role="alert" className="text-red-700">
+          {result.error.issues
+            .slice(0, 4)
+            .map((e) => e.path.join(".") + " " + e.message)
+            .join(" · ")}
+        </p>
+      )}
+      {!!invalid.length && (
+        <p role="status">
+          Недоступные подборки автоматически скрыты — {invalid.map((a) => a.name.ru).join(", ")}
+        </p>
+      )}
+      <fieldset disabled={save.isPending || uploading} className="space-y-5">
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(sections) as (keyof typeof sections)[]).map((key) => (
+            <Button
+              key={key}
+              variant={tab === key ? "default" : "outline"}
+              onClick={() => {
+                choose(key);
+                index(0);
+                search("");
+              }}
+            >
+              {sections[key]} {key !== "settings" && s[key].length}
             </Button>
-          </CardHeader>
-          <CardContent className="p-8">
-            {renderOptionsTable(activeTab)}
-          </CardContent>
-        </Card>
-      </Tabs>
-
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto rounded-3xl">
-          <DialogHeader>
-            <DialogTitle className="font-serif text-2xl">
-              {editingOption ? 'Редактировать опцию' : 'Добавить опцию'}
-            </DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-6 py-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Внутренний ключ (уникальный)</Label>
-                <Input 
-                  value={formData.key} 
-                  onChange={e => setFormData({...formData, key: e.target.value})} 
-                  placeholder="например: white-stone"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Доплата (€)</Label>
-                <Input 
-                  type="number" step="0.01" 
-                  value={formData.price} 
-                  onChange={e => setFormData({...formData, price: e.target.value})} 
-                  required
-                />
-              </div>
-            </div>
-            
-            {formData.type === 'vessel' && (
-              <div className="space-y-2 p-4 bg-muted/30 rounded-2xl border border-border">
-                <Label>URL изображения</Label>
-                <Input 
-                  value={formData.imageUrl || ''} 
-                  onChange={e => setFormData({...formData, imageUrl: e.target.value})} 
-                  placeholder="например: /images/vessel.png"
-                  required
-                />
-              </div>
-            )}
-
-            {formData.type === 'finish' && (
-              <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-2xl border border-border">
-                <div className="space-y-2">
-                  <Label>Цвет (Hex или CSS)</Label>
-                  <Input 
-                    value={formData.color || ''} 
-                    onChange={e => setFormData({...formData, color: e.target.value})} 
-                    placeholder="#ffffff или linear-gradient(...)"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Цвет границы (необязательно)</Label>
-                  <Input 
-                    value={formData.border || ''} 
-                    onChange={e => setFormData({...formData, border: e.target.value})} 
-                    placeholder="#cccccc"
-                  />
-                </div>
-              </div>
-            )}
-
+          ))}
+        </div>
+        {tab === "settings" ? (
+          <div className="grid gap-6 rounded-xl border bg-card p-5 xl:grid-cols-2">
             <div className="space-y-4">
-              <h3 className="font-bold border-b pb-2">Переводы названия</h3>
-              {translationLanguages.map(lang => (
-                <div key={`name-${lang}`} className="grid grid-cols-[120px_1fr] items-center gap-2">
-                  <Label className="font-bold text-muted-foreground">{languageLabels[lang]}</Label>
-                  <Input 
-                    value={formData.nameTranslations?.[lang as keyof NameTranslations] || ''} 
-                    onChange={e => setFormData({
-                      ...formData, 
-                      nameTranslations: { ...formData.nameTranslations!, [lang]: e.target.value }
-                    })} 
-                    required={lang === 'en'}
-                    placeholder={`Название — ${languageLabels[lang]}`}
-                  />
-                </div>
-              ))}
+              {flag("Конструктор открыт", s.enabled, (enabled) => patch({ enabled }))}
+              {flag("Показывать на главной, в магазине и в меню", s.promote, (promote) => patch({ promote }))}
+              <div className="flex gap-3">
+                {number("Минимум изделий", s.min, (min) => patch({ min }))}
+                {number("Максимум (до 8)", s.max, (max) => patch({ max }))}
+              </div>
+              {translate("Заголовок", s.title, "title")}
+              {translate("Краткое описание", s.intro, "intro", true)}
             </div>
-
-            <div className="space-y-4">
-              <h3 className="font-bold border-b pb-2">Переводы описания (необязательно)</h3>
-              {translationLanguages.map(lang => (
-                <div key={`desc-${lang}`} className="grid grid-cols-[120px_1fr] items-center gap-2">
-                  <Label className="font-bold text-muted-foreground">{languageLabels[lang]}</Label>
-                  <Input 
-                    value={formData.descTranslations?.[lang as keyof DescTranslations] || ''} 
-                    onChange={e => setFormData({
-                      ...formData, 
-                      descTranslations: { ...formData.descTranslations!, [lang]: e.target.value }
-                    })} 
-                    placeholder={`Описание — ${languageLabels[lang]}`}
-                  />
-                </div>
-              ))}
-            </div>
-
-            <div className="flex items-center space-x-2 p-4 bg-muted/30 rounded-2xl border border-border">
-              <Switch 
-                id="active" 
-                checked={formData.active} 
-                onCheckedChange={checked => setFormData({...formData, active: checked})} 
+            {translate("Состав, уход и условия", s.info, "info", true)}
+          </div>
+        ) : (
+          <div className="grid items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)]">
+            <div className="space-y-2">
+              <Input
+                placeholder="Поиск по названию или коду"
+                value={filter}
+                onChange={(e) => search(e.target.value)}
               />
-              <Label htmlFor="active" className="font-bold cursor-pointer">Опция активна и видна покупателям</Label>
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} className="rounded-xl">Отмена</Button>
-              <Button type="submit" className="rounded-xl shadow-lg shadow-primary/20" disabled={createMutation.isPending || updateMutation.isPending}>
-                {(createMutation.isPending || updateMutation.isPending) && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Сохранить опцию
+              <Button className="w-full" variant="outline" onClick={add}>
+                <Plus size={16} />
+                Добавить по образцу
               </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+              <div className="max-h-64 overflow-auto lg:max-h-[65vh]">
+                {list.map(
+                  (o, n) =>
+                    (o.name.ru + o.id).toLowerCase().includes(filter.toLowerCase()) && (
+                      <button
+                        key={o.id}
+                        aria-pressed={i === n}
+                        onClick={() => index(n)}
+                        className="flex w-full items-center gap-2 rounded-md p-2 text-left text-sm aria-pressed:bg-secondary"
+                      >
+                        {"image" in o && <img src={o.image} className="w-12" alt="" />}
+                        {"color" in o && (
+                          <i className="size-5 rounded-full border" style={{ background: String(o.color) }} />
+                        )}
+                        <span>
+                          {o.name.ru} {!o.active ? "· скрыто" : ""}
+                        </span>
+                      </button>
+                    ),
+                )}
+              </div>
+            </div>
+            {row && (
+              <div className="space-y-4 rounded-xl border bg-card p-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <code className="mr-auto text-sm">{row.id}</code>
+                  <Button aria-label="Выше" variant="outline" disabled={!i} onClick={() => move(-1)}>
+                    <ArrowUp />
+                  </Button>
+                  <Button
+                    aria-label="Ниже"
+                    variant="outline"
+                    disabled={i === list.length - 1}
+                    onClick={() => move(1)}
+                  >
+                    <ArrowDown />
+                  </Button>
+                  <Button
+                    aria-label="Удалить"
+                    variant="outline"
+                    disabled={list.length === 1}
+                    onClick={remove}
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+                {flag("Показывать", row.active, (active) => patch({ active }))}
+                {"cents" in row &&
+                  number(
+                    "Цена или доплата, €",
+                    row.cents / 100,
+                    (v) => patch({ cents: Math.round(v * 100) }),
+                    0.01,
+                  )}
+                {"color" in row && (
+                  <label>
+                    Цвет{" "}
+                    <input
+                      type="color"
+                      value={String(row.color)}
+                      onChange={(e) => patch({ color: e.target.value })}
+                    />
+                  </label>
+                )}
+                {tab === "finishes" && (
+                  <div className="flex items-center gap-4">
+                    <label>
+                      Прожилки{" "}
+                      <input
+                        type="color"
+                        value={s.finishes[i].accent}
+                        onChange={(e) => patch({ accent: e.target.value })}
+                      />
+                    </label>
+                    <select
+                      value={s.finishes[i].texture}
+                      onChange={(e) => patch({ texture: e.target.value })}
+                    >
+                      {textures.map((v) => (
+                        <option key={v}>{v}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                {translate("Название", row.name, "name")}
+                {"image" in row && (
+                  <>
+                    <img className="max-h-40 rounded-md" src={row.image} alt="" />
+                    {media("image")}
+                    {text("Изображение · /sets/ или R2", row.image, (image) => patch({ image }))}
+                  </>
+                )}
+                {tab === "pieces" && (
+                  <>
+                    {media("model")}
+                    {text("3D · путь к GLB", p.model, (model) => patch({ model }))}
+                    <select
+                      className="w-full rounded border p-2"
+                      value={p.group}
+                      onChange={(e) => patch({ group: e.target.value })}
+                    >
+                      {groups.map((v) => (
+                        <option key={v} value={v}>
+                          {names[v]}
+                        </option>
+                      ))}
+                    </select>
+                    {flag("Только просмотр", p.preview, (preview) => patch({ preview }))}
+                    {flag("Свеча с воском", p.candle, (candle) => patch({ candle }))}
+                    {p.candle && (
+                      <div className="flex gap-2">
+                        {number("Радиус воска, мм", p.waxRadius, (waxRadius) => patch({ waxRadius }), 0.1)}
+                        {number("Уровень воска, мм", p.waxLevel, (waxLevel) => patch({ waxLevel }), 0.1)}
+                      </div>
+                    )}
+                    {(["finishes", "waxes", "scents", "fits"] as const).map(
+                      (key) =>
+                        (key === "finishes" ||
+                          (key === "fits" && p.seats.length > 0) ||
+                          (p.candle && key !== "fits")) && (
+                          <details key={key}>
+                            <summary>
+                              {key === "fits"
+                                ? "Совместимость подноса"
+                                : sections[key] + " · без отметок доступны все"}
+                            </summary>
+                            {(key === "fits" ? s.pieces : s[key]).map((o) => (
+                              <div key={o.id}>
+                                {flag(o.name.ru, p[key].includes(o.id), (on) =>
+                                  patch({
+                                    [key]: on ? [...p[key], o.id] : p[key].filter((id) => id !== o.id),
+                                  }),
+                                )}
+                              </div>
+                            ))}
+                          </details>
+                        ),
+                    )}
+                    <div className="flex gap-2">
+                      {p.size.map((v, n) => (
+                        <div key={n}>
+                          {number(
+                            ["Ширина", "Глубина", "Высота"][n] + ", мм",
+                            v,
+                            (x) => patch({ size: p.size.map((a, b) => (b === n ? x : a)) }),
+                            0.01,
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <details>
+                      <summary>Посадочные места подноса</summary>
+                      {number("Высота площадки, мм", p.deck, (deck) => patch({ deck }), 0.1)}
+                      {p.seats.map(([x, y], j) => (
+                        <div className="flex items-end gap-2" key={j}>
+                          {number("X", x, (v) =>
+                            change((d) => {
+                              d.pieces[i].seats[j][0] = v;
+                            }),
+                          )}
+                          {number("Y", y, (v) =>
+                            change((d) => {
+                              d.pieces[i].seats[j][1] = v;
+                            }),
+                          )}
+                          <Button onClick={() => patch({ seats: p.seats.filter((_, n) => n !== j) })}>
+                            −
+                          </Button>
+                        </div>
+                      ))}
+                      <Button onClick={() => patch({ seats: [...p.seats, [0, 0]] })}>+</Button>
+                    </details>
+                    {translate("Описание", p.detail, "detail", true)}
+                  </>
+                )}
+                {tab === "presets" && (
+                  <>
+                    {k.lines.map((line, j) => {
+                      const item = s.pieces.find((o) => o.id === line.piece);
+                      return (
+                        <div className="flex flex-wrap items-center gap-2 rounded-md bg-muted p-3" key={j}>
+                          <select
+                            value={line.piece}
+                            onChange={(e) =>
+                              updateLine(
+                                j,
+                                firstLine(
+                                  s,
+                                  s.pieces.find((o) => o.id === e.target.value)!,
+                                ),
+                              )
+                            }
+                          >
+                            {!item && <option value={line.piece}>—</option>}
+                            {s.pieces
+                              .filter((o) => !o.preview)
+                              .map((o) => (
+                                <option key={o.id} value={o.id}>
+                                  {o.name.ru}
+                                </option>
+                              ))}
+                          </select>
+                          {item &&
+                            (["finish", "wax", "scent"] as const).map((field) => {
+                              const key =
+                                field === "finish" ? "finishes" : field === "wax" ? "waxes" : "scents";
+                              return (
+                                (item.candle || field === "finish") && (
+                                  <select
+                                    key={key}
+                                    value={line[field] || ""}
+                                    onChange={(e) => updateLine(j, { ...line, [field]: e.target.value })}
+                                  >
+                                    <option disabled value="">
+                                      —
+                                    </option>
+                                    {s[key]
+                                      .filter((o) => allowed(item[key], o.id))
+                                      .map((o) => (
+                                        <option key={o.id} value={o.id}>
+                                          {o.name.ru}
+                                        </option>
+                                      ))}
+                                  </select>
+                                )
+                              );
+                            })}
+                          <Button
+                            variant="outline"
+                            disabled={k.lines.length === 1}
+                            onClick={() => lines(k.lines.filter((_, n) => n !== j))}
+                          >
+                            −
+                          </Button>
+                        </div>
+                      );
+                    })}
+                    <Button
+                      disabled={k.lines.length >= s.max}
+                      onClick={() => lines([...k.lines, k.lines[0]])}
+                    >
+                      Добавить изделие
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </fieldset>
     </div>
   );
 }

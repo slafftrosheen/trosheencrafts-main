@@ -1,3 +1,4 @@
+import {useStudio} from "@/components/shop/SetCollection";
 import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -16,7 +17,9 @@ interface LayoutProps {
 /** Trosheen v4 storefront shell: season ribbon, header + drawer, page, footer. */
 export function Layout({ children }: LayoutProps) {
   const [location] = useLocation();
-  const { t } = useLanguage();
+  const { t,language } = useLanguage();
+  const {data:studio}=useStudio();
+  const sets=location==="/constructor"&&studio?.enabled?studio:null;
   const rootRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const previousPath = useRef(location);
@@ -66,8 +69,8 @@ export function Layout({ children }: LayoutProps) {
       </a>
 
       <SEO
-        title={location === "/" ? t("brand.seo_home") : t(seoKey || "brand.tagline")}
-        description={t(seoDescriptionKey)}
+        title={sets?sets.title[language]:location === "/" ? t("brand.seo_home") : t(seoKey || "brand.tagline")}
+        description={sets?sets.intro[language]:t(seoDescriptionKey)} image={sets?.presets[0]?.image}
       />
 
       <SeasonRibbon />

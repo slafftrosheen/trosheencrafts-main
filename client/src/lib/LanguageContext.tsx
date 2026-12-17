@@ -460,7 +460,7 @@ export const translations: Translations = {
   "cart.title": { en: "Your Cart", lv: "Jūsu Grozs", ru: "Ваша Корзина", pl: "Twój Koszyk", uk: "Ваш Кошик" },
   "cart.empty": { en: "Your cart is empty", lv: "Jūsu grozs ir tukšs", ru: "Ваша корзина пуста", pl: "Twój koszyk jest pusty", uk: "Ваш кошик порожній" },
   "cart.subtotal": { en: "Subtotal", lv: "Starpsumma", ru: "Подытог", pl: "Suma częściowa", uk: "Підсумок" },
-  "cart.checkout": { en: "Proceed to Checkout", lv: "Turpināt uz Apmaksu", ru: "Перейти к Оплате", pl: "Przejdź do Płatności", uk: "Перейти до Оплати" },
+  "cart.checkout": { en: "Review request", lv: "Pārskatīt pieprasījumu", ru: "Проверить заявку", pl: "Sprawdź zgłoszenie", uk: "Перевірити заявку" },
   "cart.continue_shopping": { en: "Continue Shopping", lv: "Turpināt Iepirkties", ru: "Продолжить Покупки", pl: "Kontynuuj Zakupy", uk: "Продовжити Покупки" },
   "cart.empty_title": { en: "Your basket is empty", lv: "Jūsu grozs ir tukšs", ru: "Ваша корзина пуста", pl: "Twój koszyk jest pusty", uk: "Ваш кошик порожній" },
   "cart.empty_desc": { en: "Looks like you haven't discovered your next concrete artefact yet.", lv: "Izskatās, ka vēl neesat atradis savu nākamo betona mākslas darbu.", ru: "Похоже, вы еще не нашли свое следующее бетонное изделие.", pl: "Wygląda na to, że jeszcze nic nie wybrałeś.", uk: "Схоже, ви ще нічого не вибрали." },
@@ -574,7 +574,7 @@ export const translations: Translations = {
   "footer.open_visits": { en: "Open for visits", lv: "Atvērts apmeklējumiem", ru: "Открыто для посещений", pl: "Otwarte dla odwiedzających", uk: "Відкрито для відвідувачів" },
 
   // Checkout Page
-  "checkout.title": { en: "Securing Your Selection", lv: "Jūsu izvēles apstrāde", ru: "Оформление вашего выбора", pl: "Zabezpieczanie Twojego Wyboru", uk: "Оформлення Вашого Вибору" },
+  "checkout.title": { en: "Order request", lv: "Pasūtījuma pieprasījums", ru: "Заявка на заказ", pl: "Zgłoszenie zamówienia", uk: "Заявка на замовлення" },
   "checkout.shipping.title": { en: "Shipping Details", lv: "Piegādes detaļas", ru: "Детали доставки", pl: "Szczegóły Dostawy", uk: "Деталі Доставки" },
   "checkout.shipping.desc": { en: "Where should we deliver your handcrafted artefacts?", lv: "Kur mums vajadzētu piegādāt jūsu roku darbus?", ru: "Куда нам доставить ваши изделия ручной работы?", pl: "Gdzie mamy dostarczyć Twoje rękodzieło?", uk: "Куди нам доставити ваші вироби ручної роботи?" },
   "checkout.shipping.email": { en: "Email Address", lv: "E-pasta adrese", ru: "Электронная почта", pl: "Adres Email", uk: "Електронна Пошта" },
@@ -736,7 +736,7 @@ export const translations: Translations = {
   "constructor.custom_too_long": { en: "Keep your request under 500 characters.", lv: "Pieprasījums nedrīkst pārsniegt 500 rakstzīmes.", ru: "Описание не должно превышать 500 символов.", pl: "Opis nie może przekraczać 500 znaków.", uk: "Опис не повинен перевищувати 500 символів." },
   "constructor.added": { en: "Your design is in the basket.", lv: "Jūsu dizains ir grozā.", ru: "Ваш дизайн добавлен в корзину.", pl: "Twój projekt dodano do koszyka.", uk: "Ваш дизайн додано до кошика." },
   "constructor.view_cart": { en: "View basket", lv: "Skatīt grozu", ru: "В корзину", pl: "Zobacz koszyk", uk: "До кошика" },
-  "cart.stock_confirm": { en: "Final price and availability are verified at checkout.", lv: "Gala cenu un pieejamību pārbaudām, noformējot pasūtījumu.", ru: "Итоговая цена и наличие проверяются при оформлении заказа.", pl: "Cena i dostępność są potwierdzane podczas składania zamówienia.", uk: "Остаточна ціна та наявність перевіряються при оформленні." },
+  "cart.stock_confirm": { en: "To be confirmed", lv: "Jāprecizē", ru: "Уточним", pl: "Do ustalenia", uk: "Уточнимо" },
 
   // Constructor
   "constructor.title": { en: "The Workshop", lv: "Darbnīca", ru: "Мастерская", pl: "Warsztat", uk: "Майстерня" },

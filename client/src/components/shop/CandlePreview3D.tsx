@@ -1,63 +1,357 @@
-import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Stage, Float, Center } from '@react-three/drei';
-import { Suspense, useMemo } from 'react';
-import * as THREE from 'three';
+import { useEffect, useRef, useState } from "react";
+import * as T from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { RotateCcw, Plus, Minus } from "lucide-react";
+import { useSetText } from "@/lib/setCopy";
+import type { Finish, ResolvedLine } from "../../../../shared/setStudio";
 
-interface CandlePreview3DProps {
-  shapeKey: string;
-  colorHex: string;
+function cast(f: Finish, texture: T.Texture) {
+  const plain = f.texture === "plain";
+  const mat = new T.MeshStandardMaterial({
+    roughness: plain ? 0.78 : 0.29,
+    metalness: plain ? 0 : 0.09,
+    envMapIntensity: plain ? 0.24 : 0.42,
+  });
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.pigment = { value: new T.Color(f.color) };
+    shader.uniforms.metal = { value: new T.Color(f.accent) };
+    shader.uniforms.surface = { value: texture };
+    shader.vertexShader =
+      "varying vec3 pointMM; varying vec3 axis;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\npointMM = position; axis = normal;",
+      );
+    shader.fragmentShader =
+      "varying vec3 pointMM; varying vec3 axis; uniform vec3 pigment; uniform vec3 metal; uniform sampler2D surface;\n" +
+      shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `
+ vec3 p=pointMM/140.;
+ vec3 k=pow(abs(axis),vec3(5.)); k/=max(dot(k,vec3(1.)),0.00001);
+ vec3 m=k.x*texture2D(surface,p.yz).rgb+k.y*texture2D(surface,p.xz).rgb+k.z*texture2D(surface,p.xy).rgb;
+ diffuseColor.rgb=${plain ? "pigment*(.83+.34*m.r)" : "mix(pigment*(.95+.1*m.b),metal,clamp(m.r+.12*m.g,0.,1.))"};
+ `,
+      );
+  };
+  mat.customProgramCacheKey = () => (plain ? "stone" : "metal");
+  return mat;
+}
+function arrange(objects: T.Group[], parts: ResolvedLine[]) {
+  // Snap only verified pairings to the tray deck. Other items stand alongside it.
+  const tray = parts.findIndex((r) => r.p.seats.length);
+  const used = new Set<number>();
+  if (tray >= 0) {
+    const p = parts[tray].p;
+    parts.forEach(({ p: item }, i) => {
+      if (i === tray || !p.fits.includes(item.id) || used.size >= p.seats.length) return;
+      const [x, y] = p.seats[used.size];
+      objects[i].position.set(x, p.deck, -y);
+      objects[tray].add(objects[i]);
+      used.add(i);
+    });
+  }
+  const groups = objects
+    .filter((_, i) => !used.has(i))
+    .map((o) => ({ o, size: new T.Box3().setFromObject(o).getSize(new T.Vector3()) }))
+    .sort((a, b) => b.size.y - a.size.y);
+  const rows =
+    groups.length > 2
+      ? [groups.slice(0, Math.ceil(groups.length / 2)), groups.slice(Math.ceil(groups.length / 2))]
+      : [groups];
+  let z = 0;
+  for (const row of rows) {
+    const depth = Math.max(...row.map((g) => g.size.z));
+    let x = -row.reduce((w, g) => w + g.size.x + 10, -10) / 2;
+    for (const { o, size } of row) {
+      const b = new T.Box3().setFromObject(o);
+      o.position.set(x - b.min.x, -b.min.y, z + (depth - size.z) / 2 - b.min.z);
+      x += size.x + 10;
+    }
+    z += depth + 5;
+  }
+  return groups;
+}
+function createViewer(el: HTMLDivElement) {
+  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.toneMapping = T.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.52;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 8000);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enablePan = false;
+  controls.minZoom = 0.65;
+  controls.maxZoom = 3;
+  controls.maxPolarAngle = Math.PI * 0.49;
+  const env = new RoomEnvironment(),
+    gen = new T.PMREMGenerator(renderer),
+    map = gen.fromScene(env);
+  scene.environment = map.texture;
+  env.dispose();
+  gen.dispose();
+  const sun = new T.DirectionalLight(0xfff6e8, 2.1);
+  sun.position.set(-850, 1320, 670);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.VSMShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.radius = 6;
+  sun.shadow.blurSamples = 10;
+  sun.shadow.bias = -0.00015;
+  sun.shadow.normalBias = 0.34;
+  const rim = new T.DirectionalLight(0xffefd8, 0.64);
+  rim.position.set(6, 7, -8);
+  scene.add(rim);
+  scene.add(sun, new T.HemisphereLight(0xfffaf1, 0x897561, 0.9));
+  el.appendChild(renderer.domElement);
+  const loader = new GLTFLoader(),
+    textureLoader = new T.TextureLoader();
+  const cache = new Map<string, Promise<T.Group>>(),
+    textures = new Map<string, Promise<T.Texture>>();
+  let dead = false,
+    version = 0,
+    root = new T.Group(),
+    bounds = new T.Vector3(100, 100, 100);
+  function draw() {
+    if (!dead) renderer.render(scene, camera);
+  }
+  function resize() {
+    const w = el.clientWidth || 1,
+      h = el.clientHeight || 1;
+    const span = Math.max(
+      (Math.hypot(bounds.x, bounds.z * 0.73) * 1.21 * h) / w,
+      (bounds.y * 0.87 + bounds.z * 0.58 + bounds.x * 0.09) * 1.1,
+    );
+    Object.assign(camera, {
+      top: span / 2,
+      bottom: -span / 2,
+      left: (-span * w) / h / 2,
+      right: (span * w) / h / 2,
+    });
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+    draw();
+  }
+  function reset() {
+    camera.position.set(390, 1040, 1650);
+    camera.zoom = 1;
+    controls.target.set(0, 0, 0);
+    controls.update();
+    resize();
+  }
+  const observer = new ResizeObserver(resize);
+  observer.observe(el);
+  controls.addEventListener("change", draw);
+  const paper = document.createElement("canvas");
+  paper.width = paper.height = 128;
+  const ctx = paper.getContext("2d")!,
+    g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, "#35230acc");
+  g.addColorStop(0.55, "#38220977");
+  g.addColorStop(1, "#34221000");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const shadow = new T.CanvasTexture(paper);
+  const plane = new T.PlaneGeometry(1, 1),
+    cylinder = new T.CylinderGeometry(1, 1, 1, 72),
+    box = new T.BoxGeometry();
+  function disposeMaterials(o: T.Object3D) {
+    o.traverse((m) => {
+      if (m instanceof T.Mesh) m.material.dispose();
+    });
+  }
+  async function show(parts: ResolvedLine[]) {
+    const epoch = ++version;
+    const assets = await Promise.all(
+      parts.map(async ({ p, f }) => {
+        const url = "/sets/" + (f.texture === "plain" ? "grain" : f.texture) + ".png";
+        if (!cache.has(p.model))
+          cache.set(
+            p.model,
+            loader.loadAsync(p.model).then(({ scene }) => {
+              scene.traverse((m) => {
+                if (m instanceof T.Mesh) {
+                  const geo = m.geometry;
+                  m.geometry = toCreasedNormals(geo, 0.61);
+                  geo.dispose();
+                  m.material.dispose();
+                }
+              });
+              return scene;
+            }),
+          );
+        if (!textures.has(url))
+          textures.set(
+            url,
+            textureLoader.loadAsync(url).then((t) => {
+              t.wrapS = t.wrapT = T.RepeatWrapping;
+              t.anisotropy = 4;
+              return t;
+            }),
+          );
+        return Promise.all([cache.get(p.model)!, textures.get(url)!]);
+      }),
+    );
+    if (dead || epoch !== version) return;
+    scene.remove(root);
+    disposeMaterials(root);
+    root = new T.Group();
+    const objects = assets.map(([model, t], i) => {
+      const o = model.clone(),
+        { f, p, w } = parts[i];
+      o.traverse((m) => {
+        if (m instanceof T.Mesh)
+          m.material =
+            m.name === "shade"
+              ? new T.MeshStandardMaterial({ color: 0xfff4db, side: T.DoubleSide })
+              : cast(f, t);
+      });
+      if (w) {
+        const wax = new T.Mesh(cylinder, new T.MeshStandardMaterial({ color: w.color }));
+        wax.scale.set(p.waxRadius, 4, p.waxRadius);
+        wax.position.y = p.waxLevel - 2;
+        const wick = new T.Mesh(box, new T.MeshStandardMaterial({ color: 0x784022 }));
+        wick.scale.set(11, 7, 1);
+        wick.position.y = p.waxLevel + 3;
+        o.add(wax, wick);
+      }
+      return o;
+    });
+    const groups = arrange(objects, parts);
+    groups.forEach(({ o }) => root.add(o));
+    const b = new T.Box3().setFromObject(root);
+    bounds = b.getSize(new T.Vector3());
+    const radius = bounds.length() * 0.75;
+    Object.assign(sun.shadow.camera, {
+      top: radius,
+      bottom: -radius,
+      left: -radius,
+      right: radius,
+      near: 1,
+      far: 3200,
+    });
+    sun.shadow.camera.updateProjectionMatrix();
+    renderer.shadowMap.needsUpdate = true;
+    root.traverse((m) => {
+      if (m instanceof T.Mesh) m.castShadow = m.receiveShadow = true;
+    });
+    const floor = new T.Mesh(
+      plane,
+      new T.ShadowMaterial({ opacity: 0.16, color: 0x301e12, depthWrite: false }),
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.scale.setScalar(radius * 5);
+    floor.receiveShadow = true;
+    floor.position.copy(b.getCenter(new T.Vector3()));
+    floor.position.y = -0.42;
+    root.add(floor);
+    groups.forEach(({ o, size }) => {
+      const s = new T.Mesh(
+        plane,
+        new T.MeshBasicMaterial({ map: shadow, transparent: true, opacity: 0.49, depthWrite: false }),
+      );
+      s.rotation.x = -Math.PI / 2;
+      s.scale.set(size.x * 1.52, size.z * 1.53, 1);
+      s.position.copy(new T.Box3().setFromObject(o).getCenter(new T.Vector3()));
+      s.position.y = -0.3;
+      root.add(s);
+    });
+    root.position.sub(b.getCenter(new T.Vector3()));
+    scene.add(root);
+    resize();
+  }
+  reset();
+  return {
+    show,
+    reset,
+    zoom(n: number) {
+      camera.zoom = T.MathUtils.clamp(camera.zoom * n, 0.65, 3);
+      resize();
+    },
+    dispose() {
+      dead = true;
+      observer.disconnect();
+      controls.dispose();
+      disposeMaterials(root);
+      cache.forEach((p) =>
+        p
+          .then((o) =>
+            o.traverse((m) => {
+              if (m instanceof T.Mesh) m.geometry.dispose();
+            }),
+          )
+          .catch(() => {}),
+      );
+      textures.forEach((p) => p.then((t) => t.dispose()).catch(() => {}));
+      for (const item of [sun.shadow, shadow, map, cylinder, box, plane, renderer]) item.dispose();
+      renderer.domElement.remove();
+    },
+  };
 }
 
-export function CandlePreview3D({ shapeKey, colorHex }: CandlePreview3DProps) {
-  const material = useMemo(() => {
-    return new THREE.MeshStandardMaterial({
-      color: colorHex || '#e0d8cc',
-      roughness: 0.8,
-      metalness: 0.1,
-    });
-  }, [colorHex]);
-
-  const renderShape = () => {
-    // Map basic keys to shapes. Fallback to a cylinder (classic candle).
-    const key = shapeKey.toLowerCase();
-    if (key.includes('sphere')) {
-      return <sphereGeometry args={[1, 64, 64]} />;
-    } else if (key.includes('geo') || key.includes('cube')) {
-      return <boxGeometry args={[1.5, 1.5, 1.5]} />;
-    } else if (key.includes('tall')) {
-      return <cylinderGeometry args={[0.6, 0.6, 2.5, 32]} />;
-    } else {
-      return <cylinderGeometry args={[0.8, 0.8, 1.5, 32]} />;
+export default function Viewer({ parts }: { parts: ResolvedLine[] }) {
+  const holder = useRef<HTMLDivElement>(null),
+    view = useRef<ReturnType<typeof createViewer> | null>(null);
+  const [failed, fail] = useState(false),
+    [busy, wait] = useState(true),
+    t = useSetText();
+  useEffect(() => {
+    try {
+      view.current = createViewer(holder.current!);
+    } catch {
+      fail(true);
     }
-  };
-
+    return () => view.current?.dispose();
+  }, []);
+  useEffect(() => {
+    let live = true;
+    wait(true);
+    view.current
+      ?.show(parts)
+      .then(() => {
+        if (live) {
+          wait(false);
+          fail(false);
+        }
+      })
+      .catch(() => {
+        if (live) fail(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [parts]);
   return (
-    <div className="w-full h-full cursor-grab active:cursor-grabbing">
-      <Canvas shadows camera={{ position: [0, 2, 4], fov: 45 }}>
-        <Suspense fallback={null}>
-          <Stage environment="city" intensity={0.5} contactShadow opacity={0.5}>
-            <Float
-              speed={2} // Animation speed
-              rotationIntensity={0.5} // XYZ rotation intensity
-              floatIntensity={0.5} // Up/down float intensity
-            >
-              <Center>
-                <mesh castShadow receiveShadow material={material}>
-                  {renderShape()}
-                </mesh>
-              </Center>
-            </Float>
-          </Stage>
-        </Suspense>
-        <OrbitControls 
-          enableZoom={false} 
-          enablePan={false}
-          minPolarAngle={Math.PI / 4}
-          maxPolarAngle={Math.PI / 2}
-          autoRotate
-          autoRotateSpeed={1}
-        />
-      </Canvas>
-    </div>
+    <>
+      <div className="ts-canvas" hidden={failed} ref={holder} />
+      {failed ? (
+        <div className="ts-fallback">
+          {parts.map((r, i) => (
+            <img key={i} src={r.p.image} alt={r.p.name.en} />
+          ))}
+          <small>{t("fallback")}</small>
+        </div>
+      ) : (
+        <>
+          <div className="ts-tools">
+            <button aria-label="+" onClick={() => view.current?.zoom(1.2)}>
+              <Plus />
+            </button>
+            <button aria-label="−" onClick={() => view.current?.zoom(0.83)}>
+              <Minus />
+            </button>
+            <button aria-label={t("reset")} onClick={() => view.current?.reset()}>
+              <RotateCcw />
+            </button>
+          </div>
+          <small className="ts-hint">{busy ? "···" : t("rotate")}</small>
+        </>
+      )}
+    </>
   );
 }

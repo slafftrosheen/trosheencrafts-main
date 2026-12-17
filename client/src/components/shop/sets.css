@@ -1,0 +1,640 @@
+.ts,
+.ts-feature,
+.ts-shelf,
+.ts-picker {
+  font-family: var(--f-body);
+  color: var(--spruce);
+  --ts-line: #24412f33;
+}
+.ts {
+  scroll-margin-top: 118px;
+}
+.ts button,
+.ts-feature button,
+.ts-picker button {
+  cursor: pointer;
+  color: inherit;
+}
+.ts button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.ts-head,
+.ts-row,
+.ts-actions,
+.ts-switch,
+.ts-colors,
+.ts-filter,
+.ts-tools,
+.ts-strip,
+.ts-stories strong,
+.ts-hero figcaption,
+.ts-hero figcaption div,
+.ts-picker label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ts-head,
+.ts-row,
+.ts-stories strong,
+.ts-hero figcaption {
+  justify-content: space-between;
+}
+.ts-head {
+  margin: 0 0 1.65rem;
+  align-items: end;
+}
+.ts-head > p {
+  max-width: 37ch;
+  margin: 0;
+  color: var(--ink-soft);
+}
+.ts .ts-label,
+.ts-hero .ts-label,
+.ts-tile small {
+  font-size: 0.73rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 550;
+  color: var(--kiln);
+  margin: 0 0 0.7rem;
+}
+.ts-head h1,
+.ts-hero h2,
+.ts-panel h2,
+.ts-stories h2 {
+  color: inherit;
+  font-family: var(--f-display);
+  font-weight: 420;
+  letter-spacing: -0.035em;
+  margin: 0;
+  line-height: 1.07;
+}
+.ts-head h1,
+.ts-hero h2 {
+  font-size: clamp(2.45rem, 4.35vw, 4.35rem);
+}
+.ts-layout {
+  display: grid;
+  grid-template-columns: 1.36fr 1fr;
+  align-items: start;
+  gap: clamp(26px, 4vw, 70px);
+}
+.ts-left {
+  position: sticky;
+  top: 106px;
+  min-width: 0;
+}
+.ts-stage {
+  position: relative;
+  overflow: hidden;
+  height: clamp(418px, 42vw, 610px);
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 35% 33%, #f8f2e8, #e6dccd 72%, #dcd0bf);
+}
+.ts-canvas,
+.ts-fallback {
+  position: absolute;
+  inset: 43px 1% 36px;
+}
+.ts-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.ts-fallback img {
+  width: 30%;
+}
+.ts-fallback small {
+  width: 100%;
+  text-align: center;
+}
+.ts-canvas canvas {
+  cursor: grab;
+}
+.ts-canvas canvas:active {
+  cursor: grabbing;
+}
+.ts-seal {
+  position: absolute;
+  top: 20px;
+  left: 22px;
+  width: 62px;
+  opacity: 0.76;
+  pointer-events: none;
+}
+.ts-switch,
+.ts-tools,
+.ts-hint {
+  position: absolute;
+  z-index: 2;
+}
+.ts-switch,
+.ts-tools {
+  right: 18px;
+  border-radius: 28px;
+  padding: 4px;
+  background: #fffaf0db;
+  gap: 1px;
+}
+.ts-switch {
+  top: 18px;
+}
+.ts-switch button,
+.ts-filter button {
+  font-size: 0.9rem;
+  border-radius: 22px;
+  padding: 6px 15px;
+}
+.ts-switch [aria-pressed="true"],
+.ts-filter [aria-pressed="true"] {
+  color: var(--linen);
+  background: var(--spruce);
+}
+.ts-tools {
+  bottom: 18px;
+  flex-direction: column;
+}
+.ts-tools button,
+.ts-hero figcaption button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.ts-tools button:hover,
+.ts-hero figcaption button:hover {
+  background: #ffffff80;
+}
+.ts-tools svg,
+.ts-actions svg,
+.ts-row svg {
+  width: 17px;
+  height: 17px;
+}
+.ts-hint {
+  bottom: 18px;
+  left: 22px;
+  font-size: 0.86rem;
+  pointer-events: none;
+}
+.ts-left > .ts-row {
+  margin-top: 13px;
+  font-size: 0.93rem;
+}
+.ts-row span,
+.ts-row button,
+.ts-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ts-row button,
+.ts-actions button,
+.ts-apply {
+  font-size: 0.94rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--ts-line);
+}
+.ts-row button:hover,
+.ts-actions button:hover,
+.ts-apply:hover {
+  color: var(--kiln);
+}
+.ts-panel {
+  min-width: 0;
+}
+.ts-panel p,
+.ts-panel small,
+.ts-stories span {
+  font-size: 0.97rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+  margin: 6px 0;
+}
+.ts-panel strong,
+.ts-panel label {
+  font-weight: 550;
+}
+.ts-strip {
+  margin: 14px 0 22px;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.ts-strip button {
+  width: clamp(54px, 5vw, 74px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--linen-warm);
+  border-radius: 13px;
+  position: relative;
+  border: 1px solid var(--ts-line);
+}
+.ts-strip [aria-pressed="true"] {
+  outline: 2px solid var(--spruce);
+  outline-offset: 2px;
+}
+.ts-strip img {
+  width: 95%;
+  filter: drop-shadow(1px 3px 4px #39281420);
+}
+.ts-strip i {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #fff;
+}
+.ts-strip .ts-plus {
+  border-style: dashed;
+  background: none;
+}
+.ts-panel h2,
+.ts-price strong {
+  font-family: var(--f-display);
+  font-size: clamp(1.48rem, 2.1vw, 2rem);
+  font-weight: 450;
+}
+.ts-actions {
+  padding: 7px 0 18px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--ts-line);
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.ts-colors {
+  margin: 14px 0 8px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ts-colors button {
+  width: clamp(32px, 2.65vw, 40px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #0002;
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s;
+}
+.ts-colors button:hover {
+  transform: translateY(-3px);
+}
+.ts-colors [aria-pressed="true"] {
+  outline: 2px solid var(--spruce);
+  outline-offset: 3px;
+}
+.ts-colors svg {
+  width: 17px;
+  stroke: white;
+  filter: drop-shadow(0 1px 2px #332);
+}
+.ts-selects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+}
+.ts-selects label {
+  min-width: 0;
+}
+.ts-panel select,
+.ts-panel input,
+.ts-picker label {
+  background: var(--linen-warm);
+  padding: 10px 12px;
+  border: 1px solid var(--ts-line);
+  border-radius: 9px;
+  width: 100%;
+  font-size: 1rem;
+}
+.ts-panel select {
+  display: block;
+  margin-top: 6px;
+}
+.ts-panel details {
+  margin: 14px 0;
+}
+.ts-panel summary {
+  cursor: pointer;
+}
+.ts-panel ol {
+  padding-left: 20px;
+  font-size: 0.95rem;
+  list-style: decimal;
+}
+.ts-price {
+  margin: 15px 0 10px;
+}
+.ts-panel .btn,
+.ts-hero .btn {
+  background: var(--spruce);
+  color: var(--linen);
+  padding: 14px 24px;
+  border-radius: 30px;
+}
+.ts-panel .btn {
+  width: 100%;
+}
+.ts-panel small,
+.ts-hero small {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.87rem;
+}
+.ts-picker {
+  background: var(--linen);
+  padding: 26px;
+  max-width: min(94vw, 980px);
+  width: 94vw;
+  max-height: 88dvh;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  z-index: 150;
+}
+.ts-picker h2 {
+  font: 450 2rem var(--f-display);
+}
+.ts-picker input {
+  width: 100%;
+  outline: none;
+}
+.ts-picker label:focus-within {
+  outline: 2px solid var(--spruce);
+}
+.ts-filter {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ts-filter button {
+  border: 1px solid var(--ts-line);
+}
+.ts-grid,
+.ts-stories > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.ts-picker .ts-grid {
+  overflow: auto;
+  max-height: 54dvh;
+  overscroll-behavior: contain;
+}
+.ts-tile,
+.ts-stories button {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  color: inherit;
+  text-decoration: none;
+}
+.ts-tile {
+  background: var(--linen-warm);
+  border-radius: 14px;
+  padding: 14px;
+  gap: 5px;
+  border: 1px solid transparent;
+}
+.ts-tile:hover {
+  border-color: var(--lichen);
+}
+.ts-tile img {
+  aspect-ratio: 1.25;
+  object-fit: contain;
+  filter: drop-shadow(2px 6px 9px #39281428);
+  transition: transform 0.25s;
+  width: 100%;
+}
+.ts-tile:hover img {
+  transform: translateY(-4px);
+}
+.ts-tile strong,
+.ts-stories strong {
+  font: 480 1.18rem var(--f-display);
+}
+.ts-tile small {
+  margin: 0;
+  font-size: 0.63rem;
+}
+.ts-tile span {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.ts-tile b {
+  margin-top: auto;
+  font-weight: 550;
+}
+.ts-stories {
+  margin-top: 66px;
+}
+.ts-stories > div {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 22px;
+  gap: 24px;
+}
+.ts-stories img {
+  width: 100%;
+  border-radius: 18px;
+  aspect-ratio: 1.4;
+  object-fit: cover;
+}
+.ts-stories strong {
+  width: 100%;
+  font-size: 1.36rem;
+  margin-top: 12px;
+}
+.ts-feature {
+  padding-block: 26px;
+}
+.ts-hero {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #e5ded0;
+}
+.ts-hero > div {
+  padding: clamp(1.7rem, 4vw, 4.2rem);
+  align-self: center;
+}
+.ts-hero p {
+  margin: 20px 0;
+  max-width: 40ch;
+}
+.ts-hero figure {
+  position: relative;
+  margin: 0;
+  min-height: 330px;
+}
+.ts-hero figure img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ts-hero figcaption {
+  position: absolute;
+  bottom: 16px;
+  inset-inline: 18px;
+  font-size: 0.95rem;
+}
+.ts-hero figcaption span,
+.ts-hero figcaption button {
+  background: #f9f4e9e6;
+  border-radius: 40px;
+}
+.ts-hero figcaption span {
+  padding: 6px 14px;
+}
+.ts-shelf {
+  margin: 20px 0;
+}
+@media (min-width: 1080px) and (max-width: 1360px) {
+  .storefront .nav a {
+    padding-inline: 0.5rem;
+    font-size: 0.93rem;
+  }
+}
+@media (max-width: 940px) {
+  .ts-layout {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+  .ts-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ts-head > p {
+    max-width: 34ch;
+  }
+  .ts-actions {
+    gap: 9px;
+  }
+}
+@media (max-width: 740px) {
+  .ts-head,
+  .ts-layout,
+  .ts-hero {
+    display: block;
+  }
+  .ts-head {
+    margin-bottom: 16px;
+  }
+  .ts-head > p {
+    margin-top: 9px;
+    max-width: none;
+    font-size: 0.96rem;
+  }
+  .ts-left {
+    position: static;
+    margin-bottom: 20px;
+  }
+  .ts-stage {
+    height: clamp(278px, 83vw, 420px);
+  }
+  .ts-seal {
+    width: 40px;
+    left: 12px;
+    top: 11px;
+  }
+  .ts-switch {
+    top: 10px;
+    right: 11px;
+  }
+  .ts-tools {
+    right: 9px;
+    bottom: 10px;
+  }
+  .ts-hint {
+    left: 12px;
+    bottom: 13px;
+    font-size: 0.76rem;
+    max-width: 76%;
+  }
+  .ts-hero figure {
+    min-height: 0;
+    aspect-ratio: 1.38;
+  }
+  .ts-hero > div {
+    padding: 24px;
+  }
+  .ts-hero h2 {
+    font-size: 2.1rem;
+  }
+  .ts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ts-tile {
+    padding: 9px;
+  }
+  .ts-filter button {
+    padding: 4px 8px;
+    font-size: 0.85rem;
+  }
+  .ts-picker {
+    padding: 16px;
+    gap: 10px;
+  }
+  .ts-stories > div {
+    grid-template-columns: 1fr;
+  }
+  .ts-actions {
+    gap: 12px;
+  }
+  .ts-colors {
+    gap: 11px;
+  }
+  .ts-hero figcaption {
+    inset-inline: 10px;
+    bottom: 9px;
+  }
+  .ts-hero figcaption div {
+    gap: 4px;
+  }
+}
+
+.ts-shop-intro {
+  padding-top: clamp(28px, 4vw, 60px);
+}
+.ts-shop-intro .wrap {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.ts-shop-intro h1,
+.ts-shop-intro .note {
+  margin: 0;
+}
+.ts-shop-intro .note {
+  max-width: 42ch;
+  font-size: 0.96rem;
+  border-left: 2px solid var(--gilt);
+  padding: 3px 0 3px 16px;
+}
+.storefront .ts-head {
+  margin-top: -22px;
+}
+@media (min-width: 1080px) {
+  .storefront .site-header .menu-btn {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .ts-shop-intro .wrap {
+    gap: 10px;
+  }
+  .ts-shop-intro .note {
+    font-size: 0.87rem;
+  }
+  .storefront .ts-head {
+    margin-top: 0;
+  }
+}

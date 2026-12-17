@@ -3,15 +3,17 @@ import { cn } from "@/lib/utils";
 import { ImageOff } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 
-interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
+interface LazyImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>,"src"> {
   src?: string | null;
   alt: string;
   aspectRatio?: string;
   fallbackText?: string;
+  objectFit?: React.CSSProperties["objectFit"];
+  priority?:boolean;
 }
 
 export function LazyImage({
-  src, alt, aspectRatio, className, fallbackText, ...props
+  src, alt, aspectRatio, className, fallbackText, objectFit, priority, style, ...props
 }: LazyImageProps) {
   const { t } = useLanguage();
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
@@ -30,7 +32,7 @@ export function LazyImage({
           <span className="text-xs font-medium">{fallbackText || t("v4.media.unavailable")}</span>
         </div>
       ) : (
-        <img src={src ?? undefined} alt={alt} loading="lazy"
+        <img src={src ?? undefined} alt={alt} loading={priority?"eager":"lazy"} style={{objectFit,...style}}
           onLoad={() => setLoadedSrc(src ?? null)}
           onError={() => setFailedSrc(src ?? null)}
           className={cn("h-full w-full object-cover transition-opacity duration-500", loaded ? "opacity-100" : "opacity-0")}
