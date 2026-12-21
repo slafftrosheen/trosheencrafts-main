@@ -2,18 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RotateCcw, Plus, Minus } from "lucide-react";
 import { useSetText } from "@/lib/setCopy";
 import type { Finish, ResolvedLine } from "../../../../shared/setStudio";
 
-function cast(f: Finish, texture: T.Texture) {
+function cast(f: Finish, texture: T.Texture, ambientVisibility: boolean) {
   const plain = f.texture === "plain";
   const mat = new T.MeshStandardMaterial({
-    roughness: plain ? 0.78 : 0.29,
+    roughness: plain ? 0.76 : 0.36,
     metalness: plain ? 0 : 0.09,
     envMapIntensity: plain ? 0.24 : 0.42,
+    vertexColors: ambientVisibility,
   });
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.pigment = { value: new T.Color(f.color) };
@@ -36,8 +38,18 @@ function cast(f: Finish, texture: T.Texture) {
  diffuseColor.rgb=${plain ? "pigment*(.83+.34*m.r)" : "mix(pigment*(.95+.1*m.b),metal,clamp(m.r+.12*m.g,0.,1.))"};
  `,
       );
+    if (ambientVisibility) {
+      // The master stores local sky visibility. Keep direct light and changing
+      // finishes independent of that signal as the customer orbits the piece.
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <aomap_fragment>",
+        `#include <aomap_fragment>
+         reflectedLight.indirectDiffuse *= vColor.r;
+         reflectedLight.indirectSpecular *= vColor.r;`,
+      );
+    }
   };
-  mat.customProgramCacheKey = () => (plain ? "stone" : "metal");
+  mat.customProgramCacheKey = () => (plain ? "stone" : "metal") + (ambientVisibility ? "-ao" : "");
   return mat;
 }
 function arrange(objects: T.Group[], parts: ResolvedLine[]) {
@@ -86,7 +98,8 @@ function createViewer(el: HTMLDivElement) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   renderer.toneMapping = T.NeutralToneMapping;
   renderer.toneMappingExposure = 0.52;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  // Keep fine lettering legible at fractional browser zoom and standard desktop DPI.
+  renderer.setPixelRatio(T.MathUtils.clamp(window.devicePixelRatio, 1.5, 2));
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 8000);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -100,23 +113,23 @@ function createViewer(el: HTMLDivElement) {
   scene.environment = map.texture;
   env.dispose();
   gen.dispose();
-  const sun = new T.DirectionalLight(0xfff6e8, 2.1);
-  sun.position.set(-850, 1320, 670);
+  const sun = new T.DirectionalLight(0xfff6e8, 2.35);
+  sun.position.set(-1060, 1240, 590);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.VSMShadowMap;
   renderer.shadowMap.autoUpdate = false;
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.radius = 6;
-  sun.shadow.blurSamples = 10;
+  sun.shadow.radius = 12;
+  sun.shadow.blurSamples = 16;
   sun.shadow.bias = -0.00015;
   sun.shadow.normalBias = 0.34;
   const rim = new T.DirectionalLight(0xffefd8, 0.64);
   rim.position.set(6, 7, -8);
   scene.add(rim);
-  scene.add(sun, new T.HemisphereLight(0xfffaf1, 0x897561, 0.9));
+  scene.add(sun, new T.HemisphereLight(0xf6f8ff, 0x897561, 0.81));
   el.appendChild(renderer.domElement);
-  const loader = new GLTFLoader(),
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     textureLoader = new T.TextureLoader();
   const cache = new Map<string, Promise<T.Group>>(),
     textures = new Map<string, Promise<T.Texture>>();
@@ -165,12 +178,35 @@ function createViewer(el: HTMLDivElement) {
   ctx.fillRect(0, 0, 128, 128);
   const shadow = new T.CanvasTexture(paper);
   const plane = new T.PlaneGeometry(1, 1),
-    cylinder = new T.CylinderGeometry(1, 1, 1, 72),
+    cylinder = new T.CylinderGeometry(1, 1, 1, 160),
     box = new T.BoxGeometry();
   function disposeMaterials(o: T.Object3D) {
     o.traverse((m) => {
       if (m instanceof T.Mesh) m.material.dispose();
     });
+  }
+  function releaseModel(p: Promise<T.Group>) {
+    p.then((o) =>
+      o.traverse((m) => {
+        if (m instanceof T.Mesh) m.geometry.dispose();
+      }),
+    ).catch(() => {});
+  }
+  async function loadModel(url: string) {
+    const src = /^\/sets\/[\w-]+\.glb$/.test(url) ? url + "?surface=2" : url;
+    const { scene } = await loader.loadAsync(src);
+    scene.traverse((m) => {
+      if (!(m instanceof T.Mesh)) return;
+      const geo = m.geometry;
+      // Keep the master's split normals and indexed buffer. Only legacy uploads
+      // without normals need to reconstruct their creases in the browser.
+      if (!geo.hasAttribute("normal")) {
+        m.geometry = toCreasedNormals(geo, 0.61);
+        geo.dispose();
+      }
+      m.material.dispose();
+    });
+    return scene;
   }
   async function show(parts: ResolvedLine[]) {
     const epoch = ++version;
@@ -180,16 +216,9 @@ function createViewer(el: HTMLDivElement) {
         if (!cache.has(p.model))
           cache.set(
             p.model,
-            loader.loadAsync(p.model).then(({ scene }) => {
-              scene.traverse((m) => {
-                if (m instanceof T.Mesh) {
-                  const geo = m.geometry;
-                  m.geometry = toCreasedNormals(geo, 0.61);
-                  geo.dispose();
-                  m.material.dispose();
-                }
-              });
-              return scene;
+            loadModel(p.model).catch((error) => {
+              cache.delete(p.model);
+              throw error;
             }),
           );
         if (!textures.has(url))
@@ -207,6 +236,16 @@ function createViewer(el: HTMLDivElement) {
     if (dead || epoch !== version) return;
     scene.remove(root);
     disposeMaterials(root);
+    // A long session can visit every preset. Keep only the current models and
+    // a few recent ones resident, sharing geometry across repeated pieces.
+    const activeModels = new Set(parts.map(({ p }) => p.model));
+    for (const [name, pending] of cache) {
+      if (cache.size <= 10) break;
+      if (!activeModels.has(name)) {
+        cache.delete(name);
+        releaseModel(pending);
+      }
+    }
     root = new T.Group();
     const objects = assets.map(([model, t], i) => {
       const o = model.clone(),
@@ -220,7 +259,7 @@ function createViewer(el: HTMLDivElement) {
                 ? new T.MeshStandardMaterial({ color: 0xad8041, metalness: 0.72, roughness: 0.35 })
                 : m.name === "carmine_detail"
                   ? new T.MeshStandardMaterial({ color: 0x922d40, roughness: 0.72 })
-                  : cast(f, t);
+                  : cast(f, t, m.userData.trosheenVisibility === true && m.geometry.hasAttribute("color"));
       });
       if (w) {
         const wax = new T.Mesh(cylinder, new T.MeshStandardMaterial({ color: w.color }));
@@ -253,7 +292,7 @@ function createViewer(el: HTMLDivElement) {
     });
     const floor = new T.Mesh(
       plane,
-      new T.ShadowMaterial({ opacity: 0.16, color: 0x301e12, depthWrite: false }),
+      new T.ShadowMaterial({ opacity: 0.105, color: 0x301e12, depthWrite: false }),
     );
     floor.rotation.x = -Math.PI / 2;
     floor.scale.setScalar(radius * 5);
@@ -289,15 +328,7 @@ function createViewer(el: HTMLDivElement) {
       observer.disconnect();
       controls.dispose();
       disposeMaterials(root);
-      cache.forEach((p) =>
-        p
-          .then((o) =>
-            o.traverse((m) => {
-              if (m instanceof T.Mesh) m.geometry.dispose();
-            }),
-          )
-          .catch(() => {}),
-      );
+      cache.forEach(releaseModel);
       textures.forEach((p) => p.then((t) => t.dispose()).catch(() => {}));
       for (const item of [sun.shadow, shadow, map, cylinder, box, plane, renderer]) item.dispose();
       renderer.domElement.remove();
