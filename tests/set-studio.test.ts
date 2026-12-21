@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
+import { Mesh } from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import valentine from "../server/db/valentine.json";
 import raksti from "../server/db/raksti.json";
 import orbita from "../server/db/orbita.json";
@@ -17,6 +20,36 @@ import {
 } from "../shared/setStudio";
 
 const s = studioSchema.parse(seed);
+test("all collection models decode with indexed geometry and unit-length master normals", async () => {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const models = new Set(
+    [seed, pack, valentine, raksti, orbita].flatMap((c) => c.pieces.map((p) => p.model)),
+  );
+  assert.equal(models.size, 73);
+  for (const model of models) {
+    const data = readFileSync("client/public" + model);
+    const { scene } = await loader.parseAsync(Uint8Array.from(data).buffer, "");
+    let triangles = 0;
+    scene.traverse((node) => {
+      if (!(node instanceof Mesh)) return;
+      const { index, attributes: { position, normal, color } } = node.geometry;
+      assert.ok(index && index.count % 3 === 0, model);
+      assert.equal(node.userData.trosheenVisibility, true, model);
+      assert.equal(color?.count, position.count, model);
+      assert.equal(normal?.count, position.count, model);
+      for (let i = 0; i < normal.count; i++) {
+        const length = Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i));
+        if (Math.abs(length - 1) > 0.001 || !Number.isFinite(length)) assert.fail(model);
+      }
+      for (let i = 0; i < index.count; i++) {
+        if (index.getX(i) >= position.count) assert.fail(model);
+      }
+      triangles += index.count / 3;
+    });
+    assert.ok(triangles > 0, model);
+    if (model.endsWith("/26_Lilija_Classic.glb")) assert.ok(triangles > 100000);
+  }
+});
 const sample = { lines: s.presets[0].lines, note: "For Anna", revision: 0, cents: 6000 };
 test("55 unique, localized pieces, real assets and nine finishes", () => {
   assert.equal(s.pieces.length, 55);
