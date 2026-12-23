@@ -25,7 +25,7 @@ export function productImage(product: Product): string {
 
 export function formatPrice(product: Product): string {
   const value = Number(product.price);
-  return value > 0 ? `€${value.toFixed(2)}` : "€ —";
+  return value >= 0 ? `€${value.toFixed(2)}` : "€ —";
 }
 
 /** v4 `.product` card: media, one-of-a-kind tag, wishlist heart, title, meta. */

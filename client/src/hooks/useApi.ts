@@ -25,10 +25,10 @@ export interface Product {
   compareAtPrice?: number;
 }
 
-export function useProducts(options?: Partial<UseQueryOptions<Product[], ApiClientError>>) {
+export function useProducts(options?: Partial<UseQueryOptions<Product[], ApiClientError>>, manage = false) {
   return useQuery<Product[], ApiClientError>({
-    queryKey: ['products'],
-    queryFn: () => apiClient.get<Product[]>('/products', { params: { limit: 100 } }),
+    queryKey: ['products', manage ? 'admin' : 'storefront'],
+    queryFn: () => apiClient.get<Product[]>('/products', { params: manage ? { limit: 100 } : { limit: 100, storefront: '1' } }),
     staleTime: 5 * 60 * 1000,
     ...options,
   });
@@ -37,7 +37,7 @@ export function useProducts(options?: Partial<UseQueryOptions<Product[], ApiClie
 export function useProduct(id: number, options?: Partial<UseQueryOptions<Product, ApiClientError>>) {
   return useQuery<Product, ApiClientError>({
     queryKey: ['products', id],
-    queryFn: () => apiClient.get<Product>(`/products/${id}`),
+    queryFn: () => apiClient.get<Product>(`/products/${id}`, { params: { storefront: '1' } }),
     enabled: !!id,
     ...options,
   });

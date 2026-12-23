@@ -1,25 +1,23 @@
-import {useBasketCopy} from "@/components/shop/SetCollection";
+import { useStorefrontCart } from "@/components/shop/SetCollection";
 import {useSetText} from "@/lib/setCopy";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Link, useLocation } from "wouter";
 import { X, Plus, Minus, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useCartStore } from "@/lib/stores/cartStore";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useLanguage } from "@/lib/LanguageContext";
 import { BrandMotion } from "@/components/shared/BrandMotion";
 
 export function ShoppingCartComponent() {
-  const { items, updateQuantity, removeItem, getTotalPrice } = useCartStore();
+  const { items, updateQuantity, removeItem, totalPrice, basketCopy } = useStorefrontCart();
   const [open, setOpen] = useState(false);
   const { t } = useLanguage();
-  const st=useSetText(),basketCopy=useBasketCopy();
+  const st = useSetText();
   const stale=items.some(item=>basketCopy(item).stale);
   const [, navigate] = useLocation();
   const hasStockIssue = stale||items.some(item => item.maxStock !== undefined && item.quantity > item.maxStock);
   const totalItems = items.reduce((acc, item) => acc + item.quantity, 0);
-  const totalPrice = getTotalPrice();
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>

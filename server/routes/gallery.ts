@@ -38,8 +38,8 @@ const getGalleryItemsSchema = z.object({
     categoryId: z.coerce.number().optional(),
     featured: z.coerce.boolean().optional(),
     search: z.string().optional(),
-    limit: z.coerce.number().min(1).max(100).default(20),
-    offset: z.coerce.number().min(0).default(0),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+    offset: z.coerce.number().int().min(0).default(0),
   }),
 });
 
@@ -48,12 +48,13 @@ galleryRouter.get(
   validateRequest(getGalleryItemsSchema),
   async (req, res, next) => {
     try {
-      const { type, categoryId, featured, search, limit, offset } = req.query as any;
+      // Express 5 may return fresh query strings after middleware validation.
+      const { type, categoryId, featured, search, limit, offset } = getGalleryItemsSchema.shape.query.parse(req.query);
 
       let conditions = [eq(galleryItems.published, true)];
       
       if (type) conditions.push(eq(galleryItems.type, type));
-      if (categoryId) conditions.push(eq(galleryItems.categoryId, parseInt(categoryId)));
+      if (categoryId) conditions.push(eq(galleryItems.categoryId, categoryId));
       if (featured) conditions.push(eq(galleryItems.featured, true));
       if (search) conditions.push(or(
         ilike(galleryItems.title, `%${search}%`),

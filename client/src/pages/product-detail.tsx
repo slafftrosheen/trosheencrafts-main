@@ -141,7 +141,7 @@ export default function ProductDetail() {
               <p className="eyebrow">{t("v4.tag.oneOfAKind")}</p>
               <h1 style={{ fontSize: "var(--t-h2)" }}>{name}</h1>
               {description && <p className="lead">{description}</p>}
-              <div className="price">{price > 0 ? `€${price.toFixed(2)}` : "€ —"}</div>
+              <div className="price">{price >= 0 ? `€${price.toFixed(2)}` : "€ —"}</div>
 
               <div style={{ display: "flex", gap: ".75rem", flexWrap: "wrap", alignItems: "stretch" }}>
                 <div className="tabs" role="group" aria-label={t("product.increase_quantity")}>

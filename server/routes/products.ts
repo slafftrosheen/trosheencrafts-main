@@ -5,6 +5,8 @@ import { products } from '../db/schema';
 import { eq, ilike, and, desc } from 'drizzle-orm';
 import { validateRequest } from '../middleware/validation';
 import { adminAuthMiddleware } from '../middleware/auth';
+import { readStudio } from './constructor';
+import { storefrontProduct } from '../../shared/setStudio';
 
 export const productsRouter = Router();
 
@@ -12,6 +14,7 @@ const getProductsSchema = z.object({
   query: z.object({
     search: z.string().optional(),
     category: z.string().optional(),
+    storefront: z.literal('1').optional(),
     featured: z.coerce.boolean().optional(),
     limit: z.coerce.number().min(1).max(100).default(50),
     offset: z.coerce.number().min(0).default(0),
@@ -48,7 +51,7 @@ productsRouter.get(
       let query = db.select().from(products);
       const conditions = [];
       
-      const isAdmin = req.isAuthenticated() && (req.user as any)?.role === 'admin';
+      const isAdmin = req.query.storefront !== '1' && req.isAuthenticated() && (req.user as any)?.role === 'admin';
       if (!isAdmin) {
         conditions.push(eq(products.published, true));
       }
@@ -75,8 +78,9 @@ productsRouter.get(
         .offset(offset);
 
       // Add computed inStock field and get first image
-      const productsWithInStock = results.map((p: any) => ({
-        ...p,
+      const zeroPrices = !isAdmin && results.length > 0 && (await readStudio()).zeroPrices;
+      const productsWithInStock = results.map((p) => ({
+        ...storefrontProduct(p, zeroPrices),
         inStock: (p.stock ?? 0) > 0,
         image: p.images?.[0] || null,
       }));
@@ -121,14 +125,14 @@ productsRouter.get(
         .where(eq(products.id, id))
         .limit(1);
 
-      const isAdmin = req.isAuthenticated() && (req.user as any)?.role === 'admin';
+      const isAdmin = req.query.storefront !== '1' && req.isAuthenticated() && (req.user as any)?.role === 'admin';
       if (!product || (product.published === false && !isAdmin)) {
         return res.status(404).json({ message: 'Product not found' });
       }
 
       // Add computed inStock field and get first image
       const productWithInStock = {
-        ...product,
+        ...storefrontProduct(product, !isAdmin && (await readStudio()).zeroPrices),
         inStock: (product.stock ?? 0) > 0,
         image: product.images?.[0] || null,
       };

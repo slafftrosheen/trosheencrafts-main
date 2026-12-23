@@ -25,7 +25,7 @@ export default function AdminProducts() {
   const { data: products = [], isLoading, error, refetch } = useProducts({
     retry: 3,
     retryDelay: 1000,
-  });
+  }, true);
   const queryClient = useQueryClient();
 
   const deleteMutation = useMutation({

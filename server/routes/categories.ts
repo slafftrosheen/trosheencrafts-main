@@ -2,7 +2,9 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { db } from '../db';
 import { products } from '../db/schema';
-import { sql, eq } from 'drizzle-orm';
+import { sql, eq, and } from 'drizzle-orm';
+import { readStudio } from './constructor';
+import { storefrontProduct } from '../../shared/setStudio';
 import { validateRequest } from '../middleware/validation';
 import { adminAuthMiddleware } from '../middleware/auth';
 
@@ -54,17 +56,18 @@ router.get('/:slug', async (req, res, next) => {
     const categoryProducts = await db
       .select()
       .from(products)
-      .where(eq(products.category, categoryName));
+      .where(and(eq(products.category, categoryName), eq(products.published, true)));
 
     if (categoryProducts.length === 0) {
       return res.status(404).json({ message: 'Category not found' });
     }
 
+    const { zeroPrices } = await readStudio();
     res.json({
       name: categoryName,
       slug,
       count: categoryProducts.length,
-      products: categoryProducts,
+      products: categoryProducts.map((p) => storefrontProduct(p, zeroPrices)),
     });
   } catch (error) {
     next(error);

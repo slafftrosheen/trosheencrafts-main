@@ -5,7 +5,7 @@ import { setStudio } from "../db/schema";
 import { and, eq, sql } from "drizzle-orm";
 import { adminAuthMiddleware } from "../middleware/auth";
 
-import { studioSchema, availablePresets } from "../../shared/setStudio";
+import { studioSchema, availablePresets, storefrontStudio } from "../../shared/setStudio";
 
 export const constructorRouter = Router();
 const key = "balticReliefStudio";
@@ -15,9 +15,9 @@ export async function readStudio() {
 }
 constructorRouter.get("/", async (_req, res, next) => {
   try {
-    const s = await readStudio();
+    const s = storefrontStudio(await readStudio());
     res.set("Cache-Control", "no-store");
-    if (!s.enabled) return res.json({ enabled: false });
+    if (!s.enabled) return res.json({ enabled: false, zeroPrices: s.zeroPrices });
     res.json({
       ...s,
       pieces: s.pieces.filter((o) => o.active),
