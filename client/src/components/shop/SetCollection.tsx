@@ -5,6 +5,7 @@ import { ArrowUpRight, ArrowRight, ChevronLeft, ChevronRight } from "lucide-reac
 import { apiClient } from "@/lib/apiClient";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useSetText } from "@/lib/setCopy";
+import { useCartStore, type CartItem } from "@/lib/stores/cartStore";
 import { resolveLine, describe, quote, type Studio } from "../../../../shared/setStudio";
 import "./sets.css";
 
@@ -170,12 +171,21 @@ export function SetStories({ s, pick }: { s: Studio; pick: (i: number) => void }
   );
 }
 
-export function useBasketCopy() {
+export function useStorefrontCart() {
+  const cart = useCartStore();
   const { data: s } = useStudio(),
     { language: l } = useLanguage(),
     t = useSetText();
-  return (item: import("@/lib/stores/cartStore").CartItem) => {
-    const stale = typeof item.id === "string" && (!item.set || (!!s && (!s.enabled || !quote(s, item.set))));
+  // Reprice previously saved baskets without overwriting their original selections.
+  const items = s?.zeroPrices ? cart.items.map((item) => ({
+    ...item,
+    price: 0,
+    set: item.set && s.enabled ? { ...item.set, cents: 0, revision: s.revision } : item.set,
+  })) : cart.items;
+  const basketCopy = (item: CartItem) => {
+    const stale = typeof item.id === "string"
+      ? !item.set || !s?.enabled || !quote(s, item.set)
+      : item.price === 0 && !s?.zeroPrices;
     if (!s?.enabled || stale || !item.set) return { name: item.name, details: item.variant, stale };
     const { lines, note } = item.set;
     return {
@@ -185,4 +195,6 @@ export function useBasketCopy() {
       stale,
     };
   };
+  const totalPrice = items.reduce((total, item) => total + item.price * item.quantity, 0);
+  return { ...cart, items, totalPrice, basketCopy };
 }

@@ -11,6 +11,8 @@ import pack from "../server/db/daugavpils.json";
 import seed from "../server/db/baltic-relief.json";
 import {
   studioSchema,
+  storefrontStudio,
+  storefrontProduct,
   quote,
   resolveLine,
   firstLine,
@@ -51,6 +53,27 @@ test("all collection models decode with indexed geometry and unit-length master 
   }
 });
 const sample = { lines: s.presets[0].lines, note: "For Anna", revision: 0, cents: 6000 };
+test("temporary zero prices keep the price list intact and still validate set choices", () => {
+  const source = studioSchema.parse({ ...s, zeroPrices: true });
+  const original = JSON.stringify(source);
+  const view = storefrontStudio(source);
+  for (const key of ["pieces", "finishes", "waxes", "scents"] as const) {
+    assert.ok(view[key].every((o) => o.cents === 0));
+  }
+  const product = { price: "15.00" };
+  assert.equal(storefrontProduct(product, true).price, "0.00");
+  assert.equal(storefrontProduct(product, false).price, "15.00");
+  const selection = setSchema.parse({ ...sample, cents: 0 });
+  assert.equal(quote(source, selection)?.unitPrice, 0);
+  assert.equal(quote(view, selection)?.unitPrice, 0);
+  assert.equal(quote(source, sample), undefined);
+  assert.equal(quote(source, { ...selection, revision: 42 }), undefined);
+  assert.equal(quote(source, { ...selection, lines: [{ ...sample.lines[0], finish: "missing" }] }), undefined);
+  assert.equal(JSON.stringify(source), original);
+  const restored = storefrontStudio({ ...source, zeroPrices: false });
+  assert.equal(quote(restored, selection), undefined);
+  assert.equal(quote(restored, sample)?.unitPrice, 60);
+});
 test("55 unique, localized pieces, real assets and nine finishes", () => {
   assert.equal(s.pieces.length, 55);
   assert.equal(s.finishes.length, 9);

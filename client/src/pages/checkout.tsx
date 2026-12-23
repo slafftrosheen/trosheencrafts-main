@@ -1,4 +1,4 @@
-import {useBasketCopy} from "@/components/shop/SetCollection";
+import { useStorefrontCart } from "@/components/shop/SetCollection";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useForm } from "react-hook-form";
@@ -8,7 +8,6 @@ import { ArrowLeft, Loader2, Send, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useCartStore } from "@/lib/stores/cartStore";
 import { apiClient } from "@/lib/apiClient";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -30,13 +29,12 @@ type CheckoutFormData = z.infer<ReturnType<typeof checkoutSchema>>;
 
 export default function CheckoutPage() {
   const [, navigate] = useLocation();
-  const { items, getTotalPrice } = useCartStore();
+  const { items, clearCart, totalPrice, basketCopy } = useStorefrontCart();
   const [loading, setLoading] = useState(false);
   const { t } = useLanguage();
-  const st=useSetText(),basketCopy=useBasketCopy();
+  const st = useSetText();
   const stale=items.some(item=>basketCopy(item).stale);
   const [sent,receipt]=useState<number>();
-  const totalPrice = getTotalPrice();
   const hasStockIssue = stale||items.some(item => item.maxStock !== undefined && item.quantity > item.maxStock);
 
   useEffect(() => {
@@ -72,7 +70,7 @@ export default function CheckoutPage() {
 
       if (!response.request||!response.orderId)throw new Error("Missing receipt");
       receipt(response.orderId);
-      useCartStore.getState().clearCart();
+      clearCart();
       window.scrollTo(0,0);
     } catch (error: any) {
       console.error("Checkout error:", error);

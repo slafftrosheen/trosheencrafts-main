@@ -55,6 +55,7 @@ function Editor({ source }: { source: Studio }) {
       set(value);
       qc.setQueryData(["adminStudio"], value);
       qc.invalidateQueries({ queryKey: ["setStudio"] });
+      qc.invalidateQueries({ queryKey: ["products"] });
       toast.success("Изменения опубликованы");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -238,6 +239,11 @@ function Editor({ source }: { source: Studio }) {
           <div className="grid gap-6 rounded-xl border bg-card p-5 xl:grid-cols-2">
             <div className="space-y-4">
               {flag("Конструктор открыт", s.enabled, (enabled) => patch({ enabled }))}
+              {flag("Временно установить все цены в магазине на €0.00", !!s.zeroPrices, (zeroPrices) => patch({ zeroPrices }))}
+              <p className="text-sm text-muted-foreground">
+                Заявки будут поступать с нулевой суммой. Чтобы вернуть исходные цены и доплаты,
+                снимите галочку и сохраните настройки.
+              </p>
               {flag("Показывать на главной, в магазине и в меню", s.promote, (promote) => patch({ promote }))}
               <div className="flex gap-3">
                 {number("Минимум изделий", s.min, (min) => patch({ min }))}

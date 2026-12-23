@@ -1,20 +1,18 @@
-import {useBasketCopy} from "@/components/shop/SetCollection";
+import { useStorefrontCart } from "@/components/shop/SetCollection";
 import {useSetText} from "@/lib/setCopy";
 import { Link, useLocation } from "wouter";
 import { Trash2, Plus, Minus, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useCartStore } from "@/lib/stores/cartStore";
 import { LazyImage } from "@/components/shared/LazyImage";
 import { useLanguage } from "@/lib/LanguageContext";
 import { BrandMotion } from "@/components/shared/BrandMotion";
 
 export default function CartPage() {
   const [, navigate] = useLocation();
-  const { items, removeItem, updateQuantity, getTotalPrice } = useCartStore();
+  const { items, removeItem, updateQuantity, totalPrice, basketCopy } = useStorefrontCart();
   const { t } = useLanguage();
-  const st=useSetText(),basketCopy=useBasketCopy();
+  const st = useSetText();
   const stale=items.some(item=>basketCopy(item).stale);
-  const totalPrice = getTotalPrice();
   const hasStockIssue = stale||items.some((item) => item.maxStock !== undefined && item.quantity > item.maxStock);
 
   if (items.length === 0) {

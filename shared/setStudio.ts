@@ -50,7 +50,7 @@ export const setSchema = z
   .object({
     lines: z.array(lineSchema).min(1).max(8),
     note: z.string().trim().max(250),
-    cents: z.number().int().positive(),
+    cents: z.number().int().nonnegative(),
     revision: z.number().int().nonnegative(),
   })
   .strict();
@@ -58,6 +58,7 @@ export const studioSchema = z
   .object({
     revision: z.number().int().nonnegative(),
     enabled: z.boolean(),
+    zeroPrices: z.boolean().optional(),
     promote: z.boolean(),
     title: names,
     intro: copy,
@@ -92,6 +93,23 @@ export type Piece = Studio["pieces"][number];
 export type Line = z.infer<typeof lineSchema>;
 export type Selection = z.infer<typeof setSchema>;
 export type Finish = Studio["finishes"][number];
+
+// Keep the editable catalogue (including all surcharges) intact while prices are paused.
+export function storefrontStudio(studio: Studio): Studio {
+  if (!studio.zeroPrices) return studio;
+  const zero = <T extends { cents: number }>(option: T) => ({ ...option, cents: 0 });
+  return {
+    ...studio,
+    pieces: studio.pieces.map(zero),
+    finishes: studio.finishes.map(zero),
+    waxes: studio.waxes.map(zero),
+    scents: studio.scents.map(zero),
+  };
+}
+
+export function storefrontProduct<T extends { price: string }>(product: T, zeroPrices?: boolean) {
+  return zeroPrices ? { ...product, price: "0.00" } : product;
+}
 export const allowed = (ids: string[], key: string) => !ids.length || ids.includes(key);
 export function firstLine(s: Studio, p: Piece, prefer?: string): Line {
   const colors = s.finishes.filter((f) => f.active && allowed(p.finishes, f.id));
@@ -113,7 +131,7 @@ export function resolveLine(s: Studio, line: Line) {
   const w = s.waxes.find((o) => o.active && o.id === line.wax && allowed(p.waxes, o.id));
   const a = s.scents.find((o) => o.active && o.id === line.scent && allowed(p.scents, o.id));
   if (!f || (p.candle ? !w || !a : line.wax !== undefined || line.scent !== undefined)) return;
-  return { p, f, w, a, cents: p.cents + f.cents + (w?.cents || 0) + (a?.cents || 0) };
+  return { p, f, w, a, cents: s.zeroPrices ? 0 : p.cents + f.cents + (w?.cents || 0) + (a?.cents || 0) };
 }
 export type ResolvedLine = NonNullable<ReturnType<typeof resolveLine>>;
 export function describe(r: ResolvedLine, lang: Language) {

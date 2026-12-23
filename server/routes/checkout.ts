@@ -1,4 +1,4 @@
-import { quote, setSchema, type Selection } from "../../shared/setStudio";
+import { quote, setSchema, storefrontProduct, type Selection } from "../../shared/setStudio";
 import { readStudio } from "./constructor";
 import { Router, Request } from "express";
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -79,7 +79,7 @@ const createCheckoutSchema = z.object({
           quantity: z.number().int().positive().max(99),
           variant: z.string().max(1000).optional(),
           set: setSchema.optional(),
-          expectedCents:z.number().int().positive().optional(),
+          expectedCents:z.number().int().nonnegative().optional(),
         })
       )
       .min(1)
@@ -122,8 +122,10 @@ checkoutRouter.post(
         )
       );
 
+      const studio = await readStudio();
       const foundProducts = productIds.length
-        ? await db.select().from(products).where(inArray(products.id, productIds))
+        ? (await db.select().from(products).where(inArray(products.id, productIds)))
+            .map((product) => storefrontProduct(product, studio.zeroPrices))
         : [];
 
       if (foundProducts.length !== productIds.length) {
@@ -154,7 +156,6 @@ checkoutRouter.post(
         (item) => typeof item.productId === "string" && item.productId.startsWith("custom-")
       );
 
-      const studio=customItems.length ? await readStudio():undefined;
       const pricedItems = items.map((item) => {
         if (typeof item.productId === "number") {
           const product = foundProducts.find((candidate) => candidate.id === item.productId)!;
@@ -165,7 +166,7 @@ checkoutRouter.post(
           };
         }
 
-        const result=studio && item.set && quote(studio,item.set);
+        const result = item.set && quote(studio, item.set);
         if(!result || Math.round(result.unitPrice*100)!==item.expectedCents)throw new Error("INVALID_CUSTOM_CONFIGURATION");
         return {item,...result};
       });
@@ -175,7 +176,8 @@ checkoutRouter.post(
         0
       ).toFixed(2));
 
-      if (!Number.isFinite(totalAmount) || totalAmount <= 0) {
+      if (!Number.isFinite(totalAmount) || totalAmount < 0 ||
+          (totalAmount === 0 && !(requestOnly && studio.zeroPrices))) {
         return res.status(400).json({ message: "Unable to calculate a valid order total." });
       }
 
