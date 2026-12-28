@@ -12,12 +12,27 @@ const apply = async (name) => pg.exec("BEGIN;\n" + sql(name) + "\nCOMMIT;");
 const upgrade = files.filter((f) => /^001[89]_/.test(f));
 const rows = async (q) => (await pg.query(q)).rows;
 const seed = JSON.parse(readFileSync(new URL("../server/db/baltic-relief.json", import.meta.url), "utf8"));
+const masters = "0024_baltic_relief_masters.sql";
+const masterChanges = JSON.parse(sql(masters).split("$changes$")[1]);
+// Compare earlier milestones to their original dimensions and wording. Exercise
+// the forward path independently against the complete current JSON packs below.
+function beforeMasters(pack) {
+  const result = structuredClone(pack);
+  for (const { id, path: [field, language], before, after } of masterChanges) {
+    const piece = result.pieces.find(p => p.id === id);
+    if (!piece) continue;
+    const container = language ? piece[field] : piece;
+    assert.deepEqual(container[language || field], after);
+    container[language || field] = before;
+  }
+  return result;
+}
 try {
   await pg.exec("CREATE TABLE _migrations(name text PRIMARY KEY)");
   for (const f of files.filter((f) => f < "0020")) await apply(f);
   const current = async () =>
     (await rows("SELECT value FROM set_studio WHERE key='balticReliefStudio'"))[0].value;
-  assert.deepEqual(await current(), seed);
+  assert.deepEqual(await current(), beforeMasters(seed));
   const pack = JSON.parse(readFileSync(new URL("../server/db/daugavpils.json", import.meta.url), "utf8"));
   await pg.exec("UPDATE set_studio SET value=jsonb_set(value,'{pieces,0,cents}','4567')");
   await apply("0020_daugavpils.sql");
@@ -57,7 +72,7 @@ try {
   assert.equal(after.detail.en, bridge.detail.en);
   assert.equal(after.cents, 7777);
   assert.equal(after.active, false);
-  assert.deepEqual(after.size, pack.pieces[4].size);
+  assert.deepEqual(after.size, beforeMasters(pack).pieces[4].size);
   await pg.query("UPDATE set_studio SET value=$1", [JSON.stringify(installed)]);
   await apply(latest);
   const final = await current();
@@ -88,12 +103,35 @@ try {
   const release = await current();
   assert.equal(release.revision, final.revision + 1);
   assert.equal(release.pieces[0].cents, 4567);
-  assert.deepEqual(release.pieces.slice(seed.pieces.length), [pack, valentine, ...additions].flatMap(c => c.pieces));
+  assert.deepEqual(release.pieces.slice(seed.pieces.length), [pack, valentine, ...additions].flatMap(c => beforeMasters(c).pieces));
   assert.deepEqual(release.presets, [
     ...additions[0].presets, ...valentine.presets, ...pack.presets, ...additions[1].presets, ...seed.presets,
   ]);
   await apply(design);
   assert.deepEqual(await current(), release);
+  const customLamp = structuredClone(release);
+  const lamp = customLamp.pieces.find(p => p.id === "39_Rita_Classic");
+  lamp.detail.lv = "Darbnīcā saskaņots";
+  lamp.size = [120, 110, 150];
+  lamp.active = false;
+  customLamp.pieces.reverse();
+  await pg.query("UPDATE set_studio SET value=$1", [JSON.stringify(customLamp)]);
+  await apply(masters);
+  const retainedLamp = await current();
+  const updatedLamp = retainedLamp.pieces.find(p => p.id === lamp.id);
+  assert.deepEqual(retainedLamp.pieces.map(p => p.id), customLamp.pieces.map(p => p.id));
+  assert.deepEqual(updatedLamp.size, lamp.size);
+  assert.equal(updatedLamp.detail.lv, lamp.detail.lv);
+  assert.equal(updatedLamp.detail.en, seed.pieces.find(p => p.id === lamp.id).detail.en);
+  assert.equal(updatedLamp.active, false);
+  await pg.query("UPDATE set_studio SET value=$1", [JSON.stringify(release)]);
+  await apply(masters);
+  const polished = await current();
+  const pieces = structuredClone([seed, pack, valentine, ...additions].flatMap(c => c.pieces));
+  pieces[0].cents = 4567;
+  assert.deepEqual(polished, { ...release, revision: release.revision + 1, pieces });
+  await apply(masters);
+  assert.deepEqual(await current(), polished);
   await pg.exec(`
  INSERT INTO products(name,slug,price) VALUES('Original','original',8);
  INSERT INTO orders(total_amount,status,shipping_address) VALUES(8,'delivered','{"email":"past@example.com","name":"Earlier"}');

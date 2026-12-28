@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { Mesh } from "three";
+import { Box3, Mesh, Vector3 } from "three";
+import { lampLink, previewOf, shadesFor, studioAsset } from "../client/src/components/shop/lampPreviews";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import valentine from "../server/db/valentine.json";
@@ -22,12 +23,30 @@ import {
 } from "../shared/setStudio";
 
 const s = studioSchema.parse(seed);
+test("direct lamp links remember the base, shade and light without replacing order links", () => {
+  const base = s.pieces.find((piece) => piece.id === "40_Prizma_Modern")!;
+  const href = "https://trosheen.shop/constructor?piece=39_Rita_Classic&lang=lv";
+  const lit = new URL(lampLink(href, base, "Daina", true)!);
+  assert.equal(lit.searchParams.get("piece"), base.id);
+  assert.equal(lit.searchParams.get("shade"), "Daina");
+  assert.equal(lit.searchParams.get("light"), "1");
+  assert.equal(lit.searchParams.get("lang"), "lv");
+  assert.equal(new URL(lampLink(lit.href, base, "Plusma", false)!).searchParams.has("light"), false);
+  for (const suffix of ["&edit=123", "&set=bloom", "&piece=elsewhere&edit="])
+    assert.equal(lampLink(href + suffix, base, "Daina", true), undefined);
+  assert.equal(lampLink(href, base, "missing", true), undefined);
+  assert.equal(lampLink(href, { ...base, model: "/custom.glb" }, "Daina", true), undefined);
+  assert.equal(lampLink(href.replace("39_Rita_Classic", "48_Daugavpils"), base, "Liva", true), undefined);
+});
 test("all collection models decode with indexed geometry and unit-length master normals", async () => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const models = new Set(
     [seed, pack, valentine, raksti, orbita].flatMap((c) => c.pieces.map((p) => p.model)),
   );
   assert.equal(models.size, 73);
+  for (const piece of s.pieces)
+    for (const shade of shadesFor(piece)) models.add(shade.model);
+  assert.equal(models.size, 79);
   for (const model of models) {
     const data = readFileSync("client/public" + model);
     const { scene } = await loader.parseAsync(Uint8Array.from(data).buffer, "");
@@ -51,6 +70,50 @@ test("all collection models decode with indexed geometry and unit-length master 
     assert.ok(triangles > 0, model);
     if (model.endsWith("/26_Lilija_Classic.glb")) assert.ok(triangles > 100000);
   }
+});
+test("both 5 V bases show four fitted shades without changing the product or enabling purchase", async () => {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const all = new Set<string>();
+  const original = JSON.stringify(s);
+  for (const p of s.pieces.filter((piece) => piece.preview)) {
+    const shades = shadesFor(p);
+    assert.deepEqual(shades.map(v => v.name), ["Līva", "Daina", "Plūsma", "Šķautne"]);
+    assert.equal(shades.filter(v => v.style === "classicShade").length, 2);
+    assert.equal(shades.filter(v => v.style === "modernShade").length, 2);
+    assert.equal(previewOf(p, "unknown"), p);
+    for (const shade of shades) {
+      const variant = previewOf(p, shade.id)!;
+      assert.equal(variant.model, shade.model);
+      assert.equal(variant.preview, true);
+      assert.equal(variant.id, p.id);
+      assert.deepEqual(variant.size, shade.size);
+      assert.equal(variant.image, variant.model.replace(/\.glb$/, ".webp"));
+      assert.ok(studioAsset(variant.model).startsWith(variant.model + "?surface="));
+      all.add(variant.model);
+      const data = readFileSync("client/public" + variant.model);
+      const { scene } = await loader.parseAsync(Uint8Array.from(data).buffer, "");
+      const shell = scene.getObjectByName("shade");
+      assert.ok(shell instanceof Mesh);
+      const seatY = p.id === "39_Rita_Classic" ? 42 : 34;
+      assert.equal(shell.position.y, seatY);
+      const bounds = new Box3().setFromObject(scene, true);
+      const size = bounds.getSize(new Vector3());
+      assert.ok(Math.abs(bounds.min.y) < .001);
+      for (const [index, measured] of [size.x, size.z, size.y].entries())
+        assert.ok(Math.abs(measured - shade.size[index]) < .2, variant.model);
+      for (const image of [variant.image, variant.image.replace(".webp", "_lit.webp")]) {
+        const bytes = readFileSync("client/public" + image);
+        assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+      }
+    }
+    const custom = { ...p, model: "/uploads/workshop.glb" };
+    assert.deepEqual(shadesFor(custom), []);
+    assert.equal(previewOf(custom, "Daina"), custom);
+    assert.equal(studioAsset(custom.model), custom.model);
+    assert.deepEqual(shadesFor({ ...p, preview: false }), []);
+  }
+  assert.equal(all.size, 8);
+  assert.equal(JSON.stringify(s), original);
 });
 const sample = { lines: s.presets[0].lines, note: "For Anna", revision: 0, cents: 6000 };
 test("temporary zero prices keep the price list intact and still validate set choices", () => {

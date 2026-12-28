@@ -7,6 +7,7 @@ import raksti from '../server/db/raksti.json';
 import orbita from '../server/db/orbita.json';
 import daugavpils from '../server/db/daugavpils.json';
 import studio from '../server/db/baltic-relief.json';
+import lamps from '../client/src/components/shop/lampViews.json';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,14 +15,16 @@ const __dirname = path.dirname(__filename);
 async function buildServer() {
   // Vite copies public assets separately. Check exact casing even on Windows.
   const dir = path.join(__dirname, '../dist/public/sets');
-  const assets = new Set(readdirSync(dir).map(name => '/sets/' + name));
+  const assets = new Set(readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .map(name => '/sets/' + name.split(path.sep).join('/')));
   const expected = new Set([
     ...[...studio.pieces, ...daugavpils.pieces, ...valentine.pieces, ...raksti.pieces, ...orbita.pieces].flatMap(piece => [piece.model, piece.image]),
     ...[...studio.presets, ...daugavpils.presets, ...valentine.presets, ...raksti.presets, ...orbita.presets].map(preset => preset.image),
     ...studio.finishes.map(f => '/sets/' + (f.texture === 'plain' ? 'grain' : f.texture) + '.png'),
+    ...Object.values(lamps).flat().flatMap(v => [v.model, v.image, v.image.replace(/\.webp$/, '_lit.webp')]),
   ]);
   for (const asset of expected) {
-    if (!assets.has(asset) || !statSync(path.join(dir, path.basename(asset))).size) {
+    if (!assets.has(asset) || !statSync(path.join(dir, asset.slice('/sets/'.length))).size) {
       throw new Error('Missing built catalogue asset: ' + asset);
     }
   }

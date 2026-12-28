@@ -20,9 +20,9 @@
         "uk": "Ряд литих намистинок повторює контур серця. Tu un es латиською означає «Ти і я»."
       },
       "size": [
-        226.0,
-        219.99,
-        22.3
+        225.52,
+        219.5,
+        22.11
       ],
       "model": "/sets/53_TuUnEs.glb",
       "image": "/sets/53_TuUnEs.webp",
@@ -79,9 +79,9 @@
         "uk": "Шість закручених складок розкриваються пелюстками. Виберіть віск і аромат змінної свічки."
       },
       "size": [
-        82.28,
-        83.4,
-        72.75
+        82.32,
+        82.73,
+        72.58
       ],
       "model": "/sets/54_Roze.glb",
       "image": "/sets/54_Roze.webp",
@@ -109,16 +109,16 @@
       "cents": 1400,
       "group": "desk",
       "detail": {
-        "en": "Slip a note or photograph into the envelope. Its raised heart seal has a hand-painted carmine finish.",
-        "lv": "Ieliec aploksnē zīmīti vai foto. Reljefo sirds zīmogu ar roku krāso karmīnsarkanu.",
-        "ru": "Вставьте записку или фотографию в конверт. Рельефная печать с сердцем вручную окрашена кармином.",
-        "pl": "Wsuń liścik lub zdjęcie do koperty. Wypukła pieczęć z sercem jest ręcznie malowana karminem.",
-        "uk": "Вставте записку або фото в конверт. Рельєфну печатку із серцем вручну пофарбовано карміном."
+        "en": "Slip a note or photograph into the envelope. A heart is engraved in the hand-painted carmine seal.",
+        "lv": "Aploksnē ievieto zīmīti vai fotogrāfiju. Ar roku karmīnsarkani krāsotajā zīmogā iegravēta sirds.",
+        "ru": "Вставьте в конверт записку или фотографию. На печати выгравировано сердце, сама печать вручную окрашена кармином.",
+        "pl": "Wsuń do koperty liścik lub zdjęcie. W ręcznie malowanej karminowej pieczęci wygrawerowano serce.",
+        "uk": "Вставте в конверт записку або фотографію. На печатці вигравіювано серце, саму печатку вручну пофарбовано карміном."
       },
       "size": [
         76.0,
-        30.25,
-        42.1
+        25.89,
+        42.05
       ],
       "model": "/sets/55_Vestule.glb",
       "image": "/sets/55_Vestule.webp",
@@ -153,8 +153,8 @@
         "uk": "Скринька-серце для невеликих прикрас. Використовуйте відкритою або додайте окрему кришку Zieds."
       },
       "size": [
-        71.3,
-        69.41,
+        73.98,
+        72.01,
         26.5
       ],
       "model": "/sets/56_Sirsnina.glb",
@@ -190,9 +190,9 @@
         "uk": "Кришка для скриньки Sirsniņa з литою трояндою, вручну пофарбованою карміном. Скринька окремо."
       },
       "size": [
-        71.3,
-        69.41,
-        23.66
+        67.62,
+        65.65,
+        22.67
       ],
       "model": "/sets/57_Zieds.glb",
       "image": "/sets/57_Zieds.webp",

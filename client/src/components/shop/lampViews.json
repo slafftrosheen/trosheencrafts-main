@@ -1,0 +1,102 @@
+{
+  "39_Rita_Classic": [
+    {
+      "id": "Liva",
+      "name": "Līva",
+      "style": "classicShade",
+      "model": "/sets/39_Rita_Classic.glb",
+      "image": "/sets/39_Rita_Classic.webp",
+      "size": [
+        194.6,
+        180.0,
+        197.8
+      ]
+    },
+    {
+      "id": "Daina",
+      "name": "Daina",
+      "style": "classicShade",
+      "model": "/sets/shades/39_Rita_Classic_Daina.glb",
+      "image": "/sets/shades/39_Rita_Classic_Daina.webp",
+      "size": [
+        181.1,
+        181.1,
+        178.6
+      ]
+    },
+    {
+      "id": "Plusma",
+      "name": "Plūsma",
+      "style": "modernShade",
+      "model": "/sets/shades/39_Rita_Classic_Plusma.glb",
+      "image": "/sets/shades/39_Rita_Classic_Plusma.webp",
+      "size": [
+        143.5,
+        142.1,
+        211.0
+      ]
+    },
+    {
+      "id": "Skautne",
+      "name": "Šķautne",
+      "style": "modernShade",
+      "model": "/sets/shades/39_Rita_Classic_Skautne.glb",
+      "image": "/sets/shades/39_Rita_Classic_Skautne.webp",
+      "size": [
+        147.7,
+        134.4,
+        194.2
+      ]
+    }
+  ],
+  "40_Prizma_Modern": [
+    {
+      "id": "Liva",
+      "name": "Līva",
+      "style": "classicShade",
+      "model": "/sets/shades/40_Prizma_Modern_Liva.glb",
+      "image": "/sets/shades/40_Prizma_Modern_Liva.webp",
+      "size": [
+        194.6,
+        180.0,
+        189.8
+      ]
+    },
+    {
+      "id": "Daina",
+      "name": "Daina",
+      "style": "classicShade",
+      "model": "/sets/shades/40_Prizma_Modern_Daina.glb",
+      "image": "/sets/shades/40_Prizma_Modern_Daina.webp",
+      "size": [
+        181.1,
+        181.1,
+        170.6
+      ]
+    },
+    {
+      "id": "Plusma",
+      "name": "Plūsma",
+      "style": "modernShade",
+      "model": "/sets/40_Prizma_Modern.glb",
+      "image": "/sets/40_Prizma_Modern.webp",
+      "size": [
+        143.5,
+        142.1,
+        203.0
+      ]
+    },
+    {
+      "id": "Skautne",
+      "name": "Šķautne",
+      "style": "modernShade",
+      "model": "/sets/shades/40_Prizma_Modern_Skautne.glb",
+      "image": "/sets/shades/40_Prizma_Modern_Skautne.webp",
+      "size": [
+        147.7,
+        130.9,
+        186.2
+      ]
+    }
+  ]
+}

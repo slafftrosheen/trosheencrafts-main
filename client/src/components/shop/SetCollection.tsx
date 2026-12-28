@@ -8,6 +8,7 @@ import { useSetText } from "@/lib/setCopy";
 import { useCartStore, type CartItem } from "@/lib/stores/cartStore";
 import { resolveLine, describe, quote, type Studio } from "../../../../shared/setStudio";
 import "./sets.css";
+import { studioAsset } from "./lampPreviews";
 
 export function useStudio() {
   return useQuery<Studio>({
@@ -47,7 +48,7 @@ export function SetFeature({ shop = false }: { shop?: boolean }) {
         </div>
         <figure>
           <Link href={url}>
-            <img key={preset.id} src={preset.image} loading={shop ? "eager" : "lazy"} alt={preset.name[l]} />
+            <img key={preset.id} src={studioAsset(preset.image)} loading={shop ? "eager" : "lazy"} alt={preset.name[l]} />
           </Link>
           <figcaption>
             <span>
@@ -109,7 +110,7 @@ export function SetShelf({
           <div>
             {collections.map((preset) => (
               <Link key={preset.id} href={"/constructor?set=" + preset.id}>
-                <img loading="lazy" src={preset.image} alt="" />
+                <img loading="lazy" src={studioAsset(preset.image)} alt="" />
                 <strong>{preset.name[l]} <ArrowUpRight size={20} /></strong>
                 <span>{presetSummary(s, preset, l)}</span>
               </Link>
@@ -121,7 +122,7 @@ export function SetShelf({
       <div className="ts-grid">
         {found.map((p) => (
           <Link className="ts-tile" key={p.id} href={"/constructor?piece=" + p.id}>
-            <img src={p.image} loading="lazy" alt="" />
+            <img src={studioAsset(p.image)} loading="lazy" alt="" />
             <small>TROSHEEN</small>
             <strong>{p.name[l]}</strong>
             <span>{p.detail[l]}</span>
@@ -159,7 +160,7 @@ export function SetStories({ s, pick }: { s: Studio; pick: (i: number) => void }
       <div>
         {s.presets.map((k, i) => (
           <button onClick={() => pick(i)} key={k.id}>
-            <img loading="lazy" src={k.image} alt="" />
+            <img loading="lazy" src={studioAsset(k.image)} alt="" />
             <strong>
               {k.name[l]} <ArrowUpRight size={20} />
             </strong>

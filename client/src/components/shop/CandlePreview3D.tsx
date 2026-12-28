@@ -7,6 +7,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RotateCcw, Plus, Minus } from "lucide-react";
 import { useSetText } from "@/lib/setCopy";
+import { studioAsset } from "./lampPreviews";
 import type { Finish, ResolvedLine } from "../../../../shared/setStudio";
 
 function cast(f: Finish, texture: T.Texture, ambientVisibility: boolean) {
@@ -50,6 +51,30 @@ function cast(f: Finish, texture: T.Texture, ambientVisibility: boolean) {
     }
   };
   mat.customProgramCacheKey = () => (plain ? "stone" : "metal") + (ambientVisibility ? "-ao" : "");
+  return mat;
+}
+function shadeMaterial(lit: boolean) {
+  const mat = new T.MeshStandardMaterial({
+    color: lit ? 0xf7e5cd : 0xfff6e8,
+    roughness: 0.84,
+    side: T.DoubleSide,
+  });
+  if (!lit) return mat;
+  // The LED strip wraps the 64 mm drum. Local Y is measured from the shade seat.
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = "varying vec3 shadeMM;\n" + shader.vertexShader.replace(
+      "#include <begin_vertex>", "#include <begin_vertex>\nshadeMM = position;",
+    );
+    shader.fragmentShader = "varying vec3 shadeMM;\n" + shader.fragmentShader.replace(
+      "#include <emissivemap_fragment>",
+      `#include <emissivemap_fragment>
+       float r = length(shadeMM.xz) - 32.;
+       float h = shadeMM.y - 42.;
+       float illumination = 1600. / (1300. + r*r + h*h);
+       totalEmissiveRadiance += vec3(1.65, .82, .33) * illumination * smoothstep(8., 20., shadeMM.y);`,
+    );
+  };
+  mat.customProgramCacheKey = () => "studio-shade-lit";
   return mat;
 }
 function arrange(objects: T.Group[], parts: ResolvedLine[]) {
@@ -193,7 +218,7 @@ function createViewer(el: HTMLDivElement) {
     ).catch(() => {});
   }
   async function loadModel(url: string) {
-    const src = /^\/sets\/[\w-]+\.glb$/.test(url) ? url + "?surface=2" : url;
+    const src = studioAsset(url);
     const { scene } = await loader.loadAsync(src);
     scene.traverse((m) => {
       if (!(m instanceof T.Mesh)) return;
@@ -208,7 +233,7 @@ function createViewer(el: HTMLDivElement) {
     });
     return scene;
   }
-  async function show(parts: ResolvedLine[]) {
+  async function show(parts: ResolvedLine[], lampOn: boolean) {
     const epoch = ++version;
     const assets = await Promise.all(
       parts.map(async ({ p, f }) => {
@@ -239,7 +264,7 @@ function createViewer(el: HTMLDivElement) {
     // A long session can visit every preset. Keep only the current models and
     // a few recent ones resident, sharing geometry across repeated pieces.
     const activeModels = new Set(parts.map(({ p }) => p.model));
-    for (const [name, pending] of cache) {
+    for (const [name, pending] of Array.from(cache)) {
       if (cache.size <= 10) break;
       if (!activeModels.has(name)) {
         cache.delete(name);
@@ -254,7 +279,7 @@ function createViewer(el: HTMLDivElement) {
         if (m instanceof T.Mesh)
           m.material =
             m.name === "shade"
-              ? new T.MeshStandardMaterial({ color: 0xfff4db, side: T.DoubleSide })
+              ? shadeMaterial(lampOn)
               : m.name === "insert"
                 ? new T.MeshStandardMaterial({ color: 0xad8041, metalness: 0.72, roughness: 0.35 })
                 : m.name === "carmine_detail"
@@ -336,7 +361,7 @@ function createViewer(el: HTMLDivElement) {
   };
 }
 
-export default function Viewer({ parts }: { parts: ResolvedLine[] }) {
+export default function Viewer({ parts, lampOn = false }: { parts: ResolvedLine[]; lampOn?: boolean }) {
   const holder = useRef<HTMLDivElement>(null),
     view = useRef<ReturnType<typeof createViewer> | null>(null);
   const [failed, fail] = useState(false),
@@ -354,7 +379,7 @@ export default function Viewer({ parts }: { parts: ResolvedLine[] }) {
     let live = true;
     wait(true);
     view.current
-      ?.show(parts)
+      ?.show(parts, lampOn)
       .then(() => {
         if (live) {
           wait(false);
@@ -367,14 +392,18 @@ export default function Viewer({ parts }: { parts: ResolvedLine[] }) {
     return () => {
       live = false;
     };
-  }, [parts]);
+  }, [parts, lampOn]);
   return (
     <>
       <div className="ts-canvas" hidden={failed} ref={holder} />
       {failed ? (
         <div className="ts-fallback">
           {parts.map((r, i) => (
-            <img key={i} src={r.p.image} alt={r.p.name.en} />
+            <img
+              key={i}
+              src={studioAsset(lampOn ? r.p.model.replace(/\.glb$/, "_lit.webp") : r.p.image)}
+              alt={r.p.name.en}
+            />
           ))}
           <small>{t("fallback")}</small>
         </div>

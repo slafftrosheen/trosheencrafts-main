@@ -1,4 +1,5 @@
 import {useStudio} from "@/components/shop/SetCollection";
+import { studioAsset } from "@/components/shop/lampPreviews";
 import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -70,7 +71,8 @@ export function Layout({ children }: LayoutProps) {
 
       <SEO
         title={sets?sets.title[language]:location === "/" ? t("brand.seo_home") : t(seoKey || "brand.tagline")}
-        description={sets?sets.intro[language]:t(seoDescriptionKey)} image={sets?.presets[0]?.image}
+        description={sets?sets.intro[language]:t(seoDescriptionKey)}
+        image={sets?.presets[0]?.image ? studioAsset(sets.presets[0].image) : undefined}
       />
 
       <SeasonRibbon />
@@ -81,7 +83,9 @@ export function Layout({ children }: LayoutProps) {
         key={location}
         ref={mainRef}
         tabIndex={-1}
-        className="page-fade flex-1 w-full outline-none"
+        className={location === "/constructor" || location === "/shop"
+          ? "flex-1 w-full outline-none"
+          : "page-fade flex-1 w-full outline-none"}
       >
         {children}
       </main>

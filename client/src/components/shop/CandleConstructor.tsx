@@ -6,6 +6,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { useCartStore } from "@/lib/stores/cartStore";
 import { useSetText } from "@/lib/setCopy";
 import { useStudio, SetStories } from "./SetCollection";
+import { lampLink, previewOf, shadesFor, studioAsset } from "./lampPreviews";
 import {
   allowed,
   groups,
@@ -88,6 +89,18 @@ function Builder({ s }: { s: Studio }) {
     [note, write] = useState(edit?.set?.note || "");
   const [sample, sampleFinish] = useState(s.finishes[0].id);
   const [peek, inspect] = useState<Piece | undefined>(start?.preview ? start : undefined);
+  const [shade, selectShade] = useState(() => params.get("shade"));
+  const [lit, setLit] = useState(() => params.get("light") === "1" && !!shadesFor(start).length);
+  const shown = useMemo(() => previewOf(peek, shade), [peek, shade]);
+  const shades = shadesFor(peek);
+  const selectedShade = shades.find((option) => option.model === shown?.model);
+  function showLamp(base: Piece, style: string, on: boolean) {
+    inspect(base);
+    selectShade(style);
+    setLit(on);
+    const url = lampLink(location.href, base, style, on);
+    if (url && url !== location.href) history.replaceState(history.state, "", url);
+  }
   const [picker, open] = useState<"add" | "swap" | null>(null),
     [filter, category] = useState(""),
     [query, search] = useState("");
@@ -97,10 +110,10 @@ function Builder({ s }: { s: Studio }) {
     { p, f } = current;
   const view = useMemo<ResolvedLine[]>(
     () =>
-      peek
+      peek && shown
         ? [
             {
-              p: peek,
+              p: shown,
               f:
                 s.finishes.find((c) => allowed(peek.finishes, c.id) && c.id === sample) ||
                 s.finishes.find((c) => allowed(peek.finishes, c.id)) ||
@@ -113,7 +126,7 @@ function Builder({ s }: { s: Studio }) {
         : solo
           ? [current]
           : rows,
-    [sample, peek, s, solo, current, rows],
+    [sample, peek, shown, s, solo, current, rows],
   );
   const cents = rows.reduce((n, r) => n + r.cents, 0);
   const max = lines.length >= s.max;
@@ -122,6 +135,7 @@ function Builder({ s }: { s: Studio }) {
   }
   function choose(item: Piece) {
     if (item.preview) {
+      selectShade(null);
       inspect(item);
       return;
     }
@@ -190,13 +204,13 @@ function Builder({ s }: { s: Studio }) {
               ))}
             </div>
             <Suspense fallback={<div className="ts-hint">Trosheen ···</div>}>
-              <Viewer parts={view} />
+              <Viewer parts={view} lampOn={!!selectedShade && lit} />
             </Suspense>
           </div>
           {peek ? (
             <div className="ts-row">
               <p>
-                {peek.name[l]} · {peek.detail[l]}
+                {peek.name[l]} · {selectedShade?.name || peek.detail[l]}
               </p>
               <button className="btn" onClick={() => inspect(undefined)}>
                 {t("whole")}
@@ -220,15 +234,57 @@ function Builder({ s }: { s: Studio }) {
             </div>
           )}
         </div>
-        {peek ? (
+        {peek && shown ? (
           <div className="ts-panel">
             <small>TROSHEEN · {t("preview")}</small>
             <h2>{peek.name[l]}</h2>
             <p>
               {peek.detail[l]}
               <br />
-              {peek.size.join(" × ")} mm
+              <span aria-live="polite">
+                {selectedShade && selectedShade.name + " · "}
+                {shown.size.join(" × ")} mm
+              </span>
             </p>
+            {selectedShade && (
+              <div className="ts-light-picker">
+                <div role="group" aria-label={t("lampBase")} className="ts-light-bases">
+                  <strong>{t("lampBase")}</strong>
+                  {s.pieces.filter((piece) => piece.active && shadesFor(piece).length).map((piece) => (
+                    <button
+                      type="button"
+                      key={piece.id}
+                      aria-pressed={piece.id === peek.id}
+                      onClick={() => showLamp(piece, selectedShade.id, lit)}
+                    >
+                      {piece.name[l].split(" · ")[0]}
+                    </button>
+                  ))}
+                </div>
+                <div role="group" aria-label={t("lampShade")} className="ts-light-shades">
+                  {(["classicShade", "modernShade"] as const).map((family) => (
+                    <div key={family}>
+                      <span>{t(family)}</span>
+                      {shades.filter((option) => option.style === family).map((option) => (
+                        <button
+                          key={option.id}
+                          type="button"
+                          aria-pressed={selectedShade.id === option.id}
+                          onClick={() => showLamp(peek, option.id, lit)}
+                        >
+                          <img src={studioAsset(option.image)} alt="" />
+                          {option.name}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+                <label className="ts-light-toggle">
+                  <input type="checkbox" checked={lit} onChange={(e) => showLamp(peek, selectedShade.id, e.target.checked)} />
+                  {t("lampLight")}
+                </label>
+              </div>
+            )}
             <strong>{view[0].f.name[l]}</strong>
             <div className="ts-colors">
               {s.finishes
@@ -273,7 +329,7 @@ function Builder({ s }: { s: Studio }) {
                     inspect(undefined);
                   }}
                 >
-                  <img src={r.p.image} alt="" />
+                  <img src={studioAsset(r.p.image)} alt="" />
                   <i style={{ background: swatch(r.f) }} />
                 </button>
               ))}
@@ -449,7 +505,7 @@ function Builder({ s }: { s: Studio }) {
                   open(null);
                 }}
               >
-                <img src={o.image} alt="" loading="lazy" />
+                <img src={studioAsset(o.image)} alt="" loading="lazy" />
                 <small>TROSHEEN</small>
                 <strong>{o.name[l]}</strong>
                 <span>{o.detail[l]}</span>

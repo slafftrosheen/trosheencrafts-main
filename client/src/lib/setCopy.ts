@@ -1,5 +1,21 @@
 import { useLanguage } from "./LanguageContext";
 const words = {
+  lampBase: {
+    en: "Base", lv: "Pamatne", ru: "Основание", pl: "Podstawa", uk: "Основа",
+  },
+  lampShade: {
+    en: "Shade", lv: "Abažūrs", ru: "Абажур", pl: "Abażur", uk: "Абажур",
+  },
+  classicShade: {
+    en: "Classic", lv: "Klasika", ru: "Классика", pl: "Klasyczne", uk: "Класика",
+  },
+  modernShade: {
+    en: "Modern", lv: "Mūsdienu", ru: "Современные", pl: "Nowoczesne", uk: "Сучасні",
+  },
+  lampLight: {
+    en: "Simulate the LED light", lv: "LED gaismas simulācija", ru: "Показать подсветку",
+    pl: "Symulacja światła LED", uk: "Показати підсвітку",
+  },
   followUp: {
     en: "We’ll contact you about availability, delivery and payment.",
     lv: "Sazināsimies ar jums par pieejamību, piegādi un apmaksu.",

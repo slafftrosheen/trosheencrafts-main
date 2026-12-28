@@ -208,6 +208,65 @@
 .ts-panel {
   min-width: 0;
 }
+.ts-light-picker {
+  margin: 18px 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--ts-line);
+  display: grid;
+  gap: 14px;
+}
+.ts-light-bases,
+.ts-light-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ts-light-bases strong {
+  margin-right: auto;
+}
+.ts-light-picker button {
+  padding: 6px 12px;
+  min-height: 40px;
+  border: 1px solid var(--ts-line);
+  border-radius: 6px;
+}
+.ts-light-shades,
+.ts-light-shades > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ts-light-shades span {
+  grid-column: 1 / -1;
+  font-size: .88rem;
+  color: var(--ink-soft);
+}
+.ts-light-shades button {
+  overflow: hidden;
+  font-size: .87rem;
+  padding: 0 0 5px;
+}
+.ts-light-shades img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  margin-bottom: 5px;
+}
+.ts-light-picker button:hover,
+.ts-light-picker [aria-pressed="true"] {
+  border-color: var(--spruce);
+}
+.ts-light-picker button[aria-pressed="true"] {
+  background: var(--spruce);
+  color: var(--linen-warm);
+}
+.ts-light-picker .ts-light-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--spruce);
+}
 .ts-panel p,
 .ts-panel small,
 .ts-stories span {
