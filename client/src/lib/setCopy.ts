@@ -1,5 +1,64 @@
 import { useLanguage } from "./LanguageContext";
 const words = {
+  emptyBase: {
+    en: "Empty base", lv: "Tukša pamatne", ru: "Пустая подставка", pl: "Pusta podstawa", uk: "Порожня підставка",
+  },
+  trayLayout: {
+    en: "Tray layout", lv: "Izvietojums uz paplātes", ru: "Расстановка на подносе",
+    pl: "Układ na tacy", uk: "Розташування на таці",
+  },
+  layoutHint: {
+    en: "Choose a spot to see what fits. To move a piece, select it and tap an empty spot.",
+    lv: "Izvēlies vietu, lai redzētu, kas der. Lai pārvietotu priekšmetu, izvēlies to un pieskaries brīvai vietai.",
+    ru: "Нажмите на место, чтобы увидеть подходящие изделия. Для перемещения выберите изделие и нажмите на свободное место.",
+    pl: "Wybierz miejsce, aby zobaczyć, co pasuje. Aby przenieść przedmiot, wybierz go i dotknij wolnego miejsca.",
+    uk: "Виберіть місце, щоб побачити, що підходить. Щоб перемістити виріб, виберіть його й торкніться вільного місця.",
+  },
+  mountSpot: {
+    en: "Spot", lv: "Vieta", ru: "Место", pl: "Miejsce", uk: "Місце",
+  },
+  beside: {
+    en: "Place beside tray", lv: "Novietot blakus paplātei", ru: "Поставить рядом с подносом",
+    pl: "Postaw obok tacy", uk: "Поставити поруч із тацею",
+  },
+  moveHere: {
+    en: "Move here", lv: "Pārvietot šeit", ru: "Переместить сюда", pl: "Przenieś tutaj", uk: "Перемістити сюди",
+  },
+  swapSpots: {
+    en: "Swap places", lv: "Samainīt vietām", ru: "Поменять местами", pl: "Zamień miejscami", uk: "Поміняти місцями",
+  },
+  fitsHere: {
+    en: "Pieces that fit", lv: "Piemēroti priekšmeti", ru: "Подходящие изделия",
+    pl: "Pasujące przedmioty", uk: "Вироби, що підходять",
+  },
+  spots: {
+    en: "Show spots", lv: "Rādīt vietas", ru: "Показать места", pl: "Pokaż miejsca", uk: "Показати місця",
+  },
+  moved: {
+    en: "Placed", lv: "Novietots", ru: "Установлено", pl: "Ustawiono", uk: "Розміщено",
+  },
+  noFit: {
+    en: "This piece won’t fit here. Try a different spot or free up space.",
+    lv: "Šis priekšmets šeit neiederas. Izvēlies citu vietu vai atbrīvo vietu.",
+    ru: "Здесь недостаточно места. Выберите другое место или освободите соседнее.",
+    pl: "Ten przedmiot tu nie pasuje. Wybierz inne miejsce lub zwolnij przestrzeń.",
+    uk: "Тут замало місця. Виберіть інше місце або звільніть сусіднє.",
+  },
+  inSet: {
+    en: "Already in this set", lv: "Jau komplektā", ru: "Уже в наборе",
+    pl: "Już w zestawie", uk: "Уже в наборі",
+  },
+  tryOn: {
+    en: "Preview on tray", lv: "Apskatīt uz paplātes", ru: "Примерить на подносе",
+    pl: "Zobacz na tacy", uk: "Приміряти на таці",
+  },
+  setFull: {
+    en: "Your set is full. Move a piece or remove one first.",
+    lv: "Komplekts ir pilns. Pārvieto vai izņem kādu priekšmetu.",
+    ru: "Набор заполнен. Сначала переместите или удалите одно изделие.",
+    pl: "Zestaw jest pełny. Przenieś lub usuń jeden przedmiot.",
+    uk: "Набір заповнений. Спочатку перемістіть або видаліть один виріб.",
+  },
   lampBase: {
     en: "Base", lv: "Pamatne", ru: "Основание", pl: "Podstawa", uk: "Основа",
   },

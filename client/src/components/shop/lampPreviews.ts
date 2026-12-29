@@ -43,9 +43,10 @@ export function lampLink(href: string, piece: Piece, shade: string, lit: boolean
   return url.href;
 }
 
-// Leaving a direct lamp preview should also leave it on refresh or when sharing the URL.
+// Leaving a direct preview should also leave it on refresh or when sharing the URL.
 export function leaveLampLink(href: string, piece?: Piece) {
-  if (!piece || !shadesFor(piece).length) return;
+  if (!piece?.preview || piece.model !== "/sets/" + piece.id + ".glb") return;
+  if (!piece.collection && !shadesFor(piece).length) return;
   const url = new URL(href);
   const query = url.searchParams;
   if (query.get("piece") !== piece.id || query.has("set") || query.has("edit")) return;

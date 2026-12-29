@@ -6,8 +6,9 @@ import { apiClient } from "@/lib/apiClient";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useSetText } from "@/lib/setCopy";
 import { useCartStore, type CartItem } from "@/lib/stores/cartStore";
-import { resolveLine, describe, quote, type Studio } from "../../../../shared/setStudio";
+import { resolveLine, describeSet, quote, type Studio } from "../../../../shared/setStudio";
 import "./sets.css";
+import { matchesPiece } from "./pieceSearch";
 import { studioAsset } from "./lampPreviews";
 
 export function useStudio() {
@@ -82,11 +83,13 @@ export function SetShelf({
   term = "",
   saved = false,
   onlySets = false,
+  collection,
   sort = "featured",
 }: {
   term?: string;
   saved?: boolean;
   onlySets?: boolean;
+  collection?: string;
   sort?: string;
 }) {
   const { data: s } = useStudio(),
@@ -94,9 +97,9 @@ export function SetShelf({
     t = useSetText();
   if (!s?.enabled || saved) return null;
   const q = term.trim().toLowerCase();
-  const collections = s.presets.filter((k) => matchesCollection(k, term));
+  const collections = collection ? [] : s.presets.filter((k) => matchesCollection(k, term));
   const found = s.pieces.filter((p) =>
-    (p.name[l] + " " + p.detail[l] + " " + t(p.group)).toLowerCase().includes(q),
+    (!collection || p.collection === collection) && matchesPiece(p, q, l, t(p.group)),
   );
   if (sort === "price-asc" || sort === "price-desc")
     found.sort((a, b) => (a.cents - b.cents) * (sort === "price-asc" ? 1 : -1));
@@ -119,11 +122,12 @@ export function SetShelf({
           {found.length > 0 && <h2>{t("pieces")}</h2>}
         </div>
       )}
+      {collection && !found.length && <p role="status">{t("none")}</p>}
       <div className="ts-grid">
         {found.map((p) => (
           <Link className="ts-tile" key={p.id} href={"/constructor?piece=" + p.id}>
             <img src={studioAsset(p.image)} loading="lazy" alt="" />
-            <small>TROSHEEN</small>
+            <small>TROSHEEN{p.collection && " · " + p.collection}</small>
             <strong>{p.name[l]}</strong>
             <span>{p.detail[l]}</span>
             <b>{p.preview ? t("preview") : "€" + (p.cents / 100).toFixed(2)} ↗</b>
@@ -192,7 +196,7 @@ export function useStorefrontCart() {
     return {
       name: "Trosheen · " + t("nav") + " / " + lines.length,
       details:
-        lines.map((line) => describe(resolveLine(s, line)!, l)).join("\n") + (note ? "\n✎ " + note : ""),
+        describeSet(s, lines, l) + (note ? "\n✎ " + note : ""),
       stale,
     };
   };

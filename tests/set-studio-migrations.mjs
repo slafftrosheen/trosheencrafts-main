@@ -132,6 +132,29 @@ try {
   assert.deepEqual(polished, { ...release, revision: release.revision + 1, pieces });
   await apply(masters);
   assert.deepEqual(await current(), polished);
+  const addVeidoli = "0025_veidoli.sql";
+  const { pieces: previews } = JSON.parse(readFileSync(new URL("../server/db/veidoli.json", import.meta.url), "utf8"));
+  assert.equal(previews.length, 16);
+  await apply(addVeidoli);
+  const expanded = { ...polished, revision: polished.revision + 1, pieces: [...polished.pieces, ...previews] };
+  assert.deepEqual(await current(), expanded);
+  await apply(addVeidoli);
+  assert.deepEqual(await current(), expanded);
+  const partial = structuredClone(polished);
+  const revisedPreview = structuredClone(previews[2]);
+  Object.assign(revisedPreview, { active: false, cents: 3540 });
+  revisedPreview.name.lv = "Darbnīcā saskaņots";
+  partial.pieces.unshift(revisedPreview);
+  await pg.query("UPDATE set_studio SET value=$1", [JSON.stringify(partial)]);
+  await apply(addVeidoli);
+  const updatedPartial = {
+    ...partial, revision: partial.revision + 1,
+    pieces: [...partial.pieces, ...previews.filter(p => p.id !== revisedPreview.id)],
+  };
+  assert.deepEqual(await current(), updatedPartial);
+  await apply(masters);
+  await apply(addVeidoli);
+  assert.deepEqual(await current(), updatedPartial);
   await pg.exec(`
  INSERT INTO products(name,slug,price) VALUES('Original','original',8);
  INSERT INTO orders(total_amount,status,shipping_address) VALUES(8,'delivered','{"email":"past@example.com","name":"Earlier"}');

@@ -5,6 +5,7 @@ import { readdirSync, statSync } from 'node:fs';
 import valentine from '../server/db/valentine.json';
 import raksti from '../server/db/raksti.json';
 import orbita from '../server/db/orbita.json';
+import veidoli from '../server/db/veidoli.json';
 import daugavpils from '../server/db/daugavpils.json';
 import studio from '../server/db/baltic-relief.json';
 import lamps from '../client/src/components/shop/lampViews.json';
@@ -18,7 +19,7 @@ async function buildServer() {
   const assets = new Set(readdirSync(dir, { recursive: true, encoding: 'utf8' })
     .map(name => '/sets/' + name.split(path.sep).join('/')));
   const expected = new Set([
-    ...[...studio.pieces, ...daugavpils.pieces, ...valentine.pieces, ...raksti.pieces, ...orbita.pieces].flatMap(piece => [piece.model, piece.image]),
+    ...[...studio.pieces, ...daugavpils.pieces, ...valentine.pieces, ...raksti.pieces, ...orbita.pieces, ...veidoli.pieces].flatMap(piece => [piece.model, piece.image]),
     ...[...studio.presets, ...daugavpils.presets, ...valentine.presets, ...raksti.presets, ...orbita.presets].map(preset => preset.image),
     ...studio.finishes.map(f => '/sets/' + (f.texture === 'plain' ? 'grain' : f.texture) + '.png'),
     ...Object.values(lamps).flat().flatMap(v => [v.model, v.image, v.image.replace(/\.webp$/, '_lit.webp')]),

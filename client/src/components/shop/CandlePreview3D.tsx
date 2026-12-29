@@ -8,7 +8,8 @@ import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.j
 import { RotateCcw, Plus, Minus } from "lucide-react";
 import { useSetText } from "@/lib/setCopy";
 import { studioAsset } from "./lampPreviews";
-import type { Finish, ResolvedLine } from "../../../../shared/setStudio";
+import { TrayPoints, type Placement } from "./TrayPoints";
+import type { Finish, Line, ResolvedLine } from "../../../../shared/setStudio";
 
 function cast(f: Finish, texture: T.Texture, ambientVisibility: boolean) {
   const plain = f.texture === "plain";
@@ -77,27 +78,17 @@ function shadeMaterial(lit: boolean) {
   mat.customProgramCacheKey = () => "studio-shade-lit";
   return mat;
 }
-function arrange(objects: T.Group[], parts: ResolvedLine[]) {
-  // Snap only verified pairings to the tray deck. Other items stand alongside it.
-  const tray = parts.findIndex((r) => r.p.seats.length);
+function arrange(objects: T.Group[], parts: ResolvedLine[], lines: Line[]) {
   const used = new Set<number>();
-  if (tray >= 0) {
-    const p = parts[tray].p;
-    // On fitted trays each entry in fits has a matching position. A repeated
-    // piece stands beside the tray if its spot is already occupied.
-    const occupied = new Set<number>();
-    parts.forEach(({ p: item }, i) => {
-      const match = p.fits.indexOf(item.id);
-      if (i === tray || match < 0 || used.size >= p.seats.length) return;
-      const seat = p.fits.length === p.seats.length ? match : used.size;
-      if (occupied.has(seat)) return;
-      occupied.add(seat);
-      const [x, y] = p.seats[seat];
-      objects[i].position.set(x, p.deck, -y);
-      objects[tray].add(objects[i]);
-      used.add(i);
-    });
-  }
+  lines.forEach(({ mount }, i) => {
+    if (!mount) return;
+    const tray = parts[mount.tray].p;
+    const [x, y] = tray.seats[mount.seat];
+    // CAD Z is up and +Y is the rear. The GLBs are Y up, with -Z at the rear.
+    objects[i].position.set(x, tray.deck, -y);
+    objects[mount.tray].add(objects[i]);
+    used.add(i);
+  });
   const groups = objects
     .filter((_, i) => !used.has(i))
     .map((o) => ({ o, size: new T.Box3().setFromObject(o).getSize(new T.Vector3()) }))
@@ -119,7 +110,7 @@ function arrange(objects: T.Group[], parts: ResolvedLine[]) {
   }
   return groups;
 }
-function createViewer(el: HTMLDivElement) {
+function createViewer(el: HTMLDivElement, pins: HTMLDivElement, onSelect: (i: number) => void) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   renderer.toneMapping = T.NeutralToneMapping;
   renderer.toneMappingExposure = 0.52;
@@ -162,9 +153,51 @@ function createViewer(el: HTMLDivElement) {
     version = 0,
     root = new T.Group(),
     bounds = new T.Vector3(100, 100, 100);
+  let loaded: { parts: ResolvedLine[]; objects: T.Group[] } | undefined;
+  const point = new T.Vector3();
   function draw() {
-    if (!dead) renderer.render(scene, camera);
+    if (dead) return;
+    renderer.render(scene, camera);
+    // Keep lightweight HTML buttons pinned to the actual tray deck as the
+    // camera rotates. Leave the canvas free for orbit gestures between pins.
+    const occupied: [number, number][] = [];
+    pins.querySelectorAll<HTMLButtonElement>(".ts-pin").forEach((pin) => {
+      const i = Number(pin.dataset.tray);
+      const tray = loaded?.parts[i]?.p;
+      const pos = tray?.seats[Number(pin.dataset.seat)];
+      const object = loaded?.objects[i];
+      pin.hidden = true;
+      if (!object || !tray || !pos) return;
+      object.localToWorld(point.set(pos[0], tray.deck + 1.5, -pos[1])).project(camera);
+      const x = (1 + point.x) * el.clientWidth / 2;
+      const y = (1 - point.y) * el.clientHeight / 2;
+      if (x < 19 || y < 19 || x > el.clientWidth - 19 || y > el.clientHeight - 19) return;
+      if (occupied.some(([a, b]) => Math.hypot(a - x, b - y) < 38)) return;
+      occupied.push([x, y]);
+      pin.style.left = x + "px";
+      pin.style.top = y + "px";
+      pin.hidden = false;
+    });
   }
+  let press: PointerEvent | undefined;
+  const pick = new T.Raycaster();
+  function down(e: PointerEvent) { press = e.isPrimary && e.button === 0 ? e : undefined; }
+  function up(e: PointerEvent) {
+    if (!loaded || !press || press.pointerId !== e.pointerId || Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) > 5) return;
+    press = undefined;
+    const rect = renderer.domElement.getBoundingClientRect();
+    pick.setFromCamera(new T.Vector2(
+      2 * (e.clientX - rect.left) / rect.width - 1, 1 - 2 * (e.clientY - rect.top) / rect.height,
+    ), camera);
+    let node: T.Object3D | null = pick.intersectObjects(loaded.objects.filter((o) => o.parent === root), true)[0]?.object;
+    while (node && node !== root) {
+      const i = loaded.objects.indexOf(node as T.Group);
+      if (i !== -1) return onSelect(i);
+      node = node.parent;
+    }
+  }
+  renderer.domElement.addEventListener("pointerdown", down);
+  renderer.domElement.addEventListener("pointerup", up);
   function resize() {
     const w = el.clientWidth || 1,
       h = el.clientHeight || 1;
@@ -233,7 +266,7 @@ function createViewer(el: HTMLDivElement) {
     });
     return scene;
   }
-  async function show(parts: ResolvedLine[], lampOn: boolean) {
+  async function show(parts: ResolvedLine[], lampOn: boolean, lines: Line[], lifted?: string) {
     const epoch = ++version;
     const assets = await Promise.all(
       parts.map(async ({ p, f }) => {
@@ -275,6 +308,7 @@ function createViewer(el: HTMLDivElement) {
     const objects = assets.map(([model, t], i) => {
       const o = model.clone(),
         { f, p, w } = parts[i];
+      if (i === 0 && lifted) o.getObjectByName("Trosheen_" + lifted)?.removeFromParent();
       o.traverse((m) => {
         if (m instanceof T.Mesh)
           m.material =
@@ -297,7 +331,8 @@ function createViewer(el: HTMLDivElement) {
       }
       return o;
     });
-    const groups = arrange(objects, parts);
+    const groups = arrange(objects, parts, lines);
+    loaded = { parts, objects };
     groups.forEach(({ o }) => root.add(o));
     const b = new T.Box3().setFromObject(root);
     bounds = b.getSize(new T.Vector3());
@@ -344,6 +379,7 @@ function createViewer(el: HTMLDivElement) {
   return {
     show,
     reset,
+    draw,
     zoom(n: number) {
       camera.zoom = T.MathUtils.clamp(camera.zoom * n, 0.65, 3);
       resize();
@@ -351,6 +387,8 @@ function createViewer(el: HTMLDivElement) {
     dispose() {
       dead = true;
       observer.disconnect();
+      renderer.domElement.removeEventListener("pointerdown", down);
+      renderer.domElement.removeEventListener("pointerup", up);
       controls.dispose();
       disposeMaterials(root);
       cache.forEach(releaseModel);
@@ -361,7 +399,14 @@ function createViewer(el: HTMLDivElement) {
   };
 }
 
-export default function Viewer({ parts, lampOn = false }: { parts: ResolvedLine[]; lampOn?: boolean }) {
+const noLines: Line[] = [];
+export default function Viewer({ parts, lampOn = false, lines = noLines, placement, lifted, pin }: {
+  parts: ResolvedLine[]; lampOn?: boolean; lines?: Line[]; placement?: Placement; lifted?: string;
+  pin?: { label: string; filled: boolean; open: () => void };
+}) {
+  const overlay = useRef<HTMLDivElement>(null);
+  const select = useRef(placement?.onSelect);
+  select.current = placement?.onSelect;
   const holder = useRef<HTMLDivElement>(null),
     view = useRef<ReturnType<typeof createViewer> | null>(null);
   const [failed, fail] = useState(false),
@@ -369,7 +414,7 @@ export default function Viewer({ parts, lampOn = false }: { parts: ResolvedLine[
     t = useSetText();
   useEffect(() => {
     try {
-      view.current = createViewer(holder.current!);
+      view.current = createViewer(holder.current!, overlay.current!, (i) => select.current?.(i));
     } catch {
       fail(true);
     }
@@ -379,7 +424,7 @@ export default function Viewer({ parts, lampOn = false }: { parts: ResolvedLine[
     let live = true;
     wait(true);
     view.current
-      ?.show(parts, lampOn)
+      ?.show(parts, lampOn, lines, lifted)
       .then(() => {
         if (live) {
           wait(false);
@@ -392,10 +437,20 @@ export default function Viewer({ parts, lampOn = false }: { parts: ResolvedLine[
     return () => {
       live = false;
     };
-  }, [parts, lampOn]);
+  }, [parts, lampOn, lines, lifted]);
+  useEffect(() => { if (!failed && !busy) view.current?.draw(); }, [placement?.visible, failed, busy]);
   return (
     <>
-      <div className="ts-canvas" hidden={failed} ref={holder} />
+      <div className="ts-canvas" hidden={failed}>
+        <div className="ts-render" ref={holder} />
+        <div className="ts-overlay" ref={overlay} hidden={busy || (!placement?.visible && !pin)}>
+          {placement?.visible && <TrayPoints layout={placement} pins />}
+          {pin && <button className="ts-pin" type="button" aria-label={pin.label} title={pin.label}
+            data-tray="0" data-seat="0" data-filled={pin.filled} onClick={pin.open}>
+            <b>1</b>{!pin.filled && <Plus size={12} aria-hidden />}
+          </button>}
+        </div>
+      </div>
       {failed ? (
         <div className="ts-fallback">
           {parts.map((r, i) => (

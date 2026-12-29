@@ -7,9 +7,14 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import valentine from "../server/db/valentine.json";
 import raksti from "../server/db/raksti.json";
+import { matchesPiece } from "../client/src/components/shop/pieceSearch";
+import veidoli from "../server/db/veidoli.json";
 import orbita from "../server/db/orbita.json";
 import pack from "../server/db/daugavpils.json";
 import seed from "../server/db/baltic-relief.json";
+import { displayBase, geometryId } from "../client/src/components/shop/displayBases";
+import { moveLine, replaceLine, trayLayout, validLayout, withoutLine, withDefaults } from "../shared/trayPlacement";
+import { describeSet, arrangeSet, type Line, type Piece } from "../shared/setStudio";
 import {
   studioSchema,
   storefrontStudio,
@@ -50,15 +55,40 @@ test("returning to the set clears only the active direct lamp preview", () => {
   assert.equal(leaveLampLink(href, { ...lamp, preview: false }), undefined);
   assert.equal(leaveLampLink(href), undefined);
 });
+test("Veidoli previews keep the order and lamp controls separate", () => {
+  const full = studioSchema.parse({
+    ...seed, pieces: [...seed.pieces, ...veidoli.pieces],
+  });
+  const displays = full.pieces.filter(p => p.collection === "Veidoli");
+  assert.equal(displays.length, 16);
+  for (const piece of displays) {
+    assert.ok(piece.active && piece.preview && !piece.candle && !piece.cents);
+    assert.deepEqual(shadesFor(piece), []);
+    assert.deepEqual(previewOf(piece, "Daina"), piece);
+    assert.equal(resolveLine(full, firstLine(full, piece)), undefined);
+    const link = "https://trosheen.shop/constructor?piece=" + piece.id + "&lang=lv";
+    assert.equal(leaveLampLink(link, piece), "https://trosheen.shop/constructor?lang=lv");
+    assert.equal(leaveLampLink(link + "&edit=123", piece), undefined);
+    for (const language of languages) {
+      assert.ok(matchesPiece(piece, "veidoli", language));
+      assert.ok(piece.detail[language] && piece.name[language]);
+    }
+  }
+  // In Latvian, "pušķis" is also a bunch of dried grasses in the Moon description.
+  for (const term of ["Puskis", "Pušķis"])
+    assert.deepEqual(displays.filter(p => matchesPiece(p, term, "lv")).map(p => p.id), ["71_Meness", "79_Puskis"]);
+  for (const term of ["79_Puskis", "Girl with roses"])
+    assert.deepEqual(displays.filter(p => matchesPiece(p, term, "lv")).map(p => p.id), ["79_Puskis"]);
+});
 test("all collection models decode with indexed geometry and unit-length master normals", async () => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const models = new Set(
-    [seed, pack, valentine, raksti, orbita].flatMap((c) => c.pieces.map((p) => p.model)),
+    [seed, pack, valentine, raksti, orbita, veidoli].flatMap((c) => c.pieces.map((p) => p.model)),
   );
-  assert.equal(models.size, 73);
+  assert.equal(models.size, 89);
   for (const piece of s.pieces)
     for (const shade of shadesFor(piece)) models.add(shade.model);
-  assert.equal(models.size, 79);
+  assert.equal(models.size, 95);
   for (const model of models) {
     const data = readFileSync("client/public" + model);
     const { scene } = await loader.parseAsync(Uint8Array.from(data).buffer, "");
@@ -80,6 +110,17 @@ test("all collection models decode with indexed geometry and unit-length master 
       triangles += index.count / 3;
     });
     assert.ok(triangles > 0, model);
+    const piece = veidoli.pieces.find(p => p.model === model);
+    if (piece) {
+      const size = new Box3().setFromObject(scene, true).getSize(new Vector3());
+      for (const [i, mm] of [size.x, size.z, size.y].entries())
+        assert.ok(Math.abs(mm - piece.size[i]) < 0.02, piece.id);
+      const paired = ["74_Miers", "78_Sapnis", "79_Puskis"].includes(piece.id);
+      assert.equal(scene.children.length, paired ? 2 : 1);
+      const cover = readFileSync("client/public" + piece.image);
+      assert.equal(cover.toString("ascii", 8, 12), "WEBP");
+      assert.ok(cover.length > 5000 && data.length < 2400000, piece.id);
+    }
     if (model.endsWith("/26_Lilija_Classic.glb")) assert.ok(triangles > 100000);
   }
 });
@@ -236,3 +277,129 @@ for (const collection of [pack, valentine, raksti, orbita]) {
     assert.ok(existsSync("client/public" + preset.image));
   });
 }
+
+const mountedStudio = studioSchema.parse({
+  ...seed, min: 1, max: 8,
+  finishes: [...seed.finishes, ...raksti.finishes, ...orbita.finishes],
+  pieces: [...seed.pieces, ...pack.pieces, ...valentine.pieces, ...raksti.pieces, ...orbita.pieces, ...veidoli.pieces],
+  presets: [...seed.presets, ...pack.presets, ...valentine.presets, ...raksti.presets, ...orbita.presets],
+});
+const byName = (id: string) => mountedStudio.pieces.find((p) => p.id === id)!;
+const selectPieces = (...ids: string[]) => ids.map((id) => firstLine(mountedStudio, byName(id)));
+const priceLayout = (lines: Line[]) => quote(mountedStudio, {
+  revision: mountedStudio.revision, lines, note: "",
+  cents: lines.reduce((v, l) => v + (resolveLine(mountedStudio, l)?.cents ?? 0), 0),
+});
+test("all checked tray points have orderable choices and use physical deck positions", () => {
+  let seats = 0, fits = 0, samples = 0, conflicts = 0;
+  const byModel = (key: string) => mountedStudio.pieces.find((p) => p.model === "/sets/" + key + ".glb")!;
+  const trays = mountedStudio.pieces.filter((p) => p.group === "tray" && !p.preview);
+  assert.equal(trays.length, 10);
+  for (const tray of trays) {
+    const plan = trayLayout(tray)!;
+    assert.deepEqual(plan.seats, tray.seats);
+    assert.equal(plan.deck, tray.deck);
+    assert.ok(!trayLayout({ ...tray, deck: tray.deck + 1 }));
+    assert.ok(!trayLayout({ ...tray, model: "/sets/changed.glb" }));
+    for (const [seat, keys] of plan.options.entries()) {
+      seats++;
+      const choices = keys.map(byModel);
+      assert.ok(choices.filter((p) => !p.preview).length > 1);
+      for (const obj of choices) {
+        const lines = selectPieces(tray.id, obj.id);
+        lines[1].mount = { tray: 0, seat };
+        assert.ok(validLayout([tray, obj], lines));
+        if (obj.preview) {
+          samples++;
+          assert.equal(priceLayout(lines), undefined);
+        } else {
+          fits++;
+          const invoice = priceLayout(lines)!;
+          assert.ok(invoice.variant.includes("Spot " + (seat + 1)));
+          assert.ok(invoice.variant.includes([...tray.seats[seat], tray.deck].join(", ") + ") mm"));
+          assert.equal(invoice.unitPrice, priceLayout(selectPieces(tray.id, obj.id))?.unitPrice);
+        }
+      }
+    }
+    for (const [key, list] of Object.entries(plan.conflicts)) {
+      const [a, name, b] = key.split("/");
+      for (const other of list) {
+        const x = byModel(name), y = byModel(other);
+        const lines = selectPieces(tray.id, x.id, y.id);
+        lines[1].mount = { tray: 0, seat: +a };
+        lines[2].mount = { tray: 0, seat: +b };
+        assert.equal(validLayout([tray, x, y], lines), false);
+        assert.equal(validLayout([tray, y, x], [lines[0], lines[2], lines[1]]), false);
+        assert.equal(priceLayout(lines), undefined);
+        conflicts++;
+      }
+    }
+  }
+  assert.deepEqual([seats, fits, samples, conflicts], [32, 876, 283, 4123]);
+});
+test("legacy presets retain all original positions and can be reopened after detaching", () => {
+  for (const preset of availablePresets(mountedStudio)) {
+    const lines = arrangeSet(mountedStudio, preset.lines);
+    const tray = byName(lines[0].piece);
+    if (!tray.seats.length) continue;
+    assert.equal(lines.length, tray.seats.length + 1);
+    assert.ok(priceLayout(lines));
+    lines.slice(1).forEach((line, seat) => assert.deepEqual(line.mount, { tray: 0, seat }));
+    const detached = lines.map((l, i) => i === 1 ? { ...l, mount: null } : l);
+    assert.deepEqual(arrangeSet(mountedStudio, JSON.parse(JSON.stringify(detached))), detached);
+    assert.equal(priceLayout(detached)?.unitPrice, priceLayout(lines)?.unitPrice);
+  }
+});
+test("two identical trays, object swaps, order edit, tray removal and index changes", () => {
+  const input = selectPieces("30_Ovala_Classic", "11_Ausma_Classic", "11_Ausma_Classic", "30_Ovala_Classic", "11_Ausma_Classic");
+  const parts: Piece[] = input.map((l) => byName(l.piece));
+  const first = withDefaults(parts, input);
+  assert.deepEqual(first[4].mount, { tray: 3, seat: 0 });
+  const a = moveLine(parts, first, 1, { tray: 3, seat: 0 })!;
+  assert.deepEqual(a[1].mount, { tray: 3, seat: 0 });
+  assert.deepEqual(a[4].mount, { tray: 0, seat: 0 });
+  assert.notDeepEqual(first, a);
+  const b = moveLine(parts, a, 2, { tray: 3, seat: 1 })!;
+  assert.match(priceLayout(b)!.variant, /Tray #4 \[30_Ovala_Classic\] · Spot 2/);
+  const saved = setSchema.parse({ lines: b, cents: 0, note: "", revision: mountedStudio.revision });
+  assert.deepEqual(arrangeSet(mountedStudio, saved.lines), b);
+  for (const l of languages) assert.ok(describeSet(mountedStudio, b, l).includes("(#4)"));
+  const c = withoutLine(b, 0);
+  assert.deepEqual(c.map((l) => l.mount), [{ tray: 2, seat: 0 }, { tray: 2, seat: 1 }, null, null]);
+  assert.ok(priceLayout(c));
+  const d = replaceLine(parts, first, 0, byName("61_Cimds"), selectPieces("61_Cimds")[0]);
+  assert.deepEqual(d.slice(0, 3).map((l) => l.mount), [null, null, null]);
+  assert.ok(priceLayout(d));
+});
+test("checkout rejects forged coordinates, bad tray references, duplicate spots and incompatible objects", () => {
+  const [tray, item] = selectPieces("30_Ovala_Classic", "11_Ausma_Classic");
+  const mount = { tray: 0, seat: 0 };
+  const real = { ...item, mount };
+  const example = { lines: [tray, real], cents: 0, note: "", revision: mountedStudio.revision };
+  for (const bad of [{ ...mount, x: 8 }, { ...mount, seat: 1.5 }, { ...mount, tray: -1 }, { ...mount, seat: 6 }])
+    assert.equal(setSchema.safeParse({ ...example, lines: [tray, { ...item, mount: bad }] }).success, false);
+  for (const bad of [
+    [tray, real, real], [tray, { ...real, mount: { tray: 0, seat: 2 } }],
+    [tray, { ...real, mount: { tray: 1, seat: 0 } }], [tray, { ...real, mount: { tray: 5, seat: 0 } }],
+    [item, real], [tray, { ...tray, mount }], [tray, { ...selectPieces("27_Loks_Modern")[0], mount }],
+  ]) assert.equal(priceLayout(bad), undefined);
+});
+
+test("preview mounts are separate from orders and match the GLB node transforms", () => {
+  const bases = mountedStudio.pieces.filter((p) => displayBase(p));
+  assert.deepEqual(bases.map((p) => p.id), ["68_Celms", "74_Miers", "78_Sapnis", "79_Puskis"]);
+  for (const p of bases) {
+    const plan = displayBase(p)!;
+    for (const key of plan.choices) assert.ok(mountedStudio.pieces.find((o) => geometryId(o) === key));
+    assert.equal(trayLayout(p), undefined);
+    assert.equal(displayBase({ ...p, preview: false }), undefined);
+    assert.equal(displayBase({ ...p, model: "/sets/replacement.glb" }), undefined);
+    assert.equal(priceLayout(selectPieces(p.id)), undefined);
+    if (!plan.supplied) continue;
+    const glb = readFileSync("client/public" + p.model);
+    const nodes = JSON.parse(glb.toString("utf8", 20, 20 + glb.readUInt32LE(12))).nodes;
+    const [x, y, z] = plan.at;
+    assert.deepEqual(nodes.find((n: any) => n.name === "Trosheen_" + plan.supplied).translation, [x, z, y ? -y : 0]);
+    assert.equal(nodes.length, 2);
+  }
+});

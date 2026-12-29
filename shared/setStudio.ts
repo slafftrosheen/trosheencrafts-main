@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validLayout, withDefaults, mountLabel } from "./trayPlacement";
 
 export const languages = ["en", "lv", "ru", "pl", "uk"] as const;
 export type Language = (typeof languages)[number];
@@ -21,6 +22,7 @@ const option = z.object({ id, name: names, cents: z.number().int().min(0).max(99
 const finish = option.extend({ color: hex, accent: hex, texture: z.enum(textures) });
 const piece = option.extend({
   group: z.enum(groups),
+  collection: id.optional(),
   detail: copy,
   size: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]),
   image: path.regex(/\.(webp|jpg|png)$/),
@@ -37,7 +39,14 @@ const piece = option.extend({
   fits: z.array(id),
 });
 export const lineSchema = z
-  .object({ piece: id, finish: id, wax: id.optional(), scent: id.optional() })
+  .object({
+    piece: id,
+    finish: id,
+    wax: id.optional(),
+    scent: id.optional(),
+    mount: z.object({ tray: z.number().int().min(0).max(7), seat: z.number().int().min(0).max(5) })
+      .strict().nullable().optional(),
+  })
   .strict();
 const preset = z.object({
   id,
@@ -140,13 +149,27 @@ export function describe(r: ResolvedLine, lang: Language) {
     .map((o) => o!.name[lang])
     .join(" · ");
 }
+export function usableSet(s: Studio, lines: Line[]) {
+  const resolved = lines.map((l) => resolveLine(s, l));
+  return resolved.length > 0 && resolved.length <= s.max && resolved.every(Boolean)
+    && validLayout(resolved.map((r) => r!.p), lines);
+}
+export function arrangeSet(s: Studio, lines: Line[]) {
+  return withDefaults(lines.map((l) => resolveLine(s, l)!.p), lines);
+}
+export function describeSet(s: Studio, lines: Line[], lang: Language) {
+  const resolved = lines.map((l) => resolveLine(s, l)!);
+  const parts = resolved.map((r) => r.p);
+  const layout = withDefaults(parts, lines);
+  return resolved.map((r, i) => describe(r, lang) + mountLabel(parts, layout[i].mount, lang)).join("\n");
+}
 export function availablePresets(s: Studio) {
   return s.presets.filter(
     (k) =>
       k.active &&
       k.lines.length >= s.min &&
       k.lines.length <= s.max &&
-      k.lines.every((l) => resolveLine(s, l)),
+      usableSet(s, k.lines),
   );
 }
 export function quote(s: Studio, set: Selection) {
@@ -156,6 +179,14 @@ export function quote(s: Studio, set: Selection) {
   if (lines.some((l) => !l)) return;
   const cents = lines.reduce((v, r) => v + r!.cents, 0);
   if (cents !== set.cents) return;
-  const variant = lines.map((r, i) => i + 1 + ". " + describe(r!, "en") + " [" + r!.p.id + "]").join("\n");
+  const parts = lines.map((l) => l!.p);
+  if (!validLayout(parts, set.lines)) return;
+  const placement = withDefaults(parts, set.lines);
+  const variant = lines.map((r, i) => {
+    const m = placement[i].mount;
+    const target = m ? " → Tray #" + (m.tray + 1) + " [" + parts[m.tray].id + "] · Spot " + (m.seat + 1) +
+      " · XYZ (" + [...parts[m.tray].seats[m.seat], parts[m.tray].deck].join(", ") + ") mm" : "";
+    return i + 1 + ". " + describe(r!, "en") + " [" + r!.p.id + "]" + target;
+  }).join("\n");
   return { unitPrice: cents / 100, variant: variant + (set.note ? "\n✎ " + set.note : "") };
 }

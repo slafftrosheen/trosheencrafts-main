@@ -1,0 +1,612 @@
+{
+  "pieces": [
+    {
+      "id": "66_Sirdspine",
+      "name": {
+        "en": "Sirdspīne · Braided heart",
+        "lv": "Sirdspīne · Pīta sirds",
+        "ru": "Sirdspīne · Плетёное сердце",
+        "pl": "Sirdspīne · Plecione serce",
+        "uk": "Sirdspīne · Плетене серце"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "gift",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "Four rows of twisted cord trace a heart. A smooth hollow holds rings or small keepsakes.",
+        "lv": "Četras vītas auklas rindas iezīmē sirdi. Gludajā iedobē var glabāt gredzenus un mazas piemiņas lietas.",
+        "ru": "Четыре ряда витого шнура очерчивают сердце. Внутри гладкая чаша для колец и памятных мелочей.",
+        "pl": "Cztery rzędy skręconego sznura tworzą kształt serca. W gładkim wnętrzu jest miejsce na pierścionki i drobne pamiątki.",
+        "uk": "Чотири ряди крученого шнура окреслюють серце. У гладенькій чаші можна зберігати каблучки й невеликі пам’ятні речі."
+      },
+      "size": [
+        109.8,
+        93.27,
+        51.86
+      ],
+      "model": "/sets/66_Sirdspine.glb",
+      "image": "/sets/66_Sirdspine.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "67_Pinums",
+      "name": {
+        "en": "Pinums · Rope basket",
+        "lv": "Pinums · Auklas groziņš",
+        "ru": "Pinums · Корзинка из жгута",
+        "pl": "Pinums · Koszyczek ze sznura",
+        "uk": "Pinums · Кошик зі шнура"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "home",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "The direction of the twist changes with each row. The rounded rim folds into a smooth bowl.",
+        "lv": "Katrā rindā mainās auklas vijuma virziens. Noapaļotā mala pāriet gludā bļodiņas iekšpusē.",
+        "ru": "В каждом ряду меняется направление плетения. Закруглённый край переходит в гладкую внутреннюю стенку.",
+        "pl": "W każdym rzędzie zmienia się kierunek splotu. Zaokrąglony brzeg przechodzi w gładkie wnętrze.",
+        "uk": "У кожному ряду змінюється напрямок плетіння. Заокруглений край переходить у гладеньку внутрішню стінку."
+      },
+      "size": [
+        91.25,
+        90.46,
+        51.87
+      ],
+      "model": "/sets/67_Pinums.glb",
+      "image": "/sets/67_Pinums.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "68_Celms",
+      "name": {
+        "en": "Celms · Log tray",
+        "lv": "Celms · Baļķa formas trauciņš",
+        "ru": "Celms · Лоток в форме бревна",
+        "pl": "Celms · Korytko w kształcie pnia",
+        "uk": "Celms · Лоток у формі колоди"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "desk",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "A low trough with bark ridges, knots and growth rings at both ends. The long recess keeps pens together.",
+        "lv": "Mizas rievas un zaru vietas stiepjas gar sāniem, abos galos redzamas gadskārtas. Garenajā iedobē var salikt pildspalvas.",
+        "ru": "По бокам тянутся бороздки коры и видны сучки, на торцах проступают годичные кольца. В длинное углубление удобно положить ручки.",
+        "pl": "Na bokach widać korę i sęki, a na obu końcach słoje. W podłużnym zagłębieniu zmieszczą się długopisy.",
+        "uk": "З боків видно рельєф кори й сучки, на торцях — річні кільця. У довгій заглибині зручно тримати ручки."
+      },
+      "size": [
+        161.24,
+        74.24,
+        62.13
+      ],
+      "model": "/sets/68_Celms.glb",
+      "image": "/sets/68_Celms.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "69_Adijums",
+      "name": {
+        "en": "Adījums · Cable-knit pot",
+        "lv": "Adījums · Trauks ar adījuma rakstu",
+        "ru": "Adījums · Стакан с вязаным узором",
+        "pl": "Adījums · Pojemnik w warkocze",
+        "uk": "Adījums · Склянка з в’язаним візерунком"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "home",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "Twelve raised cables run up the sides of this deep pot. The ribbing rolls over the rim like a folded cuff.",
+        "lv": "Divpadsmit reljefas pīnes stiepjas gar dziļā trauka sāniem. Rievotā mala atlokās kā piedurknes aproce.",
+        "ru": "Двенадцать рельефных кос поднимаются по стенкам. Верхний край отвёрнут, как ребристая манжета свитера.",
+        "pl": "Dwanaście wypukłych warkoczy biegnie wzdłuż ścianek. Prążkowany brzeg wywija się jak mankiet swetra.",
+        "uk": "Дванадцять рельєфних кіс здіймаються вздовж стінок. Рубчастий край загортається, наче манжета светра."
+      },
+      "size": [
+        96.06,
+        96.06,
+        101.0
+      ],
+      "model": "/sets/69_Adijums.glb",
+      "image": "/sets/69_Adijums.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "70_Bante",
+      "name": {
+        "en": "Bante · Ribbon bowl",
+        "lv": "Bante · Bantes formas bļodiņa",
+        "ru": "Bante · Чаша-бант",
+        "pl": "Bante · Miska w kształcie kokardy",
+        "uk": "Bante · Чаша-бант"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "gift",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "Two loops rise on either side of a gathered knot. Inside, one continuous bowl dips into both loops.",
+        "lv": "Abpus savilktajam mezglam paceļas divas cilpas. Bļodiņas vienlaidu iekšpuse abās cilpās kļūst dziļāka.",
+        "ru": "По обе стороны узла поднимаются две петли со складками. Единая чаша углубляется внутри каждой из них.",
+        "pl": "Po obu stronach węzła unoszą się dwie pętle ze złożonej wstążki. W każdej z nich wnętrze miski jest głębsze.",
+        "uk": "Обабіч призібраного вузла піднімаються дві петлі. Суцільна чаша заглиблюється всередині кожної з них."
+      },
+      "size": [
+        130.6,
+        68.79,
+        84.99
+      ],
+      "model": "/sets/70_Bante.glb",
+      "image": "/sets/70_Bante.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "71_Meness",
+      "name": {
+        "en": "Mēness · Moon vessel",
+        "lv": "Mēness · Mēness vāze",
+        "ru": "Mēness · Лунная ваза",
+        "pl": "Mēness · Księżycowy wazon",
+        "uk": "Mēness · Місячна ваза"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "green",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "A rounded triangular opening cuts through the cratered surface. Try a short bunch of dried grasses.",
+        "lv": "Krāteraino virsmu pārtrauc trīsstūrveida atvere ar noapaļotiem stūriem. Tajā iederas neliels sausu smilgu pušķis.",
+        "ru": "На шероховатой поверхности с кратерами выделяется треугольное отверстие со скруглёнными углами. Для небольшого пучка сухих трав.",
+        "pl": "Wśród drobnych kraterów otwiera się trójkątny wlot o zaokrąglonych rogach. Pasuje tu mały bukiet suszonych traw.",
+        "uk": "На поверхні з дрібними кратерами вирізняється трикутний отвір із заокругленими кутами. Для невеликого пучка сухих трав."
+      },
+      "size": [
+        98.2,
+        99.1,
+        78.35
+      ],
+      "model": "/sets/71_Meness.glb",
+      "image": "/sets/71_Meness.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "72_Sauja",
+      "name": {
+        "en": "Sauja · Cupped hands",
+        "lv": "Sauja · Trauks plaukstās",
+        "ru": "Sauja · Чаша в ладонях",
+        "pl": "Sauja · Misa w dłoniach",
+        "uk": "Sauja · Чаша в долонях"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "home",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "Two palms meet at the base. The fingers curl around the sides and the thumbs frame a dip in the rim.",
+        "lv": "Divas plaukstas saskaras pie pamatnes. Pirksti aptver sānus, bet īkšķi ieskauj ieliekumu trauka malā.",
+        "ru": "У основания сходятся две ладони. Пальцы огибают чашу, а между большими пальцами край плавно опускается.",
+        "pl": "U podstawy stykają się dwie dłonie. Palce obejmują boki misy, a między kciukami jej brzeg łagodnie opada.",
+        "uk": "Біля основи сходяться дві долоні. Пальці огортають чашу, а між великими пальцями край плавно опускається."
+      },
+      "size": [
+        95.95,
+        72.24,
+        77.84
+      ],
+      "model": "/sets/72_Sauja.glb",
+      "image": "/sets/72_Sauja.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "73_Pumpurs",
+      "name": {
+        "en": "Pumpurs · Bud vase",
+        "lv": "Pumpurs · Pumpura vāze",
+        "ru": "Pumpurs · Ваза-бутон",
+        "pl": "Pumpurs · Wazon w kształcie pąka",
+        "uk": "Pumpurs · Ваза-бутон"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "green",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "Twelve fluted petals taper into a narrow, scalloped neck. A deep opening holds a few dried stems upright.",
+        "lv": "Divpadsmit rievotas ziedlapas sašaurinās un veido viļņotu kakliņu. Dziļā atvere notur dažus sausus ziedu kātus.",
+        "ru": "Двенадцать рельефных лепестков сходятся у узкого горлышка с волнистым краем. Глубокая полость удерживает несколько сухих стеблей.",
+        "pl": "Dwanaście żłobionych płatków zbiega się przy wąskiej szyjce o falistym brzegu. W głębokim wnętrzu można ustawić kilka suszonych łodyg.",
+        "uk": "Дванадцять рельєфних пелюсток сходяться біля вузької шийки з хвилястим краєм. Глибока порожнина утримує кілька сухих стебел."
+      },
+      "size": [
+        83.24,
+        83.24,
+        110.18
+      ],
+      "model": "/sets/73_Pumpurs.glb",
+      "image": "/sets/73_Pumpurs.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "74_Miers",
+      "name": {
+        "en": "Miers · Portrait and leaf tray",
+        "lv": "Miers · Portrets ar lapas paplāti",
+        "ru": "Miers · Портрет на подносе-листе",
+        "pl": "Miers · Portret na liściastej tacce",
+        "uk": "Miers · Портрет на таці-листку"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "tray",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "The closed-eyed vessel lifts off the tray. Beside its round seat, the tip of the leaf curls up to hold a small keepsake.",
+        "lv": "Trauku ar aizvērto acu portretu var nocelt no paplātes. Līdzās apaļajai vietai traukam lapas gals uzliecas uz augšu, atstājot vietu mazai piemiņas lietai.",
+        "ru": "Сосуд с закрытыми глазами снимается с подноса. Рядом с круглым гнездом край листа загибается вверх, образуя место для украшения.",
+        "pl": "Naczynie z twarzą o zamkniętych oczach można zdjąć z tacki. Obok okrągłego gniazda uniesiony koniec liścia tworzy miejsce na drobiazg.",
+        "uk": "Посудину з обличчям із заплющеними очима можна зняти з таці. Поряд із круглим заглибленням кінчик листка загинається догори, залишаючи місце для прикраси."
+      },
+      "size": [
+        170.26,
+        103.53,
+        93.97
+      ],
+      "model": "/sets/74_Miers.glb",
+      "image": "/sets/74_Miers.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "75_Divseja",
+      "name": {
+        "en": "Divseja · Two faces",
+        "lv": "Divseja · Divas sejas",
+        "ru": "Divseja · Два лица",
+        "pl": "Divseja · Dwie twarze",
+        "uk": "Divseja · Два обличчя"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "home",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "Turn the vessel halfway to find a second face. A sloping lip joins the two profiles.",
+        "lv": "Pagriez trauku par pusapgriezienu, lai ieraudzītu otru seju. Slīpā mala savieno abus profilus.",
+        "ru": "Поверните сосуд на пол-оборота, чтобы увидеть второе лицо. Наклонный край соединяет оба профиля.",
+        "pl": "Obróć naczynie o pół obrotu, aby zobaczyć drugą twarz. Skośny brzeg łączy oba profile.",
+        "uk": "Поверніть посудину на пів оберту, щоб побачити друге обличчя. Похилий край поєднує обидва профілі."
+      },
+      "size": [
+        87.59,
+        108.51,
+        87.3
+      ],
+      "model": "/sets/75_Divseja.glb",
+      "image": "/sets/75_Divseja.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "76_Plivurs",
+      "name": {
+        "en": "Plīvurs · Veiled portrait",
+        "lv": "Plīvurs · Portrets ar plīvuru",
+        "ru": "Plīvurs · Портрет в вуали",
+        "pl": "Plīvurs · Portret w welonie",
+        "uk": "Plīvurs · Портрет у вуалі"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "home",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "A raised fold sweeps from the chin to the rim. The opening dips beside the nose to reveal the inside of the bowl.",
+        "lv": "Reljefa kroka stiepjas no zoda līdz augšmalai. Līdzās degunam mala nolaižas, atklājot trauka iekšpusi.",
+        "ru": "Рельефная складка идёт от подбородка к краю чаши. У переносицы край опускается, открывая внутреннюю часть сосуда.",
+        "pl": "Wypukła fałda biegnie od brody aż po brzeg. Przy nosie krawędź opada, odsłaniając wnętrze misy.",
+        "uk": "Рельєфна складка простягається від підборіддя до краю чаші. Біля перенісся край опускається, відкриваючи внутрішню частину посудини."
+      },
+      "size": [
+        95.9,
+        95.11,
+        80.98
+      ],
+      "model": "/sets/76_Plivurs.glb",
+      "image": "/sets/76_Plivurs.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "77_Flora",
+      "name": {
+        "en": "Flora · Floral bust",
+        "lv": "Flora · Krūšutēls ar ziedu vainagu",
+        "ru": "Flora · Бюст с цветочным венком",
+        "pl": "Flora · Popiersie z wiankiem",
+        "uk": "Flora · Погруддя з квітковим вінком"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "gift",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "Eighteen small flowers form a wreath across the eyes. The head turns gently to one side, with the hair gathered low at the nape.",
+        "lv": "Astoņpadsmit mazu ziedu vainags aizsedz acis. Galva nedaudz pagriezta sānis, mati saņemti zemu pakausī.",
+        "ru": "Венок из восемнадцати маленьких цветов закрывает глаза. Голова слегка повёрнута, волосы собраны в низкий пучок.",
+        "pl": "Wianek z osiemnastu drobnych kwiatów zasłania oczy. Głowa jest lekko zwrócona w bok, a włosy upięte nisko na karku.",
+        "uk": "Вінок із вісімнадцяти маленьких квітів закриває очі. Голова ледь повернута вбік, волосся зібране в низький пучок."
+      },
+      "size": [
+        94.27,
+        81.12,
+        132.0
+      ],
+      "model": "/sets/77_Flora.glb",
+      "image": "/sets/77_Flora.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "78_Sapnis",
+      "name": {
+        "en": "Sapnis · Sleeping angel",
+        "lv": "Sapnis · Miega eņģelis",
+        "ru": "Sapnis · Спящий ангел",
+        "pl": "Sapnis · Śpiący aniołek",
+        "uk": "Sapnis · Янгол уві сні"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "gift",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "A small winged figure rests its chin in its hands. The removable figure sits on a heart beside a socket for an LED tealight up to 40 mm across. LED only.",
+        "lv": "Mazais eņģelis atbalsta zodu plaukstās. Noņemamā figūriņa sēž uz sirds blakus iedobei LED tējas svecei līdz 40 mm diametrā. Tikai LED svecei.",
+        "ru": "Ангел с маленькими крыльями подпирает подбородок ладонями. Фигурка снимается с подставки в форме сердца. Рядом гнездо только для светодиодной свечи диаметром до 40 мм.",
+        "pl": "Skrzydlaty aniołek podpiera brodę dłońmi. Figurkę można zdjąć z podstawki w kształcie serca. Obok jest miejsce wyłącznie na podgrzewacz LED o średnicy do 40 mm.",
+        "uk": "Янгол із маленькими крилами підпирає підборіддя долонями. Фігурку можна зняти з підставки у формі серця. Поруч заглиблення лише для світлодіодної свічки діаметром до 40 мм."
+      },
+      "size": [
+        125.53,
+        95.77,
+        87.54
+      ],
+      "model": "/sets/78_Sapnis.glb",
+      "image": "/sets/78_Sapnis.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "79_Puskis",
+      "name": {
+        "en": "Pušķis · Girl with roses",
+        "lv": "Pušķis · Meitene ar rozēm",
+        "ru": "Pušķis · Девочка с розами",
+        "pl": "Pušķis · Dziewczynka z różami",
+        "uk": "Pušķis · Дівчинка з трояндами"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "gift",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "A girl with a bow holds fifteen tiny roses. The figure lifts off the heart base. The other side takes an LED tealight up to 40 mm across. LED only.",
+        "lv": "Meitene ar banti tur piecpadsmit mazas rozes. Figūriņu var nocelt no sirds formas pamatnes. Otrā pusē ir vieta tikai LED tējas svecei līdz 40 mm diametrā.",
+        "ru": "У девочки бант в волосах и букет из пятнадцати крошечных роз. Фигурка снимается с сердечка. Второе гнездо предназначено только для светодиодной свечи диаметром до 40 мм.",
+        "pl": "Dziewczynka z kokardą trzyma piętnaście drobnych róż. Figurkę można zdjąć z serca. Drugie wgłębienie mieści wyłącznie podgrzewacz LED o średnicy do 40 mm.",
+        "uk": "У дівчинки бант у волоссі та букет із п’ятнадцяти крихітних троянд. Фігурка знімається із серця. Друге заглиблення призначене лише для світлодіодної свічки діаметром до 40 мм."
+      },
+      "size": [
+        125.53,
+        95.77,
+        87.54
+      ],
+      "model": "/sets/79_Puskis.glb",
+      "image": "/sets/79_Puskis.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "80_Atbalss",
+      "name": {
+        "en": "Atbalss · Profile vase",
+        "lv": "Atbalss · Profila vāze",
+        "ru": "Atbalss · Ваза-профиль",
+        "pl": "Atbalss · Wazon z profilem twarzy",
+        "uk": "Atbalss · Ваза-профіль"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "green",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "The rim follows the bridge of the nose and curves up at the ears. A slender neck rests on a square foot. For dried flowers.",
+        "lv": "Vāzes mala seko deguna līnijai un paceļas pie ausīm. Slaidais kakls balstās uz kvadrātveida pamatnes. Sausiem ziediem.",
+        "ru": "Край вазы проходит по переносице и поднимается у ушей. Тонкая шея переходит в квадратное основание. Для сухоцветов.",
+        "pl": "Brzeg wazonu biegnie wzdłuż grzbietu nosa i unosi się przy uszach. Smukła szyja opiera się na kwadratowej podstawie. Do suszonych kwiatów.",
+        "uk": "Край вази проходить по переніссю й піднімається біля вух. Витончена шия переходить у квадратну основу. Для сухоцвітів."
+      },
+      "size": [
+        92.4,
+        89.09,
+        106.38
+      ],
+      "model": "/sets/80_Atbalss.glb",
+      "image": "/sets/80_Atbalss.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "81_Domas",
+      "name": {
+        "en": "Domas · Face in hands",
+        "lv": "Domas · Seja plaukstās",
+        "ru": "Domas · Лицо в ладонях",
+        "pl": "Domas · Twarz w dłoniach",
+        "uk": "Domas · Обличчя в долонях"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "green",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "Both palms cradle the cheeks, with the fingers meeting the undulating rim. A shallow bowl above the hands holds a few dried blooms.",
+        "lv": "Vaigi balstās abās plaukstās, un pirksti sniedzas līdz viļņotajai malai. Seklajā traukā virs plaukstām var ielikt dažus sausus ziedus.",
+        "ru": "Щёки лежат в ладонях, кончики пальцев касаются волнистого края. В неглубокую чашу над руками можно поставить несколько сухоцветов.",
+        "pl": "Dłonie podpierają policzki, a palce sięgają falistego brzegu. W płytkiej misie nad dłońmi zmieści się kilka suszonych kwiatów.",
+        "uk": "Щоки лежать у долонях, кінчики пальців торкаються хвилястого краю. У неглибоку чашу над руками можна поставити кілька сухоцвітів."
+      },
+      "size": [
+        110.31,
+        84.91,
+        96.22
+      ],
+      "model": "/sets/81_Domas.glb",
+      "image": "/sets/81_Domas.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": false,
+      "waxLevel": 0,
+      "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    }
+  ]
+}

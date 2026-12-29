@@ -1,3 +1,4 @@
+import { matchesPiece } from "@/components/shop/pieceSearch";
 import { matchesCollection, SetFeature, SetShelf, useStudio } from "@/components/shop/SetCollection";
 import { useSetText } from "@/lib/setCopy";
 import { useEffect, useMemo, useState } from "react";
@@ -28,6 +29,11 @@ export default function ShopPage() {
   const wishedIds = useWishlist((state) => state.ids);
 
   const [chip, setChip] = useState(0);
+  const [requested, requestCollection] = useState("");
+  const editions = Array.from(new Set(studio?.pieces?.flatMap(p => p.collection ? [p.collection] : [])));
+  const collection = studio?.enabled
+    ? editions.find(name => name.toLowerCase() === requested.toLowerCase())
+    : undefined;
   const [sort, setSort] = useState<SortOrder>("featured");
   const [search, setSearch] = useState("");
   const [savedOnly, setSavedOnly] = useState(
@@ -41,7 +47,9 @@ export default function ShopPage() {
       if (url.searchParams.get("view") === "custom") {
         go("/constructor", { replace: true });
       }
-      setSavedOnly(url.searchParams.get("view") === "saved");
+      const saved = url.searchParams.get("view") === "saved";
+      setSavedOnly(saved);
+      requestCollection(saved ? "" : url.searchParams.get("collection") || "");
     };
     syncView();
     window.addEventListener("popstate", syncView);
@@ -53,6 +61,19 @@ export default function ShopPage() {
     const frame = requestAnimationFrame(() => document.getElementById("shop-search")?.focus());
     return () => cancelAnimationFrame(frame);
   }, [location]);
+
+  function chooseChip(index: number, edition = "") {
+    setChip(index);
+    requestCollection(edition);
+    const url = new URL(window.location.href);
+    if (edition) url.searchParams.set("collection", edition);
+    else url.searchParams.delete("collection");
+    if (index < 0 || edition) {
+      setSavedOnly(false);
+      url.searchParams.delete("view");
+    }
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }
 
   const toggleSaved = () => {
     const next = !savedOnly;
@@ -118,7 +139,7 @@ export default function ShopPage() {
         </div>
       </section>
 
-      {!savedOnly && <SetFeature shop />}
+      {!savedOnly && !collection && <SetFeature shop />}
       <section className="section" style={{ paddingTop: "1rem" }}>
         <div className="wrap">
           <div className="toolbar">
@@ -127,9 +148,9 @@ export default function ShopPage() {
                 <button
                   key={entry.chip}
                   className="chip"
-                  aria-pressed={chip === entry.index}
+                  aria-pressed={!collection && chip === entry.index}
                   data-filter={entry.index}
-                  onClick={() => setChip(entry.index)}
+                  onClick={() => chooseChip(entry.index)}
                 >
                   {t(entry.chip)}
                 </button>
@@ -138,21 +159,29 @@ export default function ShopPage() {
                 <button
                   type="button"
                   className="chip"
-                  aria-pressed={chip === -1}
-                  onClick={() => {
-                    setChip(-1);
-                    if (savedOnly) toggleSaved();
-                  }}
+                  aria-pressed={!collection && chip === -1}
+                  onClick={() => chooseChip(-1)}
                 >
                   Trosheen · {st("pieces")} ({studio.pieces.length})
                 </button>
               )}
+              {studio?.enabled && editions.map(name => (
+                <button
+                  key={name}
+                  type="button"
+                  className="chip"
+                  aria-pressed={collection === name}
+                  onClick={() => chooseChip(0, name)}
+                >
+                  {name} ({studio.pieces.filter(p => p.collection === name).length})
+                </button>
+              ))}
               <button
                 type="button"
                 className="chip"
                 aria-pressed={savedOnly}
                 onClick={() => {
-                  if (chip === -1) setChip(0);
+                  if (chip === -1 || collection) chooseChip(0);
                   toggleSaved();
                 }}
               >
@@ -191,11 +220,12 @@ export default function ShopPage() {
 
           <SetShelf
             sort={sort}
-            term={chip > 0 ? "" : search}
+            term={chip > 0 && !collection ? "" : search}
+            collection={collection}
             saved={savedOnly}
-            onlySets={chip === -1 || (!published.length && !isLoading)}
+            onlySets={!!collection || chip === -1 || (!published.length && !isLoading)}
           />
-          {chip === -1 && studio?.enabled ? null : isLoading ? (
+          {(collection || chip === -1) && studio?.enabled ? null : isLoading ? (
             <div className="empty" role="status">
               <Lottie file="trosheen-28-loader-seal.json" mode="loop" className="empty__art" />
               <p className="note" style={{ margin: 0 }}>
@@ -223,9 +253,7 @@ export default function ShopPage() {
               (!!search.trim() &&
                 ((chip <= 0 && studio.presets.some((preset) => matchesCollection(preset, search))) ||
                 studio.pieces.some((p) =>
-                  (p.name[language] + " " + p.detail[language] + " " + st(p.group))
-                    .toLowerCase()
-                    .includes(search.trim().toLowerCase()),
+                  matchesPiece(p, search, language, st(p.group)),
                 )))) ? null : (
             <>
               <div className="divider" aria-hidden="true">
