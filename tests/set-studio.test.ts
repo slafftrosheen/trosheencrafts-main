@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { Box3, Mesh, Vector3 } from "three";
-import { lampLink, previewOf, shadesFor, studioAsset } from "../client/src/components/shop/lampPreviews";
+import { lampLink, leaveLampLink, previewOf, shadesFor, studioAsset } from "../client/src/components/shop/lampPreviews";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import valentine from "../server/db/valentine.json";
@@ -37,6 +37,18 @@ test("direct lamp links remember the base, shade and light without replacing ord
   assert.equal(lampLink(href, base, "missing", true), undefined);
   assert.equal(lampLink(href, { ...base, model: "/custom.glb" }, "Daina", true), undefined);
   assert.equal(lampLink(href.replace("39_Rita_Classic", "48_Daugavpils"), base, "Liva", true), undefined);
+});
+test("returning to the set clears only the active direct lamp preview", () => {
+  const lamp = s.pieces.find((piece) => piece.id === "40_Prizma_Modern")!;
+  const href = "https://trosheen.shop/constructor?piece=40_Prizma_Modern&shade=Skautne&lang=ru&light=1";
+  assert.equal(leaveLampLink(href + "#saturs", lamp), "https://trosheen.shop/constructor?lang=ru#saturs");
+  assert.equal(leaveLampLink("https://trosheen.shop/constructor?piece=40_Prizma_Modern", lamp), "https://trosheen.shop/constructor");
+  for (const suffix of ["&edit=123", "&set=bloom", "&edit="])
+    assert.equal(leaveLampLink(href + suffix, lamp), undefined);
+  assert.equal(leaveLampLink(href.replace(lamp.id, "39_Rita_Classic"), lamp), undefined);
+  assert.equal(leaveLampLink(href, { ...lamp, model: "/custom.glb" }), undefined);
+  assert.equal(leaveLampLink(href, { ...lamp, preview: false }), undefined);
+  assert.equal(leaveLampLink(href), undefined);
 });
 test("all collection models decode with indexed geometry and unit-length master normals", async () => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);

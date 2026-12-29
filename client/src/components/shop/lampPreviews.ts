@@ -42,3 +42,13 @@ export function lampLink(href: string, piece: Piece, shade: string, lit: boolean
   else query.delete("light");
   return url.href;
 }
+
+// Leaving a direct lamp preview should also leave it on refresh or when sharing the URL.
+export function leaveLampLink(href: string, piece?: Piece) {
+  if (!piece || !shadesFor(piece).length) return;
+  const url = new URL(href);
+  const query = url.searchParams;
+  if (query.get("piece") !== piece.id || query.has("set") || query.has("edit")) return;
+  for (const key of ["piece", "shade", "light"]) query.delete(key);
+  return url.href;
+}

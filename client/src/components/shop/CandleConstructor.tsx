@@ -6,7 +6,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { useCartStore } from "@/lib/stores/cartStore";
 import { useSetText } from "@/lib/setCopy";
 import { useStudio, SetStories } from "./SetCollection";
-import { lampLink, previewOf, shadesFor, studioAsset } from "./lampPreviews";
+import { lampLink, leaveLampLink, previewOf, shadesFor, studioAsset } from "./lampPreviews";
 import {
   allowed,
   groups,
@@ -101,6 +101,11 @@ function Builder({ s }: { s: Studio }) {
     const url = lampLink(location.href, base, style, on);
     if (url && url !== location.href) history.replaceState(history.state, "", url);
   }
+  function leavePreview() {
+    const url = leaveLampLink(location.href, peek);
+    if (url) history.replaceState(history.state, "", url);
+    inspect(undefined);
+  }
   const [picker, open] = useState<"add" | "swap" | null>(null),
     [filter, category] = useState(""),
     [query, search] = useState("");
@@ -146,7 +151,7 @@ function Builder({ s }: { s: Studio }) {
       select(lines.length);
     }
     focus(false);
-    inspect(undefined);
+    leavePreview();
     open(null);
     search("");
     category("");
@@ -195,7 +200,7 @@ function Builder({ s }: { s: Studio }) {
                   key={String(v)}
                   aria-pressed={peek ? v : solo === v}
                   onClick={() => {
-                    inspect(undefined);
+                    leavePreview();
                     focus(v);
                   }}
                 >
@@ -212,7 +217,7 @@ function Builder({ s }: { s: Studio }) {
               <p>
                 {peek.name[l]} · {selectedShade?.name || peek.detail[l]}
               </p>
-              <button className="btn" onClick={() => inspect(undefined)}>
+              <button className="btn" onClick={leavePreview}>
                 {t("whole")}
               </button>
             </div>
@@ -326,7 +331,7 @@ function Builder({ s }: { s: Studio }) {
                   aria-pressed={idx === i && !peek}
                   onClick={() => {
                     select(i);
-                    inspect(undefined);
+                    leavePreview();
                   }}
                 >
                   <img src={studioAsset(r.p.image)} alt="" />
@@ -358,7 +363,7 @@ function Builder({ s }: { s: Studio }) {
                 onClick={() => {
                   set([...lines, lines[idx]]);
                   select(lines.length);
-                  inspect(undefined);
+                  leavePreview();
                   focus(false);
                 }}
               >
@@ -370,7 +375,7 @@ function Builder({ s }: { s: Studio }) {
                 onClick={() => {
                   set(lines.filter((_, i) => i !== idx));
                   select(Math.max(0, idx - 1));
-                  inspect(undefined);
+                  leavePreview();
                 }}
               >
                 <Trash2 />
@@ -394,7 +399,7 @@ function Builder({ s }: { s: Studio }) {
                     title={c.name[l] + " · +" + euro(c.cents)}
                     style={{ background: swatch(c) }}
                     onClick={() => {
-                      inspect(undefined);
+                      leavePreview();
                       patch({ finish: c.id });
                     }}
                   >
@@ -406,7 +411,7 @@ function Builder({ s }: { s: Studio }) {
               <button
                 className="ts-apply"
                 onClick={() => {
-                  inspect(undefined);
+                  leavePreview();
                   set(lines.map((o, i) => (allowed(rows[i].p.finishes, f.id) ? { ...o, finish: f.id } : o)));
                 }}
               >
@@ -471,7 +476,7 @@ function Builder({ s }: { s: Studio }) {
         pick={(i) => {
           set(s.presets[i].lines);
           select(0);
-          inspect(undefined);
+          leavePreview();
           focus(false);
           top.current?.scrollIntoView({ block: "start" });
         }}

@@ -9,9 +9,10 @@
 .ts {
   scroll-margin-top: 118px;
 }
-.ts button,
-.ts-feature button,
-.ts-picker button {
+/* Solid buttons already pair the theme foreground with their background. */
+.ts button:where(:not(.btn)),
+.ts-feature button:where(:not(.btn)),
+.ts-picker button:where(:not(.btn)) {
   cursor: pointer;
   color: inherit;
 }
@@ -141,6 +142,7 @@
 }
 .ts-switch {
   top: 18px;
+  max-width: calc(100% - 112px);
 }
 .ts-switch button,
 .ts-filter button {
@@ -186,13 +188,13 @@
   font-size: 0.93rem;
 }
 .ts-row span,
-.ts-row button,
+.ts-row button:not(.btn),
 .ts-actions button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
-.ts-row button,
+.ts-row button:not(.btn),
 .ts-actions button,
 .ts-apply {
   font-size: 0.94rem;
@@ -200,7 +202,7 @@
   text-underline-offset: 4px;
   text-decoration-color: var(--ts-line);
 }
-.ts-row button:hover,
+.ts-row button:not(.btn):hover,
 .ts-actions button:hover,
 .ts-apply:hover {
   color: var(--kiln);
@@ -620,6 +622,7 @@
   .ts-switch {
     top: 10px;
     right: 11px;
+    max-width: calc(100% - 70px);
   }
   .ts-tools {
     right: 9px;
@@ -629,7 +632,7 @@
     left: 12px;
     bottom: 13px;
     font-size: 0.76rem;
-    max-width: 76%;
+    max-width: calc(100% - 74px);
   }
   .ts-hero figure {
     min-height: 0;
@@ -671,6 +674,40 @@
   }
   .ts-hero figcaption div {
     gap: 4px;
+  }
+}
+@media (max-width: 420px) {
+  /* Keep the seal and view selector separate, including the longer Latvian labels. */
+  .ts-stage .ts-seal {
+    left: 9px;
+    top: 13px;
+    width: 34px;
+  }
+  .ts-stage .ts-switch {
+    right: 8px;
+    max-width: calc(100% - 58px);
+  }
+  .ts-switch button {
+    min-height: 36px;
+    padding: 4px 7px;
+    line-height: 1.15;
+    font-size: 0.84rem;
+  }
+  .ts-left > .ts-row .btn {
+    min-height: 44px;
+    padding: 9px 14px;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+  .ts-left > .ts-row p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 340px) {
+  /* A desktop scrollbar can take up part of a 320px preview. */
+  body:has(.ts .ts-stage) {
+    min-width: 0;
   }
 }
 
