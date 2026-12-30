@@ -1,5 +1,65 @@
 import { useLanguage } from "./LanguageContext";
 const words = {
+  view3d: {
+    en: "View in 3D", lv: "Apskatīt 3D", ru: "Смотреть в 3D", pl: "Zobacz w 3D", uk: "Переглянути в 3D",
+  },
+  photography: {
+    en: "Workshop photos", lv: "Darbnīcas foto", ru: "Фото из мастерской", pl: "Zdjęcia z pracowni", uk: "Фото з майстерні",
+  },
+  previous: {
+    en: "Previous", lv: "Iepriekšējais", ru: "Назад", pl: "Wstecz", uk: "Назад",
+  },
+  next: {
+    en: "Next", lv: "Nākamais", ru: "Далее", pl: "Dalej", uk: "Далі",
+  },
+  dimensions: {
+    en: "Dimensions", lv: "Izmēri", ru: "Размеры", pl: "Wymiary", uk: "Розміри",
+  },
+  modelSize: {
+    en: "Model size", lv: "Modeļa izmēri", ru: "Размеры модели", pl: "Wymiary modelu", uk: "Розміри моделі",
+  },
+  zoomIn: {
+    en: "Zoom in", lv: "Tuvināt", ru: "Увеличить", pl: "Przybliż", uk: "Збільшити",
+  },
+  zoomOut: {
+    en: "Zoom out", lv: "Tālināt", ru: "Уменьшить", pl: "Oddal", uk: "Зменшити",
+  },
+  keys: {
+    en: "Use the arrow keys to rotate, plus and minus to zoom, and Home to reset.",
+    lv: "Griez ar bulttaustiņiem, maini mērogu ar plusu un mīnusu, atgriez sākumskatu ar Home.",
+    ru: "Поворачивайте стрелками, меняйте масштаб плюсом и минусом, верните исходный вид клавишей Home.",
+    pl: "Obróć strzałkami, zmień skalę klawiszami plus i minus, przywróć widok klawiszem Home.",
+    uk: "Повертайте стрілками, змінюйте масштаб плюсом і мінусом, відновіть вигляд клавішею Home.",
+  },
+  otherPiece: {
+    en: "Choose another piece", lv: "Izvēlēties citu darbu", ru: "Выбрать другое изделие",
+    pl: "Wybierz inny przedmiot", uk: "Вибрати інший виріб",
+  },
+  returnSet: {
+    en: "Back to the set", lv: "Atpakaļ pie komplekta", ru: "Вернуться к набору",
+    pl: "Wróć do zestawu", uk: "Повернутися до набору",
+  },
+  seeCollection: {
+    en: "View collection", lv: "Skatīt kolekciju", ru: "Смотреть коллекцию",
+    pl: "Zobacz kolekcję", uk: "Переглянути колекцію",
+  },
+  collection: {
+    en: "Collection", lv: "Kolekcija", ru: "Коллекция", pl: "Kolekcja", uk: "Колекція",
+  },
+  previewInfo: {
+    en: "Explore these pieces in 3D and try different finishes. This collection is for viewing only.",
+    lv: "Apskati darbus 3D un izmēģini dažādas apdares. Šī kolekcija pieejama tikai apskatei.",
+    ru: "Рассмотрите работы в 3D и попробуйте разные отделки. Эта коллекция доступна только для просмотра.",
+    pl: "Obejrzyj prace w 3D i wypróbuj różne wykończenia. Kolekcja jest dostępna tylko do oglądania.",
+    uk: "Роздивіться роботи у 3D та спробуйте різні оздоблення. Ця колекція доступна лише для перегляду.",
+  },
+  castNote: {
+    en: "Each cast has its own grain. Colours and markings vary slightly from piece to piece.",
+    lv: "Katram lējumam ir sava faktūra. Toni un rakstu katrā darbā veido nelielas atšķirības.",
+    ru: "У каждого отлива своя фактура. Оттенки и рисунок немного отличаются.",
+    pl: "Każdy odlew ma własną fakturę. Odcienie i wzór mogą się nieznacznie różnić.",
+    uk: "Кожен виливок має власну фактуру. Відтінки й малюнок дещо різняться.",
+  },
   emptyBase: {
     en: "Empty base", lv: "Tukša pamatne", ru: "Пустая подставка", pl: "Pusta podstawa", uk: "Порожня підставка",
   },

@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Grid3X3, LayoutGrid, List, Loader2, RefreshCw, X } from "lucide-react";
+import { ChevronDown, Grid3X3, LayoutGrid, List, Loader2, RefreshCw, Search, X } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { localizedText } from "@/lib/localizedContent";
 import { apiClient } from "@/lib/apiClient";
 import { Lottie } from "@/components/brand/Lottie";
 import { Ornament } from "@/components/brand/Ornament";
+import { StudioCard, useStudio } from "@/components/shop/SetCollection";
+import { editionPieces, matchesPiece } from "@/components/shop/pieceSearch";
+import { useSetText } from "@/lib/setCopy";
 import {
   GalleryMediaCard,
   type GalleryViewMode,
@@ -34,12 +37,34 @@ function getSavedView(): GalleryViewMode {
 
 export default function GalleryPage() {
   const { t, language } = useLanguage();
-  const [activeTab, setActiveTab] = useState<"all" | "3d" | "photo" | "video">("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+  const st = useSetText();
+  const { data: studio } = useStudio();
+  const [, go] = useLocation();
+  const filters = new URLSearchParams(useSearch());
+  const type = filters.get("type");
+  const activeTab = type === "photo" || type === "video" || type === "3d" ? type : "all";
+  const categoryId = Number(filters.get("category"));
+  const selectedCategory = Number.isSafeInteger(categoryId) && categoryId > 0 ? categoryId : null;
+  const searchQuery = filters.get("q") || "";
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery.trim());
   const [view, setView] = useState<GalleryViewMode>(getSavedView);
   const itemsPerPage = 12;
+  const [shown, show] = useState(itemsPerPage);
+
+  // The Back button should return to the same gallery after opening a piece.
+  // Replace text edits so typing doesn't add a history entry per character.
+  function filter(changes: { type?: string; category?: string; q?: string }) {
+    const next = new URLSearchParams(filters);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    show(itemsPerPage);
+    if (changes.q === "") setDebouncedSearch("");
+    if (next.toString() !== filters.toString()) {
+      go("/gallery" + (next.size ? "?" + next : ""), { replace: changes.q !== undefined });
+    }
+  }
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedSearch(searchQuery.trim()), 250);
@@ -86,19 +111,21 @@ export default function GalleryPage() {
   const filteredCategories = categories.filter(
     (category) => activeTab === "all" || category.type === activeTab,
   );
+  // A published gallery upload takes precedence. When the 3D tab has none,
+  // link to the workshop's promoted models without creating gallery records.
+  const fromStudio = activeTab === "3d" && !items.length && selectedCategory === null && studio?.enabled && studio.promote;
+  const casts = fromStudio ? [
+    ...editionPieces(studio.pieces, "Veidoli"),
+    ...studio.pieces.filter(p => p.active && p.collection !== "Veidoli"),
+  ].filter(p => matchesPiece(p, debouncedSearch, language, st(p.group))) : [];
   const filtered = Boolean(searchQuery.trim() || selectedCategory !== null || activeTab !== "all");
 
-  const resetFilters = () => {
-    setActiveTab("all");
-    setSelectedCategory(null);
-    setSearchQuery("");
-    setDebouncedSearch("");
-  };
+  const resetFilters = () => filter({ type: "", category: "", q: "" });
 
   const tabs = [
     { id: "all", label: t("v4.gallery.filter.all") },
     { id: "photo", label: t("v4.gallery.filter.photo") },
-    { id: "3d", label: t("gallery.model_label") },
+    { id: "3d", label: t("v4.gallery.filter.models") },
     { id: "video", label: t("v4.gallery.filter.video") },
   ] as const;
 
@@ -115,7 +142,7 @@ export default function GalleryPage() {
         <h1>{t("v4.gallery.title")}</h1>
         <p className="lead">{t("v4.gallery.lead")}</p>
 
-        <div className="toolbar gallery-toolbar">
+        <div className="toolbar gallery-toolbar shop-filters">
           <div className="chips gallery-filters" role="group" aria-label={t("gallery.media_filter")}>
             {tabs.map((tab) => (
               <button
@@ -123,25 +150,40 @@ export default function GalleryPage() {
                 type="button"
                 className="chip"
                 aria-pressed={activeTab === tab.id}
-                onClick={() => { setActiveTab(tab.id); setSelectedCategory(null); }}
+                onClick={() => filter({ type: tab.id === "all" ? "" : tab.id, category: "" })}
               >
                 {tab.label}
               </button>
             ))}
           </div>
           <div className="gallery-toolbar__right">
+            {filteredCategories.length > 0 && (
+              <div className="gallery-category">
+                <select aria-label={t("gallery.all_categories")} value={selectedCategory ?? ""}
+                  onChange={event => filter({ category: event.target.value })}>
+                  <option value="">{t("gallery.all_categories")}</option>
+                  {filteredCategories.map(category => (
+                    <option key={category.id} value={category.id}>
+                      {localizedText(category.name, category.nameTranslations, language)}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={16} aria-hidden />
+              </div>
+            )}
             <div className="gallery-search">
+              <Search size={17} aria-hidden />
               <label className="sr-only" htmlFor="gallery-search">{t("gallery.search_placeholder")}</label>
               <input
                 id="gallery-search"
                 type="search"
                 className="input"
                 value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
+                onChange={event => filter({ q: event.target.value })}
                 placeholder={t("gallery.search_placeholder")}
               />
               {searchQuery && (
-                <button className="gallery-search__clear" type="button" onClick={() => { setSearchQuery(""); setDebouncedSearch(""); }} aria-label={t("shop.clear_filters")}>
+                <button className="gallery-search__clear" type="button" onClick={() => filter({ q: "" })} aria-label={t("shop.clear_filters")}>
                   <X size={16} />
                 </button>
               )}
@@ -155,25 +197,6 @@ export default function GalleryPage() {
             </div>
           </div>
         </div>
-
-        {filteredCategories.length > 0 && (
-          <div className="chips gallery-categories" role="group" aria-label={t("gallery.all_categories")}>
-            <button className="chip" type="button" aria-pressed={selectedCategory === null} onClick={() => setSelectedCategory(null)}>
-              {t("gallery.all_categories")}
-            </button>
-            {filteredCategories.map((category) => (
-              <button
-                className="chip"
-                key={category.id}
-                type="button"
-                aria-pressed={selectedCategory === category.id}
-                onClick={() => setSelectedCategory(category.id)}
-              >
-                {localizedText(category.name, category.nameTranslations, language)}
-              </button>
-            ))}
-          </div>
-        )}
 
         {isPending ? (
           <div className="empty" role="status">
@@ -206,6 +229,22 @@ export default function GalleryPage() {
                 >
                   {isFetchingNextPage ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : isFetchNextPageError ? <RefreshCw size={17} aria-hidden="true" /> : null}
                   {isFetchNextPageError ? t("v4.shop.retry") : t("common.load_more")}
+                </button>
+              </div>
+            )}
+          </>
+        ) : casts.length ? (
+          <>
+            <div className="gallery-result-count" role="status">
+              Trosheen · Baltic Relief &nbsp; / &nbsp; {t("v4.gallery.shown")} {Math.min(shown, casts.length)} / {casts.length}
+            </div>
+            <div className={"studio-grid gallery-casts--" + view}>
+              {casts.slice(0, shown).map(piece => <StudioCard key={piece.id} piece={piece} compact />)}
+            </div>
+            {casts.length > shown && (
+              <div className="center gallery-load-more">
+                <button className="btn" type="button" onClick={() => show(n => n + itemsPerPage)}>
+                  {t("common.load_more")}
                 </button>
               </div>
             )}

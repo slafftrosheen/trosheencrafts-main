@@ -14,15 +14,12 @@ export function SplitWords({ text, className, headingLevel = "h1" }: SplitWordsP
   const words = text.trim().split(/\s+/);
   return createElement(
     headingLevel,
-    { className },
-    words.map((word, index) => (
+    { className, "aria-label": text },
+    words.flatMap((word, index) => [
+      index ? " " : "",
       <span className="w" aria-hidden="true" key={`${word}-${index}`}>
         <span style={{ "--i": index } as React.CSSProperties}>{word}</span>
-        {index < words.length - 1 ? " " : ""}
-      </span>
-    )),
-    <span className="sr-only" key="sr">
-      {text}
-    </span>,
+      </span>,
+    ]),
   );
 }

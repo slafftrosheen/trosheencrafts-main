@@ -37,7 +37,8 @@ export function GalleryMediaCard({ item, compact = false }: { item: PublicGaller
 
   return (
     <article className={"gallery-piece" + (compact ? " gallery-piece--compact" : "")}>
-      <Link className="gallery-piece__link" href={"/gallery/" + encodeURIComponent(item.slug)} aria-label={title}>
+      <Link className="gallery-piece__link" href={"/gallery/" + encodeURIComponent(item.slug)}
+        state={compact ? undefined : { galleryFilters: window.location.search }} aria-label={title}>
         <div className="gallery-piece__image">
           {item.thumbnailUrl ? (
             <img src={item.thumbnailUrl} alt={title} loading="lazy" decoding="async" />
@@ -48,10 +49,10 @@ export function GalleryMediaCard({ item, compact = false }: { item: PublicGaller
           ) : (
             <img src={item.mediaUrl} alt={title} loading="lazy" decoding="async" />
           )}
-          <span className="gallery-piece__type">
+          {item.type !== "photo" && <span className="gallery-piece__type">
             {item.type === "video" && <Film size={14} aria-hidden="true" />}
             {type}
-          </span>
+          </span>}
         </div>
         <div className="gallery-piece__copy">
           <h3>{title}</h3>

@@ -622,9 +622,11 @@
 }
 .ts-stories img {
   width: 100%;
-  border-radius: 18px;
+  border-radius: 4px;
   aspect-ratio: 1.4;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 6%;
+  background: radial-gradient(ellipse at 32% 16%, #f9f2e7, #e7dccb);
 }
 .ts-stories strong {
   width: 100%;
@@ -654,8 +656,8 @@
   display: grid;
   grid-template-columns: 1fr 1.15fr;
   overflow: hidden;
-  border-radius: 24px;
-  background: #e5ded0;
+  border-radius: 5px;
+  background: var(--linen-deep);
 }
 .ts-hero > div {
   padding: clamp(1.7rem, 4vw, 4.2rem);
@@ -668,14 +670,15 @@
 .ts-hero figure {
   position: relative;
   margin: 0;
-  min-height: 330px;
+  min-height: clamp(350px, 30vw, 430px);
 }
 .ts-hero figure img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 5% 7% 4rem;
 }
 .ts-hero figcaption {
   position: absolute;
@@ -853,10 +856,7 @@
   border-left: 2px solid var(--gilt);
   padding: 3px 0 3px 16px;
 }
-.storefront .ts-head {
-  margin-top: -22px;
-}
-@media (min-width: 1080px) {
+@media (min-width: 1280px) {
   .storefront .site-header .menu-btn {
     display: none;
   }
@@ -868,7 +868,218 @@
   .ts-shop-intro .note {
     font-size: 0.87rem;
   }
-  .storefront .ts-head {
-    margin-top: 0;
+}
+
+/* Interactive casts and their workshop photographs. */
+.storefront .ts-head { margin: 0 0 2rem; }
+.storefront .section--tight:has(.ts-layout) { padding-top: clamp(1.45rem, 3.2vw, 3.4rem); }
+.storefront .ts-study .ts-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: clamp(1rem, 1.65vw, 1.75rem);
+  gap: .75rem 1rem;
+}
+.ts-study .ts-head .ts-label { margin: 0; line-height: 1.55; }
+.ts-head .ts-label a { color: inherit; text-decoration: none; }
+.ts-head .ts-label a:hover { text-decoration: underline; }
+.ts-return {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 38px;
+  font-size: .94rem;
+  white-space: nowrap;
+}
+.ts-return:hover { text-decoration: underline; text-underline-offset: .25rem; }
+.ts-study .ts-layout {
+  grid-template-columns: minmax(0, 1.46fr) minmax(340px, 1fr);
+  gap: clamp(2rem, 5vw, 5.5rem);
+}
+.storefront .ts-stage {
+  border-radius: 6px;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 29% 26%, #faf4e9, #e8dece 65%, #d7c9b8);
+}
+.ts-stage::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: url("/textures/trosheen-texture-gypsum-tile-1024.webp") center / 600px;
+  mix-blend-mode: multiply;
+  opacity: .095;
+}
+.ts-stage .ts-canvas { inset-inline: 0; }
+.ts-study .ts-stage {
+  height: clamp(455px, min(45vw, 64svh), 660px);
+}
+.ts-study .ts-canvas { inset-block: 20px 36px; }
+.ts-stage .ts-original {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  inset: 0;
+}
+.ts-stage[data-photo="true"] { background: #e6dfd3; }
+.ts-stage[data-photo="true"] > :not(.ts-original) { visibility: hidden; }
+.ts-poster {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inset: 8%;
+  pointer-events: none;
+}
+.ts-poster img { height: 88%; width: 90%; object-fit: contain; }
+.ts-stage .ts-fallback { align-content: center; gap: .65rem; }
+.ts-fallback img:only-of-type { width: 88%; height: 85%; object-fit: contain; }
+.ts-render:focus-visible { outline-offset: -3px; }
+.ts-stage .ts-tools {
+  border-radius: 4px;
+  box-shadow: 0 1px 5px #3428170c;
+  background: rgba(253,249,242,.89);
+}
+.ts-stage .ts-tools button { width: 38px; height: 38px; border-radius: 3px; }
+.ts-stage .ts-tools button:hover { background: var(--linen-deep); }
+.ts-stage .ts-hint { color: var(--ink-soft); }
+.ts-stage .ts-switch { border-radius: 5px; }
+.ts-stage .ts-switch button { border-radius: 3px; }
+.ts-views { display: flex; align-items: center; gap: .8rem; margin: 1.1rem .2rem; }
+.ts-views button {
+  flex: none;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .4rem;
+  width: 76px;
+  height: 62px;
+  overflow: hidden;
+  border-radius: 3px;
+  outline: 1px solid var(--ts-line);
+  outline-offset: 2px;
+  font-size: .9rem;
+  font-weight: 500;
+  background: var(--linen-warm);
+}
+.ts-views button:hover { outline-color: var(--spruce); }
+.ts-views button[aria-pressed=true] { outline: 2px solid var(--spruce); }
+.ts-views button:focus-visible, .ts-colors button:focus-visible { outline: 2px solid var(--kiln); outline-offset: 5px; }
+.ts-views button img { width: 100%; height: 100%; object-fit: cover; object-position: center 64%; }
+.ts-views > span { margin-left: .55rem; font-size: .91rem; color: var(--ink-soft); line-height: 1.35; }
+.ts-study-index > span {
+  color: var(--kiln);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-weight: 520;
+  font-size: .74rem;
+  line-height: 1.5;
+}
+.ts-turn { display: flex; align-items: center; gap: .8rem; flex-shrink: 0; }
+.ts-row .ts-turn button { justify-content: center; }
+.ts-turn > span { font-size: .95rem; font-variant-numeric: tabular-nums; }
+.ts-study .ts-panel h1 {
+  margin: 1.2rem 0 1.05rem;
+  font-size: clamp(2.7rem, 4.65vw, 4.45rem);
+  line-height: 1.02;
+  font-weight: 365;
+}
+.ts-study h1 span:not(:empty) {
+  display: block;
+  font-family: var(--f-body);
+  font-size: clamp(1.125rem, 1.6vw, 1.32rem);
+  line-height: 1.24;
+  letter-spacing: 0;
+  margin-top: .8rem;
+  font-weight: 430;
+}
+.ts-study .ts-panel > p { font-size: 1.04rem; line-height: 1.55; }
+.ts-panel .ts-measure {
+  flex-wrap: wrap;
+  padding: 1rem 0;
+  margin: 1.35rem 0;
+  border-block: 1px solid var(--ts-line);
+  font-size: 1rem;
+  gap: .1rem;
+}
+.ts-measure span { font-variant-numeric: tabular-nums; }
+.ts-panel .ts-row > span { font-size: .99rem; }
+.ts-study .ts-study-index > span { font-size: .735rem; }
+.storefront .ts-colors { margin: 1.1rem 0 1.5rem .25rem; gap: .9rem; }
+.storefront .ts-colors button {
+  width: clamp(35px, 2.65vw, 42px);
+  box-shadow: inset 0 2px 3px #fff3, inset 0 -3px 4px #2716071c;
+}
+.storefront .ts-colors button:hover { transform: none; outline: 1px solid var(--spruce); outline-offset: 3px; }
+.storefront .ts-panel :is(select, input) { border-radius: 3px; }
+.ts-panel .ts-wax { gap: .85rem; margin-bottom: 1.1rem; }
+.ts-wax select { margin: 0; max-width: 68%; width: auto; font-size: 1rem; font-weight: 420; }
+.ts-study .ts-panel .ts-cast-note {
+  margin: 1rem 0 0;
+  max-width: 54ch;
+  font-size: .9rem;
+  line-height: 1.45;
+}
+.storefront .ts-stories > div > :is(button,a) { border-radius: 5px; }
+@media (max-width: 1060px) and (min-width: 741px) {
+  .ts-study .ts-layout { grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); gap: 1.65rem; }
+  .ts-stage .ts-tools { right: 12px; bottom: 12px; }
+  .ts-stage .ts-hint { left: 14px; max-width: calc(100% - 77px); }
+  .ts-stage .ts-seal { width: 42px; left: 14px; top: 14px; }
+  .ts-study .ts-stage { height: clamp(370px, 48vw, 475px); }
+  .ts-study .ts-panel h1 { margin-top: 1rem; }
+  .ts-study .ts-panel > p { font-size: .965rem; }
+  .ts-views { gap: .7rem; }
+  .ts-views button { width: 60px; height: 52px; }
+  .ts-views > span { margin: 0; font-size: .85rem; }
+  .ts-turn { gap: .5rem; }
+  .ts-turn button { width: 39px; height: 39px; }
+}
+@media (max-width: 740px) {
+  .storefront .section--tight:has(.ts-layout) { padding-top: 1.3rem; }
+  .storefront .ts-head { margin-bottom: 1rem; }
+  .storefront .ts-study .ts-head { flex-wrap: wrap; gap: .5rem; }
+  .ts-study .ts-head .ts-label { font-size: .66rem; letter-spacing: .1em; }
+  .ts-study .ts-stage { height: clamp(295px, 91vw, 466px); }
+  .ts-study .ts-canvas { inset-block: 20px 38px; }
+  .ts-stage .ts-tools button { width: 36px; height: 36px; }
+  .ts-views { margin: 1rem .2rem 1.35rem; gap: .72rem; }
+  .ts-views button { width: 60px; height: 51px; }
+  .ts-views > span { margin-left: .2rem; font-size: .85rem; }
+  .ts-study .ts-panel h1 { margin: .55rem 0 .7rem; }
+  .ts-study .ts-panel h1 span { margin-top: .5rem; }
+  .ts-row .ts-turn { gap: .65rem; }
+  .ts-study .ts-panel > p { font-size: 1rem; }
+  .ts-study .ts-panel .ts-cast-note { font-size: .9rem; }
+  .ts-study .ts-measure { margin: 1rem 0; }
+  .ts-study .ts-panel .ts-another { margin-top: .25rem; }
+}
+/* A swatch, photo or wax choice should still be in sight of the cast.
+   Leave room to scroll outside the canvas and release it before the presets. */
+@media (max-width: 740px) and (min-height: 580px) {
+  .ts-study .ts-layout { --study-height: min(90vw, 40svh, 466px); }
+  .ts-study .ts-left {
+    position: sticky;
+    z-index: 4;
+    top: 66px;
+    padding-block: .45rem .95rem;
+    margin-bottom: 0;
+    background: var(--linen);
   }
+  .ts-study .ts-stage { height: var(--study-height); }
+  .ts-study .ts-views { margin-bottom: .2rem; }
+  .ts-study .ts-panel :is(button, input, select) { scroll-margin-top: calc(var(--study-height) + 175px); }
+}
+@media (max-width: 575px) {
+  .storefront .ts-study .ts-head { margin-bottom: .6rem; }
+  .ts-study .ts-head .ts-family { display: none; }
+  .ts-study .ts-head .ts-return { font-size: .86rem; }
+  .ts-study .ts-head .ts-label { letter-spacing: .08em; }
+  .ts-study .ts-head > div { max-width: 100%; }
+}
+@media (max-width: 360px) {
+  .ts-study .ts-views { gap: .65rem; }
+  .ts-views button { width: 49px; height: 48px; }
+  .ts-views button:first-child { width: 56px; gap: .3rem; }
+  .ts-views > span { margin-left: .1rem; }
 }

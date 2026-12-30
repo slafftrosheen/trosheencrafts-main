@@ -1,4 +1,7 @@
-import {SetFeature} from "@/components/shop/SetCollection";
+import { SetFeature, useStudio, VeidoliFeature } from "@/components/shop/SetCollection";
+import { workshopPhotos } from "@/components/shop/workshopPhotos";
+import { useSetText } from "@/lib/setCopy";
+import { ArrowRight, ArrowUpRight, Box, Plus } from "lucide-react";
 import { useMemo } from "react";
 import { Link } from "wouter";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -8,34 +11,23 @@ import { useProducts } from "@/hooks/useApi";
 import { Lottie } from "@/components/brand/Lottie";
 import { Ornament } from "@/components/brand/Ornament";
 import { SplitWords } from "@/components/brand/SplitWords";
-import { SeasonAmbient } from "@/components/brand/SeasonRibbon";
 import { NewsletterForm } from "@/components/brand/NewsletterForm";
-import { ProductCardV4, productImage } from "@/components/brand/ProductCardV4";
+import { ProductCardV4 } from "@/components/brand/ProductCardV4";
 import { PromotionalGallery } from "@/components/PromotionalGallery";
 import { GalleryPreview } from "@/components/gallery/GalleryPreview";
 
-const Arrow = () => (
-  <svg
-    className="tr-arrow"
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-  >
-    <path d="M4 12h15M13 6l6 6-6 6" />
-  </svg>
-);
-
 export default function HomePage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const st = useSetText();
+  const { data: studio } = useStudio();
   const { image } = useHomepageImages();
   const { data: products } = useProducts();
 
   const hero = image("hero");
   const bundledHero = hero === DEFAULT_HOMEPAGE_IMAGES.hero;
+  const featured = bundledHero && studio?.enabled && studio.promote
+    ? studio.pieces.filter(piece => piece.active && workshopPhotos(piece).length) : [];
+  const first = featured.find(piece => piece.id === "76_Plivurs") ?? featured[0];
   const galleryFeature = image("galleryFeature");
   const journalFeature = image("journalFeature");
 
@@ -55,230 +47,108 @@ export default function HomePage() {
     [published],
   );
 
-  const stripImages = useMemo(() => {
-    const withImages = published.filter((product) => productImage(product));
-    return withImages.slice(0, 12).map((product) => productImage(product));
-  }, [published]);
-
   return (
-    <div>
-      {/* ---------- hero ---------- */}
-      <section className="hero" style={{ "--focus": "50% 60%" } as React.CSSProperties}>
-        <picture className={bundledHero ? "hero__media hero__media--uncropped" : "hero__media"}>
-          {bundledHero && (
+    <div className="workshop-home">
+      <section className="hero" data-veidoli={bundledHero || undefined} lang={language}>
+        <picture className="hero__media">
+          {bundledHero && <>
             <source
               media="(max-width:700px)"
-              srcSet="/heroes/trosheen-hero-mobile-12-750.webp 750w, /heroes/trosheen-hero-mobile-12-1080.webp 1080w"
+              srcSet="/heroes/veidoli-mobile-640.webp 640w, /heroes/veidoli-mobile-941.webp 941w"
+              sizes="100vw"
               type="image/webp"
             />
-          )}
-          {bundledHero && (
             <source
-              srcSet="/heroes/trosheen-hero-desktop-05-1280.webp 1280w, /heroes/trosheen-hero-desktop-05-1920.webp 1920w, /heroes/trosheen-hero-desktop-05-2560.webp 2560w"
+              srcSet="/heroes/veidoli-desktop-1280.webp 1280w, /heroes/veidoli-desktop-1902.webp 1902w"
+              sizes="100vw"
               type="image/webp"
             />
-          )}
+          </>}
           <img
-            src={bundledHero ? "/heroes/trosheen-hero-desktop-05-1920.jpg" : hero}
-            alt={t("v4.hero.alt")}
+            src={hero}
+            alt={t(bundledHero ? "v4.hero.veidoli" : "v4.hero.alt")}
             fetchPriority="high"
           />
         </picture>
-        <SeasonAmbient />
 
         <div className="wrap hero__content">
           <p className="eyebrow">{t("v4.hero.eyebrow")}</p>
           <SplitWords text={t("brand.tagline")} />
           <p className="lead">{t("v4.hero.lead")}</p>
           <div className="btn-row">
-            <Link className="btn btn--linen" href="/shop">
-              {t("v4.hero.ctaPieces")} <Arrow />
+            <Link className={bundledHero ? "btn" : "btn btn--linen"} href="/shop">
+              {t("v4.hero.ctaPieces")} <ArrowRight size={18} strokeWidth={1.6} aria-hidden />
             </Link>
-            <Link className="btn btn--on-dark" href="/about">
-              {t("v4.hero.ctaFamily")}
-            </Link>
+            {first ? (
+              <Link className="quiet-link" href={"/constructor?piece=" + first.id}>
+                <Box size={18} strokeWidth={1.6} aria-hidden /> {st("view3d")}
+              </Link>
+            ) : (
+              <Link className="quiet-link" href="/about">
+                {t("v4.hero.ctaFamily")} <ArrowUpRight size={18} aria-hidden />
+              </Link>
+            )}
           </div>
         </div>
 
-        <Lottie
-          file="trosheen-01-seal-stamp-once.json"
-          mode="once"
-          className="hero__seal breathe"
-        />
-        <Lottie
-          file="trosheen-12-scroll-cue.json"
-          mode="loop"
-          className="hero__scroll"
-        />
+        {featured.map(piece => (
+          <Link className="hero__object" data-piece={piece.id} key={piece.id}
+            href={"/constructor?piece=" + piece.id}
+            aria-label={piece.name[language] + " · " + st("view3d")}>
+            <Plus size={19} strokeWidth={1.6} aria-hidden />
+            <span>{piece.name[language].split(" · ")[0]} <ArrowUpRight size={16} aria-hidden /></span>
+          </Link>
+        ))}
       </section>
 
-      {/* ---------- the letter ---------- */}
-      <section className="section">
-        <div className="wrap split">
-          <div className="photo-pair" data-reveal>
-            <figure className="polaroid" style={{ "--tilt": "-2.5deg", margin: 0, width: "78%" } as React.CSSProperties}>
-              <img src={image("storyHeritage")} alt={t("v4.letter.caption1")} loading="lazy" />
-              <figcaption>{t("v4.letter.caption1")}</figcaption>
-            </figure>
-            <figure className="polaroid" style={{ margin: 0 }}>
-              <img src={image("storyMakers")} alt={t("v4.letter.caption2")} loading="lazy" />
-              <figcaption>{t("v4.letter.caption2")}</figcaption>
-            </figure>
-          </div>
-          <div className="letter" data-reveal style={{ "--delay": "150ms" } as React.CSSProperties}>
-            <p className="eyebrow">
-              <Ornament name="auseklis" size="sm" draw /> {t("v4.letter.eyebrow")}
-            </p>
-            <p>{t("v4.letter.p1")}</p>
-            <p>{t("v4.letter.p2")}</p>
-            <img
-              className="signature"
-              src="/brand/trosheen-signature-ar-siltam-rokam-olegs-animated.svg"
-              alt={t("v4.letter.signAlt")}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- four pillars ---------- */}
-      <section className="section section--warm section--tight">
-        <div className="wrap">
-          <div className="center" data-reveal>
-            <p className="eyebrow">{t("v4.pillars.eyebrow")}</p>
-            <h2>{t("v4.pillars.title")}</h2>
-          </div>
-          <div className="grid grid-4" style={{ marginTop: "2.5rem" }} data-stagger>
-            {[
-              { orn: "austras-koks", title: "v4.pillar1.title", desc: "v4.pillar1.desc" },
-              { orn: "jumis", title: "v4.pillar2.title", desc: "v4.pillar2.desc" },
-              { orn: "saule", title: "v4.pillar3.title", desc: "v4.pillar3.desc" },
-              { orn: "krustu-krusts", title: "v4.pillar4.title", desc: "v4.pillar4.desc" },
-            ].map((pillar) => (
-              <article className="card pillar" key={pillar.title}>
-                <Ornament name={pillar.orn} draw />
-                <h3>{t(pillar.title)}</h3>
-                <p>{t(pillar.desc)}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- three paths ---------- */}
-      <SetFeature/>
-      <section className="section section--tight cats-sec" aria-label={t("v4.cats.title")}>
-        <div className="wrap">
-          <div className="center" data-reveal>
-            <p className="eyebrow">
-              <Ornament name="jumis" size="sm" draw /> {t("v4.cats.eyebrow")}
-            </p>
-            <h2>{t("v4.cats.title")}</h2>
-          </div>
-          <div className="grid grid-3 cats" data-stagger style={{ marginTop: "2.5rem" }}>
-            <Link className="card cat" href="/shop" data-lottie-host>
-              <Lottie
-                file="trosheen-19-candle-ignite.json"
-                mode="hover"
-                className="cat__art"
-                style={{ width: 120, height: 120 }}
-              />
-              <h3>{t("v4.cat1.title")}</h3>
-              <p className="note">{t("v4.cat1.note")}</p>
-              <span className="link-arrow">{t("v4.cat1.link")}</span>
-            </Link>
-            <Link className="card cat" href="/shop" data-lottie-host>
-              <Lottie
-                file="trosheen-21-rosette.json"
-                mode="view"
-                className="cat__art"
-                style={{ width: 120, height: 120 }}
-              />
-              <h3>{t("v4.cat2.title")}</h3>
-              <p className="note">{t("v4.cat2.note")}</p>
-              <span className="link-arrow">{t("v4.cat2.link")}</span>
-            </Link>
-            <Link className="card cat" href="/shop" data-lottie-host>
-              <Lottie
-                file="trosheen-20-leaf-stone.json"
-                mode="view"
-                className="cat__art"
-                style={{ width: 120, height: 120 }}
-              />
-              <h3>{t("v4.cat3.title")}</h3>
-              <p className="note">{t("v4.cat3.note")}</p>
-              <span className="link-arrow">{t("v4.cat3.link")}</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- photo strip ---------- */}
-      <section className="section section--tight marquee-sec" aria-label={t("v4.works.title")}>
-        <div className="wrap center" data-reveal>
-          <p className="eyebrow">{t("v4.works.eyebrow")}</p>
-          <h2>{t("v4.works.title")}</h2>
-        </div>
-        {stripImages.length > 0 && (
-          <div className="marquee" aria-label={t("v4.works.title")}>
-            <div className="marquee__track">
-              {[...stripImages, ...stripImages].map((src, index) => (
-                <figure className="marquee__item" key={`${src}-${index}`}>
-                  <img src={src} alt="" loading="lazy" />
-                </figure>
-              ))}
+      <VeidoliFeature />
+      <div className="wrap home-promotions">
+        <PromotionalGallery embedded />
+      </div>
+      {rail.length > 0 && (
+        <section className="section section--tight">
+          <div className="wrap">
+            <div className="edition__header">
+              <div>
+                <p className="eyebrow">{t("v4.fresh.eyebrow")}</p>
+                <h2>{t("v4.fresh.title")}</h2>
+              </div>
+              <Link className="quiet-link" href="/shop">
+                {t("v4.fresh.all")} <ArrowUpRight size={18} aria-hidden />
+              </Link>
             </div>
-          </div>
-        )}
-
-        {/* Admin-managed promotions stay on the homepage; hidden until one exists. */}
-        <div className="wrap" style={{ marginTop: "var(--s6)" }}>
-          <PromotionalGallery embedded />
-        </div>
-      </section>
-
-      {/* ---------- this season's pieces ---------- */}
-      <section className="section">
-        <div className="wrap">
-          <div
-            className="toolbar"
-            style={{ border: 0, padding: 0, marginBottom: "2rem" }}
-            data-reveal
-          >
-            <div>
-              <p className="eyebrow">{t("v4.fresh.eyebrow")}</p>
-              <h2 style={{ margin: 0 }}>{t("v4.fresh.title")}</h2>
-            </div>
-            <Link className="link-arrow" href="/shop">
-              {t("v4.fresh.all")} <Arrow />
-            </Link>
-          </div>
-
-          {rail.length ? (
             <div className="rail">
               {rail.map((product, index) => (
-                <ProductCardV4 key={product.id} product={product} delay={index * 90} />
+                <ProductCardV4 key={product.id} product={product} delay={index * 70} />
               ))}
             </div>
-          ) : (
-            <div className="empty" data-reveal>
-              <Lottie
-                file="trosheen-11-empty-shop-plant.json"
-                mode="view"
-                className="empty__art"
-              />
-              <h3>{t("v4.shop.empty.title")}</h3>
-              <p>{t("v4.shop.empty.desc")}</p>
-              <div className="btn-row" style={{ justifyContent: "center" }}>
-                <Link className="btn" href="/contact">{t("v4.shop.empty.cta1")}</Link>
-              </div>
+          </div>
+        </section>
+      )}
+
+      <section className="section section--spruce workshop-letter">
+        <div className="wrap split">
+          <div className="workshop-letter__pair" data-reveal>
+            <img src={image("storyHeritage")} alt={t("v4.letter.caption1")} loading="lazy" />
+            <img src={image("storyMakers")} alt={t("v4.letter.caption2")} loading="lazy" />
+          </div>
+          <div className="workshop-letter__text" data-reveal>
+            <p className="eyebrow"><Ornament name="auseklis" size="sm" /> {t("v4.letter.eyebrow")}</p>
+            <h2>{t("v4.band.title")}</h2>
+            <p>{t("v4.letter.p1")}</p>
+            <p>{t("v4.letter.p2")}</p>
+            <div>
+              <Link className="quiet-link" href="/about">{t("v4.band.cta")} <ArrowRight size={18} aria-hidden /></Link>
+              <img className="signature" src={language === "en"
+                ? "/brand/trosheen-signature-with-warm-hands-olegs.svg"
+                : "/brand/trosheen-signature-ar-siltam-rokam-olegs.svg"}
+                alt={t("v4.letter.signAlt")} loading="lazy" />
             </div>
-          )}
+          </div>
         </div>
       </section>
 
-      <div className="wrap">
-        <div className="band" data-reveal="fade" aria-hidden="true" />
-      </div>
+      <SetFeature />
 
       {/* ---------- making steps ---------- */}
       <section className="section">
@@ -318,55 +188,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ---------- story band ---------- */}
-      <section className="section section--spruce">
-        <div className="wrap split">
-          <figure
-            className="frame frame--arch frame--4x5"
-            data-reveal
-            style={{ margin: 0, maxWidth: 460 }}
-          >
-            <img
-              src="/heroes/trosheen-hero-mobile-04-750.webp"
-              alt={t("v4.band.title")}
-              loading="lazy"
-            />
-          </figure>
-          <div data-reveal style={{ "--delay": "150ms" } as React.CSSProperties}>
-            <p className="eyebrow">
-              <Ornament name="auseklis" size="sm" draw /> {t("v4.band.eyebrow")}
-            </p>
-            <h2>{t("v4.band.title")}</h2>
-            <p className="lead">{t("v4.band.lead")}</p>
-            <Link className="btn btn--on-dark" href="/about">
-              {t("v4.band.cta")} <Arrow />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- real gallery items + journal ---------- */}
       <GalleryPreview editorialImage={galleryFeature} />
-      <section className="section section--warm">
+
+      <section className="section section--warm home-journal">
         <div className="wrap split">
           <div data-reveal>
             <p className="eyebrow">{t("v4.duo.journal.meta")}</p>
             <h2>{t("v4.duo.journal.title")}</h2>
             <p className="lead">{t("v4.duo.journal.note")}</p>
-            <Link className="link-arrow" href="/blog">
-              {t("v4.duo.journal.cta")} <Arrow />
+            <Link className="quiet-link" href="/blog">
+              {t("v4.duo.journal.cta")} <ArrowUpRight size={18} aria-hidden />
             </Link>
           </div>
-          <Link className="post card" href="/blog" data-reveal style={{ "--delay": "120ms", minWidth: 0 } as React.CSSProperties}>
-            <div className="frame">
-              {journalFeature ? (
-                <img src={journalFeature} alt={t("v4.duo.journal.title")} loading="lazy" />
-              ) : (
-                <span className="empty__art" aria-hidden="true"><Lottie file="trosheen-04-sprouting-planter.json" mode="view" /></span>
-              )}
-            </div>
-            <span className="post__meta">{t("v4.duo.journal.meta")}</span>
-            <h3>{t("v4.duo.journal.title")}</h3>
+          <Link className="home-journal__image" href="/blog" data-reveal>
+            <img src={journalFeature || "/photos/piece-03.webp"} alt={t("v4.duo.journal.title")} loading="lazy" />
           </Link>
         </div>
       </section>

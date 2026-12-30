@@ -1,15 +1,17 @@
 import { useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ArrowRight, ChevronLeft, ChevronRight, Box } from "lucide-react";
 import { apiClient } from "@/lib/apiClient";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useSetText } from "@/lib/setCopy";
 import { useCartStore, type CartItem } from "@/lib/stores/cartStore";
-import { resolveLine, describeSet, quote, type Studio } from "../../../../shared/setStudio";
+import { resolveLine, describeSet, quote, type Piece, type Studio } from "../../../../shared/setStudio";
 import "./sets.css";
-import { matchesPiece } from "./pieceSearch";
+import { editionPieces, matchesPiece } from "./pieceSearch";
 import { studioAsset } from "./lampPreviews";
+import { workshopPhotos } from "./workshopPhotos";
 
 export function useStudio() {
   return useQuery<Studio>({
@@ -57,10 +59,10 @@ export function SetFeature({ shop = false }: { shop?: boolean }) {
             </span>
             {n > 1 && (
               <div>
-                <button aria-label="←" onClick={() => show((slide + n - 1) % n)}>
+                <button aria-label={t("previous")} onClick={() => show((slide + n - 1) % n)}>
                   <ChevronLeft />
                 </button>
-                <button aria-label="→" onClick={() => show((slide + 1) % n)}>
+                <button aria-label={t("next")} onClick={() => show((slide + 1) % n)}>
                   <ChevronRight />
                 </button>
               </div>
@@ -79,16 +81,73 @@ export function matchesCollection(preset: Studio["presets"][number], term: strin
   return normalized([preset.id, ...Object.values(preset.name)].join(" ")).includes(normalized(term));
 }
 
+export function StudioCard({ piece, compact = false }: { piece: Piece; compact?: boolean }) {
+  const { language } = useLanguage();
+  const t = useSetText();
+  const [name, ...description] = piece.name[language].split(" · ");
+  return (
+    <Link className="studio-card" href={"/constructor?piece=" + encodeURIComponent(piece.id)}>
+      <div className="studio-card__plate">
+        <img src={studioAsset(piece.image)} loading="lazy" decoding="async" alt="" width="900" height="720" />
+        <span className="studio-card__mode"><Box size={15} strokeWidth={1.6} aria-hidden /> 3D</span>
+      </div>
+      <div className="studio-card__title"><h3>{name}</h3><ArrowUpRight size={19} strokeWidth={1.6} aria-hidden /></div>
+      {description.length > 0 && <span>{description.join(" · ")}</span>}
+      {!compact && !description.length && <span>{piece.detail[language]}</span>}
+      {!compact && <small>{piece.preview ? t("preview") : "€" + (piece.cents / 100).toFixed(2)}</small>}
+    </Link>
+  );
+}
+
+export function VeidoliFeature() {
+  const { data: s } = useStudio();
+  const t = useSetText();
+  const [viewport, carousel] = useEmblaCarousel({
+    align: "start", loop: true,
+    breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
+  });
+  const pieces = s?.enabled && s.promote ? editionPieces(s.pieces, "Veidoli") : [];
+  if (!pieces.length) return null;
+  return (
+    <section className="edition wrap" aria-labelledby="edition-title">
+      <div className="edition__header">
+        <div>
+          <p className="eyebrow">{t("collection")}</p>
+          <h2 id="edition-title">Veidoli</h2>
+        </div>
+        <Link className="quiet-link" href="/shop?collection=Veidoli">
+          {t("seeCollection")} <ArrowUpRight size={18} aria-hidden />
+        </Link>
+        {pieces.length > 1 && <div className="edition__turn" data-count={Math.min(5, pieces.length)}>
+          <button type="button" aria-label={t("previous")} onClick={() => carousel?.scrollPrev()}><ArrowLeft size={18} /></button>
+          <button type="button" aria-label={t("next")} onClick={() => carousel?.scrollNext()}><ArrowRight size={18} /></button>
+        </div>}
+      </div>
+      <div className="edition__window" ref={viewport}>
+        <div className="edition__rail">
+          {pieces.map(piece => (
+            <div className="edition__slide" key={piece.id}>
+              <StudioCard piece={piece} compact />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function SetShelf({
   term = "",
   saved = false,
   onlySets = false,
+  candles = false,
   collection,
   sort = "featured",
 }: {
   term?: string;
   saved?: boolean;
   onlySets?: boolean;
+  candles?: boolean;
   collection?: string;
   sort?: string;
 }) {
@@ -97,14 +156,19 @@ export function SetShelf({
     t = useSetText();
   if (!s?.enabled || saved) return null;
   const q = term.trim().toLowerCase();
-  const collections = collection ? [] : s.presets.filter((k) => matchesCollection(k, term));
-  const found = s.pieces.filter((p) =>
-    (!collection || p.collection === collection) && matchesPiece(p, q, l, t(p.group)),
+  const collections = collection || candles ? [] : s.presets.filter((k) => matchesCollection(k, term));
+  const source = collection ? editionPieces(s.pieces, collection) : s.pieces;
+  // The edition heading already explains when the whole collection is for viewing.
+  const viewingOnly = !!collection && source.every(p => p.preview);
+  const found = source.filter((p) =>
+    p.active && (!candles || p.candle) && matchesPiece(p, q, l, t(p.group)),
   );
+  if (candles && sort === "featured")
+    found.sort((a, b) => workshopPhotos(b).length - workshopPhotos(a).length);
   if (sort === "price-asc" || sort === "price-desc")
     found.sort((a, b) => (a.cents - b.cents) * (sort === "price-asc" ? 1 : -1));
   if (sort === "newest") found.sort((a, b) => parseInt(b.id) - parseInt(a.id));
-  if (!onlySets && !q) return null;
+  if (!onlySets && !candles && !q) return null;
   return (
     <section className="ts-shelf">
       {collections.length > 0 && (
@@ -122,19 +186,10 @@ export function SetShelf({
           {found.length > 0 && <h2>{t("pieces")}</h2>}
         </div>
       )}
-      {collection && !found.length && <p role="status">{t("none")}</p>}
-      <div className="ts-grid">
-        {found.map((p) => (
-          <Link className="ts-tile" key={p.id} href={"/constructor?piece=" + p.id}>
-            <img src={studioAsset(p.image)} loading="lazy" alt="" />
-            <small>TROSHEEN{p.collection && " · " + p.collection}</small>
-            <strong>{p.name[l]}</strong>
-            <span>{p.detail[l]}</span>
-            <b>{p.preview ? t("preview") : "€" + (p.cents / 100).toFixed(2)} ↗</b>
-          </Link>
-        ))}
-      </div>
-      {!found.length && !collections.length && onlySets && <p>{t("none")}</p>}
+      {!!found.length && <div className="studio-grid">
+        {found.map((p) => <StudioCard key={p.id} piece={p} compact={viewingOnly} />)}
+      </div>}
+      {!found.length && !collections.length && onlySets && <p role="status">{t("none")}</p>}
     </section>
   );
 }

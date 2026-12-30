@@ -1,13 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { Box3, Mesh, Vector3 } from "three";
+import sharp from "sharp";
+import { Box3, Mesh, Raycaster, Vector3 } from "three";
 import { lampLink, leaveLampLink, previewOf, shadesFor, studioAsset } from "../client/src/components/shop/lampPreviews";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import valentine from "../server/db/valentine.json";
 import raksti from "../server/db/raksti.json";
-import { matchesPiece } from "../client/src/components/shop/pieceSearch";
+import { editionPieces, matchesPiece } from "../client/src/components/shop/pieceSearch";
+import { workshopPhotos } from "../client/src/components/shop/workshopPhotos";
+import { antiqueBronze, graphite, previewFinishId, previewFinishes } from "../client/src/components/shop/castFinish";
 import veidoli from "../server/db/veidoli.json";
 import orbita from "../server/db/orbita.json";
 import pack from "../server/db/daugavpils.json";
@@ -60,9 +63,16 @@ test("Veidoli previews keep the order and lamp controls separate", () => {
     ...seed, pieces: [...seed.pieces, ...veidoli.pieces],
   });
   const displays = full.pieces.filter(p => p.collection === "Veidoli");
-  assert.equal(displays.length, 16);
+  assert.equal(displays.length, 17);
+  assert.deepEqual(displays.filter(p => p.candle).map(p => p.id), ["76_Plivurs", "82_Skaviens"]);
   for (const piece of displays) {
-    assert.ok(piece.active && piece.preview && !piece.candle && !piece.cents);
+    assert.ok(piece.active && piece.preview && !piece.cents);
+    if (piece.candle) {
+      assert.equal(piece.group, "light");
+      assert.ok(piece.waxRadius * 2 < Math.min(...piece.size.slice(0, 2)));
+      assert.ok(piece.waxLevel > 0 && piece.waxLevel < piece.size[2]);
+      assert.ok(matchesPiece(piece, "candle", "en"));
+    }
     assert.deepEqual(shadesFor(piece), []);
     assert.deepEqual(previewOf(piece, "Daina"), piece);
     assert.equal(resolveLine(full, firstLine(full, piece)), undefined);
@@ -80,15 +90,112 @@ test("Veidoli previews keep the order and lamp controls separate", () => {
   for (const term of ["79_Puskis", "Girl with roses"])
     assert.deepEqual(displays.filter(p => matchesPiece(p, term, "lv")).map(p => p.id), ["79_Puskis"]);
 });
+test("the workshop samples are limited to their original preview pieces and excluded from quotes", () => {
+  const full = studioSchema.parse({ ...seed, pieces: [...seed.pieces, ...veidoli.pieces] });
+  const hands = full.pieces.find(p => p.id === "82_Skaviens")!;
+  const face = full.pieces.find(p => p.id === "76_Plivurs")!;
+  assert.ok(matchesPiece(hands, "fingers", "en"));
+  for (const term of ["Skāviens", "skaviens", "82_Skaviens"]) {
+    assert.deepEqual(full.pieces.filter(p => matchesPiece(p, term, "en")).map(p => p.id), [hands.id]);
+  }
+  assert.equal(previewFinishId(full, hands), antiqueBronze.id);
+  assert.equal(previewFinishId(full, face), "natural-white");
+  assert.ok(previewFinishes(full, face).includes(antiqueBronze));
+  assert.ok(!previewFinishes(full, face).includes(graphite));
+  assert.ok(previewFinishes(full, hands).includes(graphite));
+  assert.ok(!previewFinishes(full, { ...hands, model: "/custom.glb" }).includes(graphite));
+  assert.ok(!previewFinishes(full, { ...face, preview: false }).includes(antiqueBronze));
+  assert.ok(!previewFinishes(full, { ...hands, finishes: ["black"] }).includes(antiqueBronze));
+  for (const extra of [antiqueBronze, graphite]) {
+    assert.equal(resolveLine(full, { ...firstLine(full, full.pieces[0]), finish: extra.id }), undefined);
+  }
+  const edition = editionPieces(full.pieces, "Veidoli");
+  assert.deepEqual(edition.slice(0, 2).map(p => p.id), [face.id, hands.id]);
+  assert.deepEqual(editionPieces([{ ...face, active: false }, hands], "Veidoli"), [hands]);
+  for (const piece of edition) {
+    const photos = workshopPhotos(piece);
+    assert.equal(photos.length, piece.candle ? 2 : 0);
+    for (const photo of photos) {
+      assert.ok(previewFinishes(full, piece).some(f => f.id === photo.finish));
+      const bytes = readFileSync("client/public" + photo.src);
+      assert.match(photo.src, /\.jpg$/);
+      assert.equal(bytes.readUInt16BE(0), 0xffd8);
+      assert.equal(bytes.readUInt16BE(bytes.length - 2), 0xffd9);
+    }
+    assert.deepEqual(workshopPhotos({ ...piece, model: "/custom.glb" }), []);
+    assert.deepEqual(workshopPhotos({ ...piece, preview: false }), []);
+  }
+});
+
+test("the mineral relief is neutral and the catalogue has transparent thumbnails for each view", async () => {
+  const relief = sharp("client/public/sets/mineral.webp");
+  const tile = await relief.metadata();
+  assert.equal(tile.width, tile.height);
+  assert.equal(tile.channels, 3);
+  // Both slope axes must be centred and all channels need actual variation.
+  // An off-centre map makes one side of every cast appear artificially lit.
+  for (const channel of (await relief.stats()).channels) {
+    assert.ok(Math.abs(channel.mean - 127.5) < 3);
+    assert.ok(channel.stdev > 5);
+  }
+  const swatch = await sharp("client/public/sets/swatch.webp").metadata();
+  assert.ok(swatch.hasAlpha);
+
+  const packs = [seed, pack, valentine, raksti, orbita];
+  const thumbnails = new Set([
+    ...[...packs, veidoli].flatMap(c => c.pieces.map(p => p.image)),
+    ...packs.flatMap(c => c.presets.map(p => p.image)),
+    ...s.pieces.flatMap(p => shadesFor(p).flatMap(v => [v.image, v.image.replace(/\.webp$/, "_lit.webp")])),
+  ]);
+  for (const path of thumbnails) {
+    const meta = await sharp("client/public" + path).metadata();
+    assert.deepEqual([meta.width, meta.height, meta.format, meta.hasAlpha], [900, 720, "webp", true], path);
+  }
+});
+
+test("each portrait or hand candle has a closed shell, an open top and a well matching its wax", async () => {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const ray = new Raycaster();
+  for (const piece of veidoli.pieces.filter(p => p.candle)) {
+    const data = readFileSync("client/public" + piece.model);
+    const { scene } = await loader.parseAsync(Uint8Array.from(data).buffer, "");
+    const shell = scene.children[0];
+    assert.ok(shell instanceof Mesh);
+    const index = shell.geometry.getIndex()!;
+    const count = shell.geometry.getAttribute("position").count;
+    // Every directed edge has exactly one reverse, including at the rolled rim.
+    const edges = new Set<number>();
+    for (let i = 0; i < index.count; i++) {
+      const a = index.getX(i), b = index.getX(i % 3 === 2 ? i - 2 : i + 1);
+      assert.notEqual(a, b);
+      edges.add(a * count + b);
+    }
+    assert.equal(edges.size, index.count);
+    assert.equal(count - edges.size / 2 + index.count / 3, 2);
+    edges.forEach(key => assert.ok(edges.has((key % count) * count + Math.floor(key / count))));
+    const centre = new Vector3(0, piece.waxLevel, 0);
+    ray.set(centre, new Vector3(0, 1, 0));
+    assert.equal(ray.intersectObject(shell).length, 0);
+    ray.set(centre, new Vector3(0, -1, 0));
+    const base = ray.intersectObject(shell)[0];
+    assert.ok(base && base.point.y > 0 && base.point.y < piece.waxLevel);
+    for (let i = 0; i < 32; i++) {
+      const theta = (i + .5) * Math.PI / 16;
+      ray.set(centre, new Vector3(Math.sin(theta), 0, Math.cos(theta)));
+      const wall = ray.intersectObject(shell)[0];
+      assert.ok(wall && Math.abs(wall.distance - piece.waxRadius) < .1, piece.id);
+    }
+  }
+});
 test("all collection models decode with indexed geometry and unit-length master normals", async () => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const models = new Set(
     [seed, pack, valentine, raksti, orbita, veidoli].flatMap((c) => c.pieces.map((p) => p.model)),
   );
-  assert.equal(models.size, 89);
+  assert.equal(models.size, 90);
   for (const piece of s.pieces)
     for (const shade of shadesFor(piece)) models.add(shade.model);
-  assert.equal(models.size, 95);
+  assert.equal(models.size, 96);
   for (const model of models) {
     const data = readFileSync("client/public" + model);
     const { scene } = await loader.parseAsync(Uint8Array.from(data).buffer, "");

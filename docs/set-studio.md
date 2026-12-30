@@ -80,3 +80,40 @@ With the original preset order, Raksti now leads the store and Tu un es appears 
 Keep `fits` and `seats` in corresponding order for fitted trays. When both arrays have the same length, the preview assigns each piece its own position regardless of selection order. Extra copies appear beside the tray.
 
 The four-piece Raksti quote is €82 and the five-piece Tu un es quote is €92 with unscented soy wax. Confirm provisional prices in Admin. Check physical casts, lid fit, note retention and candle performance before production. To withdraw a collection, disable the preset and its pieces in Admin. Keep past order snapshots intact.
+
+## Veidoli candles
+
+Run the normal migration runner through `0026_veidoli_candles.sql` with the matching web assets. The release adds Skāviens once and updates the unchanged Plīvurs defaults. It retains custom models, edited text, prices, publication settings and saved set IDs. A second run leaves the revision alone. The website continues to use the published studio document.
+
+- `/shop?collection=Veidoli` opens the collection. `/shop?category=candles` also includes both studies.
+- `/constructor?piece=76_Plivurs` opens the portrait in natural white. Soy wax in this sample includes the gilt stars visible in the photograph.
+- `/constructor?piece=82_Skaviens` opens the ten-finger vessel in antique bronze. Skāviens is the working name. Its 88 × 88 × 114 mm size is a visual estimate from the workshop photographs.
+- The four JPEGs in `client/public/sets/veidoli/` keep the original photograph data. A photo selects its corresponding finish where available. To return to the model, select 3D or change the finish or wax. In the 3D view, use the arrows to orbit, plus and minus to zoom and Home to reset.
+- Both pieces stay in preview mode. Antique bronze and graphite are display samples for the original unrestricted models. Prices and order options still come from the studio. The digital models are separate from the workshop tooling. Confirm physical dimensions and fits before enabling a new tray position.
+
+The bundled desktop and portrait homepage artwork was composed with image generation from workshop references. The two on-image links are limited to that artwork and published, promoted pieces. An image supplied through Homepage Media takes precedence. The gallery uses published media first. Its 3D filter can also open promoted models directly in the studio.
+
+### Rebuilding web assets
+
+The GLBs and WebP files ship with the website. Normal builds use the checked-in assets. To change the parametric studies, install the JavaScript dependencies as above. In a separate Python 3.12 environment use the following commands from `Shop`.
+
+```sh
+python -m pip install numpy==2.6.0 scipy==1.18.1 embreex==4.4.0.post1
+python scripts/veidoli/vessels.py
+node scripts/veidoli/mineral.mjs
+npm run test:sets
+npm run build
+```
+
+The Python script accepts one model ID to regenerate a single file. It retains the full surface normals during simplification, checks edge pairing and bakes cavity visibility into the vertex colours. The viewer projects the mineral map every 51 mm in model space. Red and green hold slopes and blue holds grain and pore depth. Keep it as linear data.
+
+### Rendering catalogue thumbnails
+
+The optional thumbnail tool needs Playwright and its Chromium headless shell in the asset workstation environment. Set `CHROMIUM_PATH` to select an installed Chromium executable. It uses the website renderer, local catalogue data and local files. It does not need a server or a database connection. Run it from `Shop`.
+
+```sh
+node scripts/veidoli/plates.mjs 76_Plivurs 82_Skaviens
+node scripts/veidoli/plates.mjs --all
+```
+
+By default the 900 × 720 transparent WebP images go to `.cache/plates/sets/` for review. A lamp ID includes all of its lit and unlit shade variants. A preset ID renders the complete set on its fitted tray where available. To update the checked-in files, add `--write` to the chosen command. Change the asset version in `lampPreviews.ts` when refreshing a model, surface or thumbnail. Recheck `npm run test:sets` and `npm run build` before releasing.

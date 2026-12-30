@@ -137,7 +137,7 @@
       "size": [
         96.06,
         96.06,
-        101.0
+        101
       ],
       "model": "/sets/69_Adijums.glb",
       "image": "/sets/69_Adijums.webp",
@@ -383,22 +383,22 @@
     {
       "id": "76_Plivurs",
       "name": {
-        "en": "Plīvurs · Veiled portrait",
-        "lv": "Plīvurs · Portrets ar plīvuru",
-        "ru": "Plīvurs · Портрет в вуали",
-        "pl": "Plīvurs · Portret w welonie",
-        "uk": "Plīvurs · Портрет у вуалі"
+        "en": "Plīvurs · Portrait candle",
+        "lv": "Plīvurs · Svece ar sejas reljefu",
+        "ru": "Plīvurs · Свеча с рельефным лицом",
+        "pl": "Plīvurs · Świeca z reliefem twarzy",
+        "uk": "Plīvurs · Свічка з рельєфним обличчям"
       },
       "active": true,
       "cents": 0,
-      "group": "home",
+      "group": "light",
       "collection": "Veidoli",
       "detail": {
-        "en": "A raised fold sweeps from the chin to the rim. The opening dips beside the nose to reveal the inside of the bowl.",
-        "lv": "Reljefa kroka stiepjas no zoda līdz augšmalai. Līdzās degunam mala nolaižas, atklājot trauka iekšpusi.",
-        "ru": "Рельефная складка идёт от подбородка к краю чаши. У переносицы край опускается, открывая внутреннюю часть сосуда.",
-        "pl": "Wypukła fałda biegnie od brody aż po brzeg. Przy nosie krawędź opada, odsłaniając wnętrze misy.",
-        "uk": "Рельєфна складка простягається від підборіддя до краю чаші. Біля перенісся край опускається, відкриваючи внутрішню частину посудини."
+        "en": "A fold curves from the chin past a closed eye. The rim dips over the other cheek, revealing the wax and wooden wick.",
+        "lv": "No zoda gar aizvērtu aci vijas kroka. Virs otra vaiga mala nolaižas, atsedzot vasku un koka dakti.",
+        "ru": "Складка поднимается от подбородка к закрытому глазу. Над другой щекой край опускается, открывая воск и деревянный фитиль.",
+        "pl": "Fałda biegnie od brody wzdłuż zamkniętego oka. Nad drugim policzkiem brzeg opada, odsłaniając wosk i drewniany knot.",
+        "uk": "Складка здіймається від підборіддя до заплющеного ока. Над другою щокою край опускається, відкриваючи віск і дерев’яний ґніт."
       },
       "size": [
         95.9,
@@ -411,9 +411,9 @@
       "finishes": [],
       "waxes": [],
       "scents": [],
-      "candle": false,
-      "waxLevel": 0,
-      "waxRadius": 0,
+      "candle": true,
+      "waxLevel": 39,
+      "waxRadius": 33.6,
       "seats": [],
       "deck": 0,
       "fits": []
@@ -441,7 +441,7 @@
       "size": [
         94.27,
         81.12,
-        132.0
+        132
       ],
       "model": "/sets/77_Flora.glb",
       "image": "/sets/77_Flora.webp",
@@ -604,6 +604,44 @@
       "candle": false,
       "waxLevel": 0,
       "waxRadius": 0,
+      "seats": [],
+      "deck": 0,
+      "fits": []
+    },
+    {
+      "id": "82_Skaviens",
+      "name": {
+        "en": "Skāviens · Candle in cupped hands",
+        "lv": "Skāviens · Svece plaukstās",
+        "ru": "Skāviens · Свеча в ладонях",
+        "pl": "Skāviens · Świeca w dłoniach",
+        "uk": "Skāviens · Свічка в долонях"
+      },
+      "active": true,
+      "cents": 0,
+      "group": "light",
+      "collection": "Veidoli",
+      "detail": {
+        "en": "Ten fingers cup the candle. They rise from a rounded base, each fingertip finishing at a different height around the wooden wick.",
+        "lv": "Desmit pirksti ieskauj sveci. Tie paceļas no noapaļotas pamatnes un dažādā augstumā veido malu ap koka dakti.",
+        "ru": "Десять пальцев обхватывают свечу. От округлого основания они поднимаются на разную высоту вокруг деревянного фитиля.",
+        "pl": "Dziesięć palców otula świecę. Wyrastają z zaokrąglonej podstawy i na różnej wysokości tworzą brzeg wokół drewnianego knota.",
+        "uk": "Десять пальців обіймають свічку. Від округлої основи вони здіймаються на різну висоту навколо дерев’яного ґнота."
+      },
+      "size": [
+        88.31,
+        88.27,
+        113.99
+      ],
+      "model": "/sets/82_Skaviens.glb",
+      "image": "/sets/82_Skaviens.webp",
+      "preview": true,
+      "finishes": [],
+      "waxes": [],
+      "scents": [],
+      "candle": true,
+      "waxLevel": 78,
+      "waxRadius": 20.25,
       "seats": [],
       "deck": 0,
       "fits": []

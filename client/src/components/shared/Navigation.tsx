@@ -1,6 +1,7 @@
 import {useSetText} from "@/lib/setCopy";
 import {useStudio} from "@/components/shop/SetCollection";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/lib/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,8 @@ export function Navigation() {
   const { t, language, setLanguage } = useLanguage();
   const [compact, setCompact] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const panel = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const update = () => setCompact(window.scrollY > 24);
@@ -49,12 +52,29 @@ export function Navigation() {
   }, [location]);
 
   useEffect(() => {
+    if (!drawerOpen) return;
+    const nav = panel.current!;
+    const trigger = menu.current;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    nav.querySelector("button")?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setDrawerOpen(false);
+      if (event.key !== "Tab") return;
+      const stops = nav.querySelectorAll<HTMLElement>("button, a[href]");
+      const first = stops[0], last = stops[stops.length - 1];
+      if (document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [drawerOpen]);
 
   const links = [
     { href: "/", label: t("v4.nav.home") },
@@ -95,7 +115,7 @@ export function Navigation() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="lang hide-sm" aria-label={t("v4.nav.lang")}>
-                  {language.toUpperCase()}
+                  {language.toUpperCase()} <ChevronDown size={14} aria-hidden />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[170px]">
@@ -122,6 +142,8 @@ export function Navigation() {
 
             <button
               className="icon-btn menu-btn"
+              ref={menu}
+              aria-controls="site-drawer"
               onClick={() => setDrawerOpen(true)}
               aria-expanded={drawerOpen}
               aria-label={t("v4.nav.open")}
@@ -132,9 +154,10 @@ export function Navigation() {
         </div>
       </header>
 
-      <div className={cn("drawer", drawerOpen && "is-open")} aria-hidden={!drawerOpen}>
+      <div className={cn("drawer", drawerOpen && "is-open")} id="site-drawer" inert={!drawerOpen} aria-hidden={!drawerOpen}>
         <div className="drawer__scrim" onClick={() => setDrawerOpen(false)} />
-        <nav className="drawer__panel" aria-label={t("v4.nav.menu")}>
+        <nav className="drawer__panel" ref={panel} aria-label={t("v4.nav.menu")}
+          onClick={event => { if ((event.target as Element).closest("a")) setDrawerOpen(false); }}>
           <button
             className="icon-btn"
             onClick={() => setDrawerOpen(false)}
@@ -144,11 +167,11 @@ export function Navigation() {
             <img src={ICONS.close} alt="" />
           </button>
           {links.map((link) => (
-            <Link key={link.href} href={link.href}>
+            <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined}>
               {link.label}
             </Link>
           ))}
-          <div style={{ display: "flex", gap: ".5rem", marginTop: "1rem" }}>
+          <div className="drawer__tools">
             {LANGUAGES.map((item) => (
               <button
                 key={item.code}

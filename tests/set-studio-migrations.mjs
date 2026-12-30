@@ -133,7 +133,7 @@ try {
   await apply(masters);
   assert.deepEqual(await current(), polished);
   const addVeidoli = "0025_veidoli.sql";
-  const { pieces: previews } = JSON.parse(readFileSync(new URL("../server/db/veidoli.json", import.meta.url), "utf8"));
+  const previews = JSON.parse(sql(addVeidoli).split("$veidoli$")[1]);
   assert.equal(previews.length, 16);
   await apply(addVeidoli);
   const expanded = { ...polished, revision: polished.revision + 1, pieces: [...polished.pieces, ...previews] };
@@ -155,6 +155,34 @@ try {
   await apply(masters);
   await apply(addVeidoli);
   assert.deepEqual(await current(), updatedPartial);
+  const candles = "0026_veidoli_candles.sql";
+  const { pieces: veidoli } = JSON.parse(readFileSync(new URL("../server/db/veidoli.json", import.meta.url), "utf8"));
+  const portrait = (s) => s.pieces.find(p => p.id === "76_Plivurs");
+  const customPortrait = structuredClone(updatedPartial);
+  Object.assign(portrait(customPortrait), { active: false, cents: 3250, group: "gift" });
+  portrait(customPortrait).name.lv = "Mūsu svece";
+  portrait(customPortrait).detail.en = "Workshop edition";
+  await pg.query("UPDATE set_studio SET value=$1", [JSON.stringify(customPortrait)]);
+  await apply(candles);
+  const retainedPortrait = await current();
+  assert.deepEqual(portrait(retainedPortrait), {
+    ...portrait({ pieces: veidoli }), active: false, cents: 3250, group: "gift",
+    name: { ...portrait({ pieces: veidoli }).name, lv: "Mūsu svece" },
+    detail: { ...portrait({ pieces: veidoli }).detail, en: "Workshop edition" },
+  });
+  const uploaded = structuredClone(retainedPortrait);
+  Object.assign(portrait(uploaded), { ...portrait(customPortrait), model: "https://example.com/custom.glb" });
+  uploaded.pieces.at(-1).name.en = "Local name";
+  uploaded.pieces.reverse();
+  await pg.query("UPDATE set_studio SET value=$1", [JSON.stringify(uploaded)]);
+  await apply(candles);
+  assert.deepEqual(await current(), uploaded);
+  await pg.query("UPDATE set_studio SET value=$1", [JSON.stringify(expanded)]);
+  await apply(candles);
+  const withCandles = { ...expanded, revision: expanded.revision + 1, pieces: [...polished.pieces, ...veidoli] };
+  assert.deepEqual(await current(), withCandles);
+  await apply(candles);
+  assert.deepEqual(await current(), withCandles);
   await pg.exec(`
  INSERT INTO products(name,slug,price) VALUES('Original','original',8);
  INSERT INTO orders(total_amount,status,shipping_address) VALUES(8,'delivered','{"email":"past@example.com","name":"Earlier"}');

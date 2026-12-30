@@ -23,7 +23,7 @@ export function previewOf(piece: Piece | undefined, requested?: string | null) {
 }
 
 export function studioAsset(url: string) {
-  return /^\/sets\/[\w/-]+\.(glb|webp)$/.test(url) ? url + "?surface=20261229" : url;
+  return /^\/sets\/[\w/-]+\.(glb|webp)$/.test(url) ? url + "?surface=20261230" : url;
 }
 
 // Only rewrite a direct lamp link. A basket, preset or custom upload keeps its own URL.

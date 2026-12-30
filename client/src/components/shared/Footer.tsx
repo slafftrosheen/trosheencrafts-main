@@ -1,6 +1,6 @@
 import {useSetText} from "@/lib/setCopy";
 import {useStudio} from "@/components/shop/SetCollection";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
 import { NewsletterForm } from "@/components/brand/NewsletterForm";
@@ -11,6 +11,7 @@ export function Footer() {
   const st=useSetText(),{data:studio}=useStudio();
   const { t } = useLanguage();
   const config = useSiteConfig();
+  const [location] = useLocation();
 
   const email = config.contact.email || "slaff.trosheen@gmail.com";
   const phone = config.contact.phone && !/[xX]{2,}/.test(config.contact.phone)
@@ -83,13 +84,13 @@ export function Footer() {
           </ul>
         </div>
 
-        <div>
+        {location !== "/" && <div>
           <h4>{t("v4.footer.news.title")}</h4>
           <p className="note" style={{ color: "#D9D2C3" }}>
             {t("v4.footer.news.desc")}
           </p>
           <NewsletterForm source="footer" variant="footer" />
-        </div>
+        </div>}
       </div>
 
       <div className="wrap footer-base">

@@ -5,6 +5,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { apiClient } from "@/lib/apiClient";
 import { Lottie } from "@/components/brand/Lottie";
 import { Ornament } from "@/components/brand/Ornament";
+import { useHomepageImages } from "@/hooks/useHomepageImages";
 
 const Arrow = () => (
   <svg
@@ -25,6 +26,7 @@ const PAGE_SIZE = 12;
 
 export default function BlogPage() {
   const { t, language } = useLanguage();
+  const { image } = useHomepageImages();
   const {
     data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage,
   } = useInfiniteQuery({
@@ -140,19 +142,26 @@ export default function BlogPage() {
             {isError && <p role="alert" className="center note">{t("v4.journal.loadError")}</p>}
           </>
         ) : (
-          <>
-            <div className="divider" aria-hidden="true">
-              <Ornament name="auseklis" size="sm" draw />
-            </div>
-            <div className="empty" data-reveal>
-              <Lottie file="trosheen-04-sprouting-planter.json" mode="view" className="empty__art" />
-              <h3>{t("v4.journal.empty.title")}</h3>
-              <p>{t("v4.journal.empty.desc")}</p>
-              <Link className="btn btn--ghost" href="/#nl">
-                {t("v4.journal.empty.cta")}
+          <div className="journal-intro">
+            <div className="journal-reading">
+              <Link href="/about">
+                <img src={image("journalFeature") || "/photos/photo-i02.webp"} alt="" />
+                <span className="eyebrow">{t("v4.nav.story")}</span>
+                <h2>{t("v4.story.hero.title")} <Arrow /></h2>
+                <p>{t("v4.story.hero.lead")}</p>
+              </Link>
+              <Link href="/guide">
+                <img src="/photos/piece-11.webp" alt="" />
+                <span className="eyebrow">{t("v4.nav.care")}</span>
+                <h2>{t("v4.care.hero.title")} <Arrow /></h2>
+                <p>{t("v4.care.hero.lead")}</p>
               </Link>
             </div>
-          </>
+            <div className="journal-notice">
+              <p>{t("v4.journal.empty.desc")}</p>
+              <a className="quiet-link" href="#footer-newsletter">{t("v4.journal.empty.cta")} <Arrow /></a>
+            </div>
+          </div>
         )}
       </div>
     </section>

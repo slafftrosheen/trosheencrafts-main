@@ -9,6 +9,7 @@ import veidoli from '../server/db/veidoli.json';
 import daugavpils from '../server/db/daugavpils.json';
 import studio from '../server/db/baltic-relief.json';
 import lamps from '../client/src/components/shop/lampViews.json';
+import { workshopPhotographs } from '../client/src/components/shop/workshopPhotos';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,6 +22,8 @@ async function buildServer() {
   const expected = new Set([
     ...[...studio.pieces, ...daugavpils.pieces, ...valentine.pieces, ...raksti.pieces, ...orbita.pieces, ...veidoli.pieces].flatMap(piece => [piece.model, piece.image]),
     ...[...studio.presets, ...daugavpils.presets, ...valentine.presets, ...raksti.presets, ...orbita.presets].map(preset => preset.image),
+    '/sets/mineral.webp', '/sets/swatch.webp',
+    ...Object.values(workshopPhotographs).flat().map(photo => photo.src),
     ...studio.finishes.map(f => '/sets/' + (f.texture === 'plain' ? 'grain' : f.texture) + '.png'),
     ...Object.values(lamps).flat().flatMap(v => [v.model, v.image, v.image.replace(/\.webp$/, '_lit.webp')]),
   ]);

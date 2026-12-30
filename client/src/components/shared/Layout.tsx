@@ -1,7 +1,7 @@
-import {useStudio} from "@/components/shop/SetCollection";
+import { useStudio } from "@/components/shop/SetCollection";
 import { studioAsset } from "@/components/shop/lampPreviews";
 import { useEffect, useRef } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useBrandMotion } from "@/lib/useBrandMotion";
 import { SEO } from "./SEO";
@@ -18,9 +18,15 @@ interface LayoutProps {
 /** Trosheen v4 storefront shell: season ribbon, header + drawer, page, footer. */
 export function Layout({ children }: LayoutProps) {
   const [location] = useLocation();
-  const { t,language } = useLanguage();
-  const {data:studio}=useStudio();
-  const sets=location==="/constructor"&&studio?.enabled?studio:null;
+  const { t, language } = useLanguage();
+  const { data: studio } = useStudio();
+  const query = new URLSearchParams(useSearch());
+  const sets = location === "/constructor" && studio?.enabled ? studio : null;
+  // Only a published catalogue ID can form a share link. Keep basket edits,
+  // search terms and arbitrary query parameters out of the page metadata.
+  const piece = !query.has("edit") && !query.has("set")
+    ? sets?.pieces.find(p => p.active && p.preview && p.id === query.get("piece")) : undefined;
+  const image = piece?.image ?? sets?.presets[0]?.image;
   const rootRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const previousPath = useRef(location);
@@ -70,9 +76,10 @@ export function Layout({ children }: LayoutProps) {
       </a>
 
       <SEO
-        title={sets?sets.title[language]:location === "/" ? t("brand.seo_home") : t(seoKey || "brand.tagline")}
-        description={sets?sets.intro[language]:t(seoDescriptionKey)}
-        image={sets?.presets[0]?.image ? studioAsset(sets.presets[0].image) : undefined}
+        title={piece?.name[language] ?? sets?.title[language] ?? t(location === "/" ? "brand.seo_home" : seoKey || "brand.tagline")}
+        description={piece?.detail[language] ?? sets?.intro[language] ?? t(seoDescriptionKey)}
+        image={image ? studioAsset(image) : undefined}
+        url={piece ? window.location.origin + "/constructor?piece=" + encodeURIComponent(piece.id) : undefined}
       />
 
       <SeasonRibbon />

@@ -1,9 +1,9 @@
-import { Component, Suspense, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRoute, Link } from "wouter";
-import { Canvas } from "@react-three/fiber";
-import { OrbitControls, PerspectiveCamera, Environment, ContactShadows, useGLTF, Html, useProgress } from "@react-three/drei";
-import { ArrowLeft, Heart, Share2, Maximize2, Eye } from "lucide-react";
+import { useHistoryState } from "wouter/use-browser-location";
+import type { PublicGalleryItem } from "@/components/gallery/GalleryMediaCard";
+import { ArrowLeft, Heart, Share2, Maximize2, Eye, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/LanguageContext";
 import { localizedText } from "@/lib/localizedContent";
@@ -11,21 +11,14 @@ import { apiClient } from "@/lib/apiClient";
 import { toast } from "sonner";
 import { BrandMotion } from "@/components/shared/BrandMotion";
 
-function CanvasLoader() {
-  const { progress } = useProgress();
-  return (
-    <Html center>
-      <div role="status" className="border border-border bg-background/90 px-4 py-2 text-xs font-medium backdrop-blur">
-        {progress.toFixed(0)}%
-      </div>
-    </Html>
-  );
-}
+import { useStudio } from "@/components/shop/SetCollection";
+import { previewFinishes, previewFinishId } from "@/components/shop/castFinish";
+import { studioAsset } from "@/components/shop/lampPreviews";
+import { allowed, type ResolvedLine } from "../../../shared/setStudio";
 
-function GltfModel({ url }: { url: string }) {
-  const { scene } = useGLTF(url);
-  return <primitive object={scene} />;
-}
+// Photo and video pages never need to download the 3D engine.
+const UploadedModel = lazy(() => import("@/components/gallery/UploadedModel"));
+const CastViewer = lazy(() => import("@/components/shop/CandlePreview3D"));
 
 class ModelErrorBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -34,27 +27,40 @@ class ModelErrorBoundary extends Component<{ children: ReactNode; fallback: Reac
 }
 
 function ThreeViewer({ modelUrl }: { modelUrl: string }) {
-  return (
-    <div className="h-[55vh] min-h-[420px] w-full overflow-hidden rounded-3xl border border-border bg-muted/40">
-      <Canvas>
-        <PerspectiveCamera makeDefault position={[0, 2, 5]} />
-        <OrbitControls enablePan enableZoom enableRotate minDistance={2} maxDistance={10} />
-        <ambientLight intensity={0.5} />
-        <directionalLight position={[10, 10, 5]} intensity={1} />
-        <directionalLight position={[-10, -10, -5]} intensity={0.3} />
-        <Suspense fallback={<CanvasLoader />}>
-          <GltfModel url={modelUrl} />
-          <ContactShadows position={[0, -2, 0]} opacity={0.35} scale={10} blur={2} />
-          <Environment preset="studio" />
-        </Suspense>
-      </Canvas>
+  const { data: studio, isPending } = useStudio();
+  const path = new URL(modelUrl, window.location.href);
+  const bundled = path.origin === window.location.origin && path.pathname.startsWith("/sets/");
+  const parts = useMemo<ResolvedLine[] | undefined>(() => {
+    if (!bundled || !studio?.enabled) return;
+    const p = studio.pieces.find(piece => piece.active && piece.model === path.pathname);
+    if (!p) return;
+    const finish = previewFinishId(studio, p);
+    const f = previewFinishes(studio, p).find(f => f.id === finish);
+    if (!f) return;
+    const w = p.candle ? studio.waxes.find(w => w.active && allowed(p.waxes, w.id)) : undefined;
+    return [{ p, f, w, a: undefined, cents: 0 }];
+  }, [studio, bundled, path.pathname]);
+
+  if (bundled && isPending) return <div className="ts-stage" aria-busy="true" />;
+  if (parts) return (
+    <div className="ts-stage">
+      <Suspense fallback={<div className="ts-poster"><img src={studioAsset(parts[0].p.image)} alt="" /></div>}>
+        <CastViewer parts={parts} />
+      </Suspense>
     </div>
+  );
+
+  return (
+    <Suspense fallback={<div className="ts-stage" aria-busy="true" />}>
+      <UploadedModel modelUrl={modelUrl} />
+    </Suspense>
   );
 }
 
-function MediaViewer({ item }: { item: any }) {
-  const [fullscreen, setFullscreen] = useState(false);
-  const { t } = useLanguage();
+function MediaViewer({ item }: { item: PublicGalleryItem }) {
+  const zoom = useRef<HTMLDialogElement>(null);
+  const { t, language } = useLanguage();
+  const title = localizedText(item.title, item.titleTranslations, language);
 
   if (item.type === "3d") {
     const fallback = <div role="status" className="surface-muted flex min-h-[340px] items-center justify-center p-10 text-center text-muted-foreground">{t("gallery.model_unavailable")}</div>;
@@ -68,14 +74,14 @@ function MediaViewer({ item }: { item: any }) {
     <>
       <div className="relative overflow-hidden rounded-3xl border border-border bg-muted">
         {item.type === "video" ? (
-          <video src={item.mediaUrl} poster={item.thumbnailUrl} controls playsInline className="max-h-[75vh] w-full bg-black object-contain" />
+          <video src={item.mediaUrl} poster={item.thumbnailUrl ?? undefined} controls playsInline className="max-h-[75vh] w-full bg-black object-contain" />
         ) : (
-          <img src={item.mediaUrl} alt={item.title} className="max-h-[75vh] w-full object-contain" />
+          <img src={item.mediaUrl} alt={title} className="max-h-[75vh] w-full object-contain" />
         )}
         {item.type === "photo" && (
           <button
             type="button"
-            onClick={() => setFullscreen(true)}
+            onClick={() => zoom.current?.showModal()}
             className="absolute right-4 top-4 rounded-full bg-black/65 p-3 text-white backdrop-blur hover:bg-black/80"
             aria-label={t("gallery.view_fullscreen")}
           >
@@ -84,15 +90,13 @@ function MediaViewer({ item }: { item: any }) {
         )}
       </div>
 
-      {fullscreen && (
-        <button
-          type="button"
-          onClick={() => setFullscreen(false)}
-          className="fixed inset-0 z-[100] flex cursor-zoom-out items-center justify-center bg-black/95 p-4"
-          aria-label={t("gallery.close_fullscreen")}
-        >
-          <img src={item.mediaUrl} alt={item.title} className="max-h-full max-w-full object-contain" />
-        </button>
+      {item.type === "photo" && (
+        <dialog ref={zoom} className="gallery-zoom" aria-label={title}>
+          <button type="button" onClick={() => zoom.current?.close()} aria-label={t("gallery.close_fullscreen")}>
+            <img src={item.mediaUrl} alt={title} />
+            <X size={25} aria-hidden />
+          </button>
+        </dialog>
       )}
     </>
   );
@@ -102,12 +106,14 @@ export default function GalleryDetailPage() {
   const { t, language } = useLanguage();
   const [, params] = useRoute("/gallery/:slug");
   const slug = params?.slug;
+  const state = useHistoryState<{ galleryFilters?: string } | null>();
+  const galleryLink = "/gallery" + (typeof state?.galleryFilters === "string" && state.galleryFilters.startsWith("?") ? state.galleryFilters : "");
   const queryClient = useQueryClient();
   const [heartAnimation, setHeartAnimation] = useState(0);
 
   const { data: item, isLoading, isError } = useQuery({
     queryKey: ["galleryItem", slug],
-    queryFn: () => apiClient.get<any>("/gallery/items/" + slug),
+    queryFn: () => apiClient.get<PublicGalleryItem>("/gallery/items/" + slug),
     enabled: !!slug,
   });
 
@@ -152,7 +158,7 @@ export default function GalleryDetailPage() {
         <div>
           <h1 className="font-serif text-4xl font-semibold">{t("gallery.item_not_found")}</h1>
           <Button asChild className="mt-6">
-            <Link href="/gallery">{t("gallery.back_to_gallery")}</Link>
+            <Link href={galleryLink}>{t("gallery.back_to_gallery")}</Link>
           </Button>
         </div>
       </div>
@@ -160,10 +166,10 @@ export default function GalleryDetailPage() {
   }
 
   return (
-    <div className="page-shell pt-8 sm:pt-10">
-      <div className="site-container">
+    <div className="gallery-detail section section--tight">
+      <div className="wrap">
         <Link
-          href="/gallery"
+          href={galleryLink}
           className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -173,7 +179,7 @@ export default function GalleryDetailPage() {
         <div className="mt-8 grid gap-10 lg:grid-cols-[1.35fr_.65fr] lg:gap-14">
           <div>
             <MediaViewer item={item} />
-            {item.tags?.length > 0 && (
+            {!!item.tags?.length && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {item.tags.map((tag: string) => (
                   <span key={tag} className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground">
@@ -198,7 +204,7 @@ export default function GalleryDetailPage() {
               <span className="flex items-center gap-1.5"><Heart className="h-4 w-4" /> {item.likes}</span>
             </div>
 
-            <div className="mt-6 flex gap-3">
+            <div className="mt-6 flex flex-wrap gap-3 gallery-actions">
               <Button onClick={() => likeMutation.mutate(item.id)} disabled={likeMutation.isPending}>
                 <BrandMotion name="heart" mode="manual" trigger={heartAnimation} className="h-7 w-7" poster="/brand/icons/wishlist.svg" />
                 {t("gallery.like_this")}
@@ -210,7 +216,7 @@ export default function GalleryDetailPage() {
             </div>
 
             {item.type === "3d" && (
-              <p className="surface-muted mt-7 p-5 text-sm leading-6 text-muted-foreground">
+              <p className="gallery-control-note">
                 {t("gallery.model_help")}
               </p>
             )}

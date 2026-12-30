@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { SEASONS, applySeason, currentSeason } from "@/lib/seasons";
 import { Lottie } from "./Lottie";
+import { Ornament } from "./Ornament";
 
 /** Thin spruce ribbon above the header: this month's courtyard line. */
 export function SeasonRibbon() {
@@ -17,8 +18,9 @@ export function SeasonRibbon() {
 
   return (
     <div className="season-ribbon">
-      <span className="dot" aria-hidden="true" />
+      <Ornament name="auseklis" size="sm" />
       <span>{line}</span>
+      <Ornament name="auseklis" size="sm" />
     </div>
   );
 }

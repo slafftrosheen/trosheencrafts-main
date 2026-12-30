@@ -95,12 +95,6 @@ export function useBrandMotion(rootRef: React.RefObject<HTMLElement | null>) {
     });
     mutations.observe(root, { childList: true, subtree: true });
 
-    /* ---------- magnetic buttons (fine pointers only) ---------- */
-    const finePointer = window.matchMedia("(pointer:fine)").matches;
-    if (finePointer && !reduced) {
-      root.querySelectorAll<HTMLElement>(".btn").forEach((btn) => btn.classList.add("is-magnet"));
-    }
-
     /* ---------- scroll-driven effects: progress, hero parallax, timeline ---------- */
     let ticking = false;
     const onFrame = () => {
@@ -109,7 +103,7 @@ export function useBrandMotion(rootRef: React.RefObject<HTMLElement | null>) {
       progressBar.style.setProperty("--sp", max > 0 ? (window.scrollY / max).toFixed(4) : "0");
 
       if (!reduced && !mobileLite) {
-        const heroImg = root.querySelector<HTMLElement>(".hero__media img");
+        const heroImg = root.querySelector<HTMLElement>(".hero:not([data-veidoli]) .hero__media img");
         if (heroImg && window.scrollY < window.innerHeight * 1.2) {
           heroImg.style.setProperty("--py", `${(window.scrollY * 0.25).toFixed(1)}px`);
         }
@@ -131,26 +125,6 @@ export function useBrandMotion(rootRef: React.RefObject<HTMLElement | null>) {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     onFrame();
-
-    /* ---------- delegated pointer effects (survive React re-renders) ---------- */
-    const onPointerMove = (event: PointerEvent) => {
-      if (!finePointer || reduced) return;
-      const target = event.target as Element | null;
-      const btn = target?.closest?.(".btn");
-      if (!(btn instanceof HTMLElement)) return;
-      btn.classList.add("is-magnet");
-      const rect = btn.getBoundingClientRect();
-      const x = (event.clientX - rect.left - rect.width / 2) * 0.18;
-      const y = (event.clientY - rect.top - rect.height / 2) * 0.28;
-      btn.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-    };
-    const onPointerOut = (event: PointerEvent) => {
-      const target = event.target as Element | null;
-      const btn = target?.closest?.(".btn");
-      if (btn instanceof HTMLElement) btn.style.transform = "";
-    };
-    root.addEventListener("pointermove", onPointerMove);
-    root.addEventListener("pointerout", onPointerOut);
 
     /* ---------- story chapter navigation highlight ---------- */
     const chapterLinks = Array.from(
@@ -181,8 +155,6 @@ export function useBrandMotion(rootRef: React.RefObject<HTMLElement | null>) {
       chapterObserver?.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      root.removeEventListener("pointermove", onPointerMove);
-      root.removeEventListener("pointerout", onPointerOut);
     };
   }, [rootRef]);
 }

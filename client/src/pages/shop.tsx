@@ -1,8 +1,9 @@
 import { matchesPiece } from "@/components/shop/pieceSearch";
 import { matchesCollection, SetFeature, SetShelf, useStudio } from "@/components/shop/SetCollection";
 import { useSetText } from "@/lib/setCopy";
-import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { useEffect, useMemo } from "react";
+import { Link, useLocation, useSearch } from "wouter";
+import { ChevronDown, Heart, Search } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { localizedText } from "@/lib/localizedContent";
 import { useWishlist } from "@/lib/wishlist";
@@ -14,75 +15,65 @@ import { ProductCardV4, productTitle } from "@/components/brand/ProductCardV4";
 type SortOrder = "featured" | "newest" | "price-asc" | "price-desc";
 
 const COLLECTIONS = [
-  { chip: "v4.shop.filter.all", match: () => true },
-  { chip: "v4.cat1.title", match: (product: Product) => /candle|svec/i.test(product.category || "") },
-  { chip: "v4.cat2.title", match: (product: Product) => /design|dizain/i.test(product.category || "") },
-  { chip: "v4.cat3.title", match: (product: Product) => /garden|dārz|darz/i.test(product.category || "") },
+  { id: "", chip: "v4.shop.filter.all", match: () => true },
+  { id: "candles", chip: "v4.cat1.title", match: (product: Product) => /candle|svec/i.test(product.category || "") },
+  { id: "decor", chip: "v4.cat2.title", match: (product: Product) => /design|dizain/i.test(product.category || "") },
+  { id: "garden", chip: "v4.cat3.title", match: (product: Product) => /garden|dārz|darz/i.test(product.category || "") },
 ];
 
 export default function ShopPage() {
   const { t, language } = useLanguage();
-  const [location, go] = useLocation();
+  const [, go] = useLocation();
+  const query = useSearch();
+  const url = useMemo(() => new URL("/shop?" + query, window.location.origin), [query]);
   const { data: studio } = useStudio();
   const st = useSetText();
   const { data: products, isLoading, isError, refetch } = useProducts();
   const wishedIds = useWishlist((state) => state.ids);
 
-  const [chip, setChip] = useState(0);
-  const [requested, requestCollection] = useState("");
-  const editions = Array.from(new Set(studio?.pieces?.flatMap(p => p.collection ? [p.collection] : [])));
+  const savedOnly = url.searchParams.get("view") === "saved";
+  const requested = savedOnly ? "" : url.searchParams.get("collection") || "";
+  const editions = Array.from(new Set(studio?.pieces?.flatMap(p => p.active && p.collection ? [p.collection] : [])));
   const collection = studio?.enabled
     ? editions.find(name => name.toLowerCase() === requested.toLowerCase())
     : undefined;
-  const [sort, setSort] = useState<SortOrder>("featured");
-  const [search, setSearch] = useState("");
-  const [savedOnly, setSavedOnly] = useState(
-    () =>
-      typeof window !== "undefined" && new URLSearchParams(window.location.search).get("view") === "saved",
-  );
+  const category = savedOnly || requested ? null : url.searchParams.get("category");
+  const chip = category === "pieces" && studio?.enabled
+    ? -1 : Math.max(0, COLLECTIONS.findIndex(c => c.id === category));
+  const order = url.searchParams.get("sort");
+  const sort: SortOrder = order === "newest" || order === "price-asc" || order === "price-desc" ? order : "featured";
+  const search = url.searchParams.get("q") || "";
+  const focus = url.searchParams.get("focus");
+  const view = url.searchParams.get("view");
 
   useEffect(() => {
-    const syncView = () => {
-      const url = new URL(window.location.href);
-      if (url.searchParams.get("view") === "custom") {
-        go("/constructor", { replace: true });
-      }
-      const saved = url.searchParams.get("view") === "saved";
-      setSavedOnly(saved);
-      requestCollection(saved ? "" : url.searchParams.get("collection") || "");
-    };
-    syncView();
-    window.addEventListener("popstate", syncView);
-    return () => window.removeEventListener("popstate", syncView);
-  }, [location]);
-
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("focus") !== "search") return;
+    if (view === "custom") {
+      go("/constructor", { replace: true });
+    }
+    if (focus !== "search") return;
     const frame = requestAnimationFrame(() => document.getElementById("shop-search")?.focus());
     return () => cancelAnimationFrame(frame);
-  }, [location]);
+  }, [view, focus, go]);
 
-  function chooseChip(index: number, edition = "") {
-    setChip(index);
-    requestCollection(edition);
-    const url = new URL(window.location.href);
-    if (edition) url.searchParams.set("collection", edition);
-    else url.searchParams.delete("collection");
-    if (index < 0 || edition) {
-      setSavedOnly(false);
-      url.searchParams.delete("view");
-    }
-    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  // Keep the search and sorting when a visitor comes back from a preview.
+  function refine(key: "q" | "sort", value: string) {
+    const next = new URL(url);
+    if (value && !(key === "sort" && value === "featured")) next.searchParams.set(key, value);
+    else next.searchParams.delete(key);
+    go(next.pathname + next.search, { replace: true });
   }
 
-  const toggleSaved = () => {
-    const next = !savedOnly;
-    setSavedOnly(next);
-    const url = new URL(window.location.href);
-    if (next) url.searchParams.set("view", "saved");
-    else url.searchParams.delete("view");
-    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
-  };
+  function chooseChip(index: number, { edition, saved, resetSearch }: {
+    edition?: string; saved?: boolean; resetSearch?: boolean;
+  } = {}) {
+    const next = new URL(url);
+    for (const key of ["view", "category", "collection", "focus"]) next.searchParams.delete(key);
+    if (resetSearch) next.searchParams.delete("q");
+    if (saved) next.searchParams.set("view", "saved");
+    else if (edition) next.searchParams.set("collection", edition);
+    else if (index) next.searchParams.set("category", index === -1 ? "pieces" : COLLECTIONS[index].id);
+    if (next.href !== url.href) go(next.pathname + next.search);
+  }
 
   const published = useMemo(() => (products || []).filter((product) => product.published), [products]);
 
@@ -119,36 +110,47 @@ export default function ShopPage() {
   const chips = useMemo(
     () =>
       COLLECTIONS.map((entry, index) => ({ ...entry, index })).filter(
-        (entry) => entry.index === 0 || published.some(entry.match),
+        (entry) => entry.index === 0 || published.some(entry.match) ||
+          (entry.id === "candles" && studio?.enabled && studio.pieces.some(p => p.active && p.candle)),
       ),
-    [published],
+    [published, studio],
   );
+  const onlySets = !!studio?.enabled && !savedOnly && (!!collection || chip === -1 || (!published.length && !isLoading && chip <= 1));
+  const includeStudio = !!studio?.enabled && !savedOnly && chip <= 1;
+  const studioResults = includeStudio && studio && (
+    onlySets ||
+    ((chip === 1 || !!search.trim()) && (
+      (chip !== 1 && studio.presets.some(preset => matchesCollection(preset, search))) ||
+      studio.pieces.some(p => p.active && (chip !== 1 || p.candle) && matchesPiece(p, search, language, st(p.group)))
+    ))
+  );
+  const showBuilder = !savedOnly && !collection && chip === 0 && !search.trim() && !url.searchParams.has("focus");
 
   return (
-    <div>
+    <div className="workshop-shop">
       <section className="ts-shop-intro">
         <div className="wrap">
           <div>
             <p className="eyebrow">
               <Ornament name="jumis" size="sm" draw /> {t("v4.shop.eyebrow")}
             </p>
-            <h1>{t("v4.shop.title")}</h1>
+            <h1>{collection || (savedOnly ? t("v4.shop.saved") : t("v4.shop.title"))}</h1>
           </div>
 
-          <p className="note">{st("manual")}</p>
+          {!savedOnly && <p className="note">{st(collection && studio?.pieces.every(p => p.collection !== collection || p.preview)
+            ? "previewInfo" : "manual")}</p>}
         </div>
       </section>
 
-      {!savedOnly && !collection && <SetFeature shop />}
-      <section className="section" style={{ paddingTop: "1rem" }}>
+      <section className="section shop-catalogue">
         <div className="wrap">
-          <div className="toolbar">
-            <div className="chips">
-              {chips.map((entry, index) => (
+          <div className="toolbar shop-filters">
+            <div className="chips" role="group" aria-label={t("v4.shop.eyebrow")}>
+              {chips.map((entry) => (
                 <button
                   key={entry.chip}
                   className="chip"
-                  aria-pressed={!collection && chip === entry.index}
+                  aria-pressed={!savedOnly && !collection && chip === entry.index}
                   data-filter={entry.index}
                   onClick={() => chooseChip(entry.index)}
                 >
@@ -162,7 +164,7 @@ export default function ShopPage() {
                   aria-pressed={!collection && chip === -1}
                   onClick={() => chooseChip(-1)}
                 >
-                  Trosheen · {st("pieces")} ({studio.pieces.length})
+                  {st("pieces")} <span>{studio.pieces.filter(p => p.active).length}</span>
                 </button>
               )}
               {studio?.enabled && editions.map(name => (
@@ -171,24 +173,22 @@ export default function ShopPage() {
                   type="button"
                   className="chip"
                   aria-pressed={collection === name}
-                  onClick={() => chooseChip(0, name)}
+                  onClick={() => chooseChip(0, { edition: name })}
                 >
-                  {name} ({studio.pieces.filter(p => p.collection === name).length})
+                  {name} <span>{studio.pieces.filter(p => p.active && p.collection === name).length}</span>
                 </button>
               ))}
               <button
                 type="button"
                 className="chip"
                 aria-pressed={savedOnly}
-                onClick={() => {
-                  if (chip === -1 || collection) chooseChip(0);
-                  toggleSaved();
-                }}
+                onClick={() => chooseChip(0, { saved: !savedOnly })}
               >
-                {t("v4.shop.saved")}
+                <Heart size={15} strokeWidth={1.7} aria-hidden /> {t("v4.shop.saved")}
               </button>
             </div>
-            <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
+            <div className="shop-query">
+              <div><Search size={17} strokeWidth={1.7} aria-hidden />
               <label className="sr-only" htmlFor="shop-search">
                 {t("v4.nav.search")}
               </label>
@@ -197,10 +197,11 @@ export default function ShopPage() {
                 className="input"
                 type="search"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => refine("q", event.target.value)}
                 placeholder={t("v4.nav.search")}
-                style={{ borderRadius: "var(--r-pill)", maxWidth: 220 }}
               />
+              </div>
+              <div>
               <label className="sr-only" htmlFor="sort">
                 {t("v4.shop.sort")}
               </label>
@@ -208,23 +209,25 @@ export default function ShopPage() {
                 id="sort"
                 className="select"
                 value={sort}
-                onChange={(event) => setSort(event.target.value as SortOrder)}
+                onChange={(event) => refine("sort", event.target.value)}
               >
                 <option value="featured">{t("v4.shop.sort.featured")}</option>
                 <option value="newest">{t("v4.shop.sort.newest")}</option>
                 <option value="price-asc">{t("v4.shop.sort.asc")}</option>
                 <option value="price-desc">{t("v4.shop.sort.desc")}</option>
               </select>
+              <ChevronDown size={16} aria-hidden /></div>
             </div>
           </div>
 
-          <SetShelf
+          {showBuilder && <SetFeature shop />}
+          {includeStudio && <SetShelf
             sort={sort}
-            term={chip > 0 && !collection ? "" : search}
+            term={search}
             collection={collection}
-            saved={savedOnly}
-            onlySets={!!collection || chip === -1 || (!published.length && !isLoading)}
-          />
+            candles={chip === 1}
+            onlySets={onlySets}
+          />}
           {(collection || chip === -1) && studio?.enabled ? null : isLoading ? (
             <div className="empty" role="status">
               <Lottie file="trosheen-28-loader-seal.json" mode="loop" className="empty__art" />
@@ -247,14 +250,7 @@ export default function ShopPage() {
                 <ProductCardV4 key={product.id} product={product} delay={(index % 4) * 90} />
               ))}
             </div>
-          ) : studio?.enabled &&
-            !savedOnly &&
-            (!published.length ||
-              (!!search.trim() &&
-                ((chip <= 0 && studio.presets.some((preset) => matchesCollection(preset, search))) ||
-                studio.pieces.some((p) =>
-                  matchesPiece(p, search, language, st(p.group)),
-                )))) ? null : (
+          ) : studioResults ? null : (
             <>
               <div className="divider" aria-hidden="true">
                 <Ornament name="auseklis" size="sm" draw />
@@ -276,14 +272,10 @@ export default function ShopPage() {
                       : t("v4.shop.empty.desc")}
                 </p>
                 <div className="btn-row" style={{ justifyContent: "center" }}>
-                  {published.length ? (
+                  {published.length || studio?.enabled ? (
                     <button
                       className="btn"
-                      onClick={() => {
-                        setChip(0);
-                        setSearch("");
-                        if (savedOnly) toggleSaved();
-                      }}
+                      onClick={() => chooseChip(0, { resetSearch: true })}
                     >
                       {t("v4.shop.filter.all")}
                     </button>

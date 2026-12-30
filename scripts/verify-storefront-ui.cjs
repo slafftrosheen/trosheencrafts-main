@@ -26,6 +26,14 @@ const kitAssets = [
   "client/public/fonts/Jost-Variable.ttf",
   "client/public/heroes/trosheen-hero-desktop-05-1920.webp",
   "client/public/heroes/trosheen-hero-mobile-12-1080.webp",
+  "client/public/heroes/veidoli-desktop-1280.webp",
+  "client/public/heroes/veidoli-desktop-1902.webp",
+  "client/public/heroes/veidoli-mobile-640.webp",
+  "client/public/heroes/veidoli-mobile-941.webp",
+  "client/public/sets/veidoli/plivurs-ivory.jpg",
+  "client/public/sets/veidoli/plivurs-bronze.jpg",
+  "client/public/sets/veidoli/skaviens-bronze.jpg",
+  "client/public/sets/veidoli/skaviens-graphite.jpg",
   "client/public/brand/trosheen-lockup-horizontal-spruce.svg",
   "client/public/brand/trosheen-lockup-horizontal-linen.svg",
   "client/public/brand/trosheen-seal-spruce.svg",
@@ -76,7 +84,9 @@ const v4Copy = text("client/src/lib/v4Copy.ts");
 for (const line of v4Copy.split("\n").filter(line => /^\s*"v4\./.test(line))) {
   expect(/\bru:/.test(line) && /\bpl:/.test(line) && /\buk:/.test(line), "All five languages required: " + line.match(/"([^"]+)"/)?.[1]);
 }
-expect(/hero-mobile-\d+-1080\.webp/.test(home), "Keep responsive hero art direction");
+expect(home.includes("veidoli-mobile-941.webp") && home.includes("veidoli-desktop-1902.webp") &&
+  home.includes("media=\"(max-width:700px)\"") && home.includes("bundledHero"),
+  "Keep separate mobile and desktop Veidoli art and preserve the custom hero override");
 expect(home.includes("<PromotionalGallery embedded />"), "Keep promotions on homepage");
 expect(home.includes("className=\"hero\"") && home.includes("hero__content"), "Homepage hero must be kit v4 with live HTML copy");
 expect(home.includes("brand.tagline") && home.includes("v4.hero.lead"), "Homepage hero copy must stay translatable");
@@ -91,7 +101,8 @@ expect(!promotions.includes('bg-gradient-to-t'), "Do not cover promo photography
 const shop = text("client/src/pages/shop.tsx");
 expect(routes.includes('path="/constructor"') && routes.includes("<Constructor />"), "The Trosheen studio remains at its dedicated route");
 expect(!shop.includes("CustomWorkshopWizard") && !shop.includes("v4.shop.tab.custom"), "Remove the unapproved custom-shop request wizard");
-expect(shop.includes('url.searchParams.get("view") === "custom"'), "Custom shop links continue to reach the set studio");
+expect(shop.includes('view === "custom"') && shop.includes('go("/constructor", { replace: true })'),
+  "Custom shop links continue to reach the set studio");
 expect(shop.includes('url.searchParams.get("view") === "saved"'), "Preserve the saved-products deep link");
 const care = text("client/src/pages/guide.tsx");
 expect(care.includes("v4.care.materials.note") && care.includes("v4.care.candle.warning"), "Care page must explain material-specific limits and candle-vessel safety");
@@ -114,7 +125,11 @@ const navigation = text("client/src/components/shared/Navigation.tsx");
 expect(navigation.includes('{ href: "/", label: t("v4.nav.home") }'),
   "Home should be present in the desktop and mobile navigation");
 const detail = text("client/src/pages/galleryDetail.tsx");
-expect(detail.includes("<GltfModel url={modelUrl} />"), "Keep actual GLTF model rendering");
+const uploadViewer = text("client/src/components/gallery/UploadedModel.tsx");
+expect(uploadViewer.includes("<GltfModel url={modelUrl} />") && detail.includes("<UploadedModel modelUrl={modelUrl} />"),
+  "Keep actual GLTF model rendering");
+expect(!detail.includes('from "three"') && detail.includes('lazy(() => import("@/components/gallery/UploadedModel"))'),
+  "Skip the 3D engine when opening a photograph");
 expect(detail.includes('"/gallery/items/" + id + "/like"'), "Keep gallery like API");
 const cart = text("client/src/components/features/ShoppingCart.tsx");
 const checkout = text("client/src/pages/checkout.tsx");
@@ -138,6 +153,7 @@ const localizedPages = [
   "client/src/pages/home.tsx", "client/src/pages/shop.tsx",
   "client/src/components/gallery/GalleryMediaCard.tsx", "client/src/components/gallery/GalleryPreview.tsx",
   "client/src/pages/gallery.tsx", "client/src/pages/galleryDetail.tsx",
+  "client/src/components/gallery/UploadedModel.tsx",
   "client/src/pages/product-detail.tsx", "client/src/pages/cart.tsx",
   "client/src/pages/checkout.tsx", "client/src/pages/contact.tsx",
   "client/src/pages/order-confirmation.tsx", "client/src/pages/order-tracking.tsx",

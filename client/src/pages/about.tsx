@@ -4,18 +4,22 @@ import { useHomepageImages } from "@/hooks/useHomepageImages";
 import { Lottie } from "@/components/brand/Lottie";
 import { Ornament } from "@/components/brand/Ornament";
 import { SplitWords } from "@/components/brand/SplitWords";
+import { DEFAULT_HOMEPAGE_IMAGES } from "@/lib/homepageImages";
 
 export default function AboutPage() {
   const { t } = useLanguage();
   const { image } = useHomepageImages();
+  const family = image("familyFeature");
 
   return (
     <div className="about-page">
       <section className="hero hero--page" style={{ "--focus": "50% 50%" } as React.CSSProperties}>
         <picture className="hero__media">
+          {family === DEFAULT_HOMEPAGE_IMAGES.familyFeature && <>
           <source media="(max-width:700px)" srcSet="/heroes/trosheen-hero-mobile-05-750.webp 750w, /heroes/trosheen-hero-mobile-05-1080.webp 1080w" type="image/webp" />
           <source srcSet="/heroes/trosheen-hero-desktop-04-1280.webp 1280w, /heroes/trosheen-hero-desktop-04-1920.webp 1920w, /heroes/trosheen-hero-desktop-04-2560.webp 2560w" type="image/webp" />
-          <img src={image("familyFeature")} alt={t("v4.story.hero.title")} fetchPriority="high" />
+          </>}
+          <img src={family} alt={t("v4.story.hero.title")} fetchPriority="high" />
         </picture>
         <div className="wrap hero__content">
           <p className="eyebrow">{t("v4.story.hero.eyebrow")}</p>
