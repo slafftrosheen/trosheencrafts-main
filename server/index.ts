@@ -7,6 +7,7 @@ import { pool, testConnection, closeConnection } from "./db";
 import { createApiRouter } from "./routes";
 import uploadRouter from "./routes/upload";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
+import { storefrontAssets } from "./middleware/storefrontAssets";
 import { globalRateLimiter } from "./middleware/rateLimiter";
 import { createServer } from "http";
 import path from "path";
@@ -29,6 +30,9 @@ app.set("trust proxy", 1);
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+
+const distPath = path.join(process.cwd(), "dist", "public");
+if (NODE_ENV === "production") app.use(storefrontAssets(distPath));
 
 const PgSession = ConnectPgSimple(session);
 app.use(
@@ -91,7 +95,6 @@ app.use("/api/upload", uploadRouter);
 app.use("/api", createApiRouter());
 
 if (NODE_ENV === "production") {
-  const distPath = path.join(process.cwd(), "dist", "public");
   app.use(express.static(distPath));
 
   app.use((req, res, next) => {

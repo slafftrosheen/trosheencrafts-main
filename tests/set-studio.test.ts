@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
+import { once } from "node:events";
+import { resolve } from "node:path";
+import express from "express";
+import { storefrontAssets } from "../server/middleware/storefrontAssets";
 import sharp from "sharp";
 import { Box3, Mesh, Raycaster, Texture, Vector3 } from "three";
 import { exampleAvailable, exampleFor, exampleLabel, pieceSubtitle, purpose } from "../client/src/components/shop/atelier";
@@ -39,6 +43,41 @@ const catalogue = studioSchema.parse({
   pieces: [...seed.pieces, ...pack.pieces, ...valentine.pieces, ...raksti.pieces, ...orbita.pieces, ...veidoli.pieces],
   presets: [...seed.presets, ...pack.presets, ...valentine.presets, ...raksti.presets, ...orbita.presets],
 });
+test("public shop media load concurrently without the session store, including 3D range requests", async t => {
+  const app = express();
+  app.use(storefrontAssets(resolve("client/public")));
+  let sessions = 0;
+  app.use((_req, res) => {
+    sessions++;
+    res.sendStatus(503);
+  });
+  const server = app.listen(0, "127.0.0.1");
+  t.after(() => { server.close(); server.closeAllConnections(); });
+  await once(server, "listening");
+  const address = server.address();
+  assert(address && typeof address !== "string");
+  const base = "http://127.0.0.1:" + address.port;
+  const paths = ["/sets/42_Sils_Gift.webp", "/editorial/76_Plivurs-sm.webp", "/atelier/card-forest.webp"];
+  await Promise.all(Array.from({ length: 24 }, async (_, i) => {
+    const path = paths[i % paths.length];
+    const response = await fetch(base + path + "?surface=20261231");
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("set-cookie"), null);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), readFileSync("client/public" + path));
+  }));
+  const model = await fetch(base + "/sets/42_Sils_Gift.glb", { headers: { Range: "bytes=0-3" } });
+  assert.equal(model.status, 206);
+  assert.equal(await model.text(), "glTF");
+  assert.equal((await fetch(base + paths[0], { method: "HEAD" })).status, 200);
+  assert.equal((await fetch(base + "/atelier/removed.webp")).status, 404);
+  assert.equal(sessions, 0);
+  for (const path of ["/", "/shop", "/api/constructor-options", "/api/upload/file.webp", "/index.html"]) {
+    assert.equal((await fetch(base + path)).status, 503);
+  }
+  assert.equal((await fetch(base + paths[0], { method: "POST" })).status, 503);
+  assert.equal(sessions, 6);
+});
+
 test("shop thumbnails and restored baskets use model images and every piece has a named example", () => {
   const sources = [...catalogue.pieces, ...catalogue.presets];
   assert.equal(catalogue.pieces.length, 90);
