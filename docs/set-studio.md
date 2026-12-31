@@ -55,6 +55,8 @@ Upload self-contained GLB files with millimetre coordinates, Y up, base at zero 
 
 Run `npm ci --legacy-peer-deps`, `npm run test:sets`, `node --test tests/*.test.cjs` and `npm run build`. The migration test runs PostgreSQL in memory and does not use a production connection.
 
+On desktop and mobile, open a piece near the end of the shop grid. The 3D preview should open at the top of the page with the example visible. Turn the example off and back on, then use the browser’s Back button. The same card should be in view and have keyboard focus. Repeat after searching for a piece and after opening a set. The shop grid should always show empty casts.
+
 ## Daugavpils
 
 Migration `0020_daugavpils.sql` appends the five designs and the preset at `/constructor?set=daugavpils`. Existing IDs keep their current values. The document revision advances once when additions are made. The release fixture is `server/db/daugavpils.json`. Future edits belong in Admin.

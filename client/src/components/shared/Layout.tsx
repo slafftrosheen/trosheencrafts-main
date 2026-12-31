@@ -1,6 +1,6 @@
 import { useStudio } from "@/components/shop/SetCollection";
 import { studioAsset } from "@/components/shop/lampPreviews";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type MouseEvent } from "react";
 import { useLocation, useSearch } from "wouter";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useBrandMotion } from "@/lib/useBrandMotion";
@@ -13,6 +13,18 @@ import { PageVeil } from "@/components/brand/PageVeil";
 
 interface LayoutProps {
   children: React.ReactNode;
+}
+
+type ShopCard = { href: string; offset: number };
+
+// Keep the card's position on the shop history entry, even when the buyer
+// switches pieces in the constructor. A new trip to Shop starts at the top.
+function rememberCard(event: MouseEvent<HTMLElement>) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="/constructor?"]');
+  if (!link) return;
+  const shopCard: ShopCard = { href: link.href, offset: link.getBoundingClientRect().top };
+  history.replaceState({ ...history.state, shopCard }, "");
 }
 
 /** Trosheen v4 storefront shell: season ribbon, header + drawer, page, footer. */
@@ -34,11 +46,19 @@ export function Layout({ children }: LayoutProps) {
 
   useBrandMotion(rootRef);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (previousPath.current === location) return;
     previousPath.current = location;
-    if (!window.location.hash) window.scrollTo({ top: 0, behavior: "auto" });
-    mainRef.current?.focus({ preventScroll: true });
+    const main = mainRef.current;
+    const saved: ShopCard | undefined = location === "/shop" ? history.state?.shopCard : undefined;
+    const card = saved && Array.from(main?.querySelectorAll<HTMLAnchorElement>("a[href]") ?? [])
+      .find(link => link.href === saved.href);
+    // CSS smooth scrolling can stop halfway down a newly mounted 3D view.
+    if (!window.location.hash) {
+      const top = card && saved ? window.scrollY + card.getBoundingClientRect().top - saved.offset : 0;
+      window.scrollTo({ top, behavior: "instant" });
+    }
+    (card || main)?.focus({ preventScroll: true });
   }, [location]);
 
   const seoTitles: Record<string, string> = {
@@ -90,6 +110,7 @@ export function Layout({ children }: LayoutProps) {
         id="saturs"
         key={location}
         ref={mainRef}
+        onClickCapture={location === "/shop" ? rememberCard : undefined}
         tabIndex={-1}
         className={location === "/constructor" || location === "/shop"
           ? "flex-1 w-full outline-none"
