@@ -116,4 +116,6 @@ node scripts/veidoli/plates.mjs 76_Plivurs 82_Skaviens
 node scripts/veidoli/plates.mjs --all
 ```
 
-By default the 900 × 720 transparent WebP images go to `.cache/plates/sets/` for review. A lamp ID includes all of its lit and unlit shade variants. A preset ID renders the complete set on its fitted tray where available. To update the checked-in files, add `--write` to the chosen command. Change the asset version in `lampPreviews.ts` when refreshing a model, surface or thumbnail. Recheck `npm run test:sets` and `npm run build` before releasing.
+By default the 900 × 720 transparent WebP images go to `.cache/plates/sets/` for review. A lamp ID includes all of its lit and unlit shade variants. A preset ID renders the complete set on its fitted tray where available. Every catalogue render leaves the vessels and holders empty. Reserve use examples for the active 3D preview. See [product imagery](atelier-photography.md) for homepage photography and card textures.
+
+To update the checked-in files, add `--write` to the chosen command. Change the asset version in `lampPreviews.ts` when refreshing a model, surface or thumbnail. Recheck `npm run test:sets` and `npm run build` before releasing.

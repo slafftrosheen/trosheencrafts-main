@@ -131,13 +131,41 @@ export function spoon(b: Props) {
 }
 
 export function napkins(b: Props, modern: boolean) {
-  for (let i = 0; i < 10; i++) {
-    const stack = b.group(b.root, Math.sin(i) * 1.2, 7.5, (i - 4.5) * 2.42);
-    stack.rotation.x = (i - 4.5) * .007;
-    const c = modern ? (i % 2 ? 0x9ca48b : 0x939d80) : (i % 2 ? 0xdac6a0 : 0xe7d5b9);
-    const height = 114 + Math.sin(i * 3.6) * 1.75;
-    b.box(stack, c, 0, height / 2, 0, 116, height, 2.24, 1.1);
-    // Folded paper edge.
-    b.box(stack, c, 0, height - 2.5, .99, 114, 3.6, .54, .24);
+  // A folded edge rests on the 7 mm floor. Fan the tips above the slot
+  // while keeping the stack within its 26 mm opening at the shoulders.
+  const paper = new T.MeshStandardMaterial({ color: modern ? 0xa4b29a : 0xf8ebd1, roughness: .91 });
+  paper.onBeforeCompile = shader => {
+    shader.vertexShader = "varying vec2 paperMM;\n" + shader.vertexShader.replace(
+      "#include <begin_vertex>", "#include <begin_vertex>\npaperMM = uv;",
+    );
+    shader.fragmentShader = "varying vec2 paperMM;\n" + shader.fragmentShader.replace(
+      "#include <color_fragment>",
+      `#include <color_fragment>
+       float edge = paperMM.x;
+       float hem = 1. - smoothstep(.48, .82, abs(edge-4.));
+       float dotRow = 1. - smoothstep(.39, .87, length(vec2(edge-6.4, mod(paperMM.y, 3.2)-1.6)));
+       float fleck = fract(dot(fract(paperMM*vec2(2.17, 1.34)), vec2(15.96,32.24)));
+       diffuseColor.rgb *= 1. + .085*(fleck-.5) - .22*hem - .22*dotRow;`,
+    );
+  };
+  for (let i = -4; i <= 4; i++) {
+    const sheet = new T.BoxGeometry(2, 1, 1, 28, 16, 4);
+    const pos = sheet.getAttribute("position"), uv = sheet.getAttribute("uv");
+    const half = 76 + Math.sin(i * 2.2) * 1.65;
+    for (let k = 0; k < pos.count; k++) {
+      const u = pos.getX(k), v = pos.getY(k) + .5;
+      const side = pos.getZ(k) * 2;
+      const softEdge = .68 * (1 - side * side);
+      const x = u * ((1 - v) * half + .36 + softEdge) + i * (1.15 + 1.55 * v) + 1.45 * Math.sin(i);
+      const y = v * (half + 1.8 * Math.cos(i * 1.75) + softEdge);
+      // The unsupported corners dip below the lip while the crease stays flat.
+      const dip = Math.max(0, (Math.abs(x) - 53) / 28) ** 2 * 4.5;
+      const bow = Math.sin(x * .103 + v * 3) + .42 * Math.cos(x * .194 - v * 2 + i * .8);
+      const z = i * (2.37 + 1.18 * v ** 3) + (.44 + v * .88) * bow;
+      pos.setXYZ(k, x, 7 + y - dip, z + side * (.9 - v * .24));
+      uv.setXY(k, half * (1 - v) * (1 - Math.abs(u)) * .707, y * 1.414);
+    }
+    sheet.computeVertexNormals();
+    b.mesh(b.root, sheet, paper, 0, 0, 0);
   }
 }

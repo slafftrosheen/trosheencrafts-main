@@ -11,7 +11,8 @@ import { resolveLine, describeSet, quote, type Piece, type Studio } from "../../
 import "./sets.css";
 import { editionPieces } from "./pieceSearch";
 import { pieceSubtitle } from "./atelier";
-import { AtelierPhoto } from "./AtelierPhoto";
+import { basketImage, editorialPhotoOf } from "./catalogueImages";
+import { EditorialPhoto, ModelThumbnail } from "./ProductImage";
 import { SavePiece } from "./SavePiece";
 
 export function useStudio() {
@@ -22,14 +23,16 @@ export function useStudio() {
     retry: 1,
   });
 }
-export function SetFeature({ shop = false }: { shop?: boolean }) {
+export function SetFeature() {
   const { data: s } = useStudio(),
     { language: l } = useLanguage(),
     t = useSetText();
-  const [slide, show] = useState(shop ? 0 : 1);
+  const [slide, show] = useState(0);
   if (!s?.enabled || !s.promote) return null;
-  const n = s.presets.length,
-    preset = s.presets[slide % n],
+  const features = s.presets.filter(editorialPhotoOf);
+  const presets = features.length ? features : s.presets;
+  const n = presets.length,
+    preset = n ? presets[slide % n] : undefined,
     url = "/constructor" + (preset ? "?set=" + preset.id : "");
   if (!preset)
     return (
@@ -40,7 +43,7 @@ export function SetFeature({ shop = false }: { shop?: boolean }) {
       </div>
     );
   return (
-    <section className={"ts-feature wrap " + (shop ? "ts-shop" : "")}>
+    <section className="ts-feature wrap">
       <div className="ts-hero">
         <div>
           <p className="ts-label">Trosheen &nbsp; / &nbsp; Baltic Relief</p>
@@ -52,7 +55,7 @@ export function SetFeature({ shop = false }: { shop?: boolean }) {
         </div>
         <figure>
           <Link href={url}>
-            <AtelierPhoto key={preset.id} subject={preset} alt={preset.name[l]} eager={shop}
+            <EditorialPhoto key={preset.id} subject={preset} alt={preset.name[l]}
               sizes="(max-width: 740px) 96vw, (max-width: 1350px) 52vw, 760px" />
           </Link>
           <figcaption>
@@ -83,8 +86,8 @@ export function matchesCollection(preset: Studio["presets"][number], term: strin
   return normalized([preset.id, ...Object.values(preset.name)].join(" ")).includes(normalized(term));
 }
 
-export function StudioCard({ piece, compact = false, eager = false, onRequest = false }: {
-  piece: Piece; compact?: boolean; eager?: boolean; onRequest?: boolean;
+export function StudioCard({ piece, compact = false, eager = false, onRequest = false, editorial = false }: {
+  piece: Piece; compact?: boolean; eager?: boolean; onRequest?: boolean; editorial?: boolean;
 }) {
   const { language } = useLanguage();
   const t = useSetText();
@@ -93,7 +96,9 @@ export function StudioCard({ piece, compact = false, eager = false, onRequest = 
     <article className="studio-entry">
       <Link className="studio-card" href={"/constructor?piece=" + encodeURIComponent(piece.id)}>
         <div className="studio-card__plate">
-          <AtelierPhoto subject={piece} eager={eager} />
+          {editorial ? <EditorialPhoto subject={piece} /> : (
+            <ModelThumbnail subject={piece} eager={eager} sizes="(max-width: 700px) 44vw, (max-width: 1020px) 30vw, 320px" />
+          )}
           <span className="studio-card__mode"><Box size={14} strokeWidth={1.6} aria-hidden /> 3D</span>
         </div>
         <div className="studio-card__title"><h3>{name}</h3><ArrowUpRight size={19} strokeWidth={1.6} aria-hidden /></div>
@@ -112,7 +117,7 @@ export function VeidoliFeature() {
     align: "start", loop: true,
     breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
   });
-  const pieces = s?.enabled && s.promote ? editionPieces(s.pieces, "Veidoli") : [];
+  const pieces = s?.enabled && s.promote ? editionPieces(s.pieces, "Veidoli").filter(editorialPhotoOf) : [];
   if (!pieces.length) return null;
   return (
     <section className="edition wrap" aria-labelledby="edition-title">
@@ -133,7 +138,7 @@ export function VeidoliFeature() {
         <div className="edition__rail">
           {pieces.map(piece => (
             <div className="edition__slide" key={piece.id}>
-              <StudioCard piece={piece} compact />
+              <StudioCard piece={piece} compact editorial />
             </div>
           ))}
         </div>
@@ -157,7 +162,7 @@ export function SetShelf({ s, pieces, presets, compact }: {
             {presets.map((preset, i) => (
               <article className="studio-entry" key={preset.id}>
                 <Link href={"/constructor?set=" + preset.id}>
-                  <AtelierPhoto subject={preset} eager={i < 3} sizes="(max-width: 740px) 94vw, 450px" />
+                  <ModelThumbnail subject={preset} eager={i < 3} sizes="(max-width: 740px) 91vw, 450px" />
                   <strong>{preset.name[l]} <ArrowUpRight size={20} /></strong>
                   <span>{presetSummary(s, preset, l)}</span>
                 </Link>
@@ -199,7 +204,7 @@ export function SetStories({ s, pick }: { s: Studio; pick: (i: number) => void }
       <div>
         {s.presets.map((k, i) => (
           <button onClick={() => pick(i)} key={k.id}>
-            <AtelierPhoto subject={k} sizes="(max-width: 740px) 76vw, 450px" />
+            <ModelThumbnail subject={k} sizes="(max-width: 740px) 76vw, 450px" />
             <strong>
               {k.name[l]} <ArrowUpRight size={20} />
             </strong>
@@ -217,11 +222,14 @@ export function useStorefrontCart() {
     { language: l } = useLanguage(),
     t = useSetText();
   // Reprice previously saved baskets without overwriting their original selections.
-  const items = s?.zeroPrices ? cart.items.map((item) => ({
-    ...item,
-    price: 0,
-    set: item.set && s.enabled ? { ...item.set, cents: 0, revision: s.revision } : item.set,
-  })) : cart.items;
+  const items = cart.items.map(item => {
+    const image = item.set ? basketImage(item.image, s) : item.image;
+    if (!s?.zeroPrices) return image === item.image ? item : { ...item, image };
+    return {
+      ...item, image, price: 0,
+      set: item.set && s.enabled ? { ...item.set, cents: 0, revision: s.revision } : item.set,
+    };
+  });
   const basketCopy = (item: CartItem) => {
     const stale = typeof item.id === "string"
       ? !item.set || !s?.enabled || !quote(s, item.set)

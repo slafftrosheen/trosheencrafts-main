@@ -55,7 +55,7 @@ export function ShoppingCartComponent() {
               {items.map((item) => (
                 <div key={String(item.id) + (item.variant || "")} className="flex gap-4 border-b border-border pb-6 last:border-0">
                   <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden bg-muted">
-                    {item.image ? <img src={item.image} alt={basketCopy(item).name} className="h-full w-full object-cover" /> :
+                    {item.image ? <img src={item.image} alt={basketCopy(item).name} className={item.set ? "h-full w-full object-contain p-1" : "h-full w-full object-cover"} /> :
                       <img src="/brand/icons/candle.svg" alt="" className="h-10 w-10 opacity-60" />}
                   </div>
                   <div className="min-w-0 flex-1">

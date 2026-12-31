@@ -49,7 +49,7 @@ export default function CartPage() {
                 className="grid grid-cols-[88px_1fr] gap-4 border-b border-border py-5 first:pt-0 sm:grid-cols-[112px_1fr]"
               >
                 <div className="aspect-square overflow-hidden rounded-2xl bg-muted">
-                  <LazyImage src={item.image} alt={basketCopy(item).name} className="h-full w-full object-cover" />
+                  <LazyImage src={item.image} alt={basketCopy(item).name} className="h-full w-full" objectFit={item.set ? "contain" : "cover"} />
                 </div>
 
                 <div className="flex min-w-0 flex-col justify-between">

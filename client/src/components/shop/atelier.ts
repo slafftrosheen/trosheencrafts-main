@@ -49,14 +49,7 @@ export function exampleFor(p: Piece): Use | undefined {
   return forms[p.id as keyof typeof forms];
 }
 
-const presets = ["raksti", "valentine", "daugavpils", "orbita", "bloom", "dusk", "river"];
 export type Subject = Piece | Studio["presets"][number];
-export function photographOf(subject: Subject) {
-  if ("model" in subject) {
-    if (!exampleFor(subject) || subject.image !== subject.model.replace(/\.glb$/, ".webp")) return;
-  } else if (!presets.includes(subject.id) || subject.image !== "/sets/" + subject.id + ".webp") return;
-  return "/atelier/" + subject.id;
-}
 
 const column: Record<Language, number> = { en: 0, lv: 1, ru: 2, pl: 3, uk: 4 };
 type Label = readonly [string, string, string, string, string];

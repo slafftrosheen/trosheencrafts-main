@@ -6,6 +6,7 @@ import { apiClient } from "@/lib/apiClient";
 import { Lottie } from "@/components/brand/Lottie";
 import { Ornament } from "@/components/brand/Ornament";
 import { useHomepageImages } from "@/hooks/useHomepageImages";
+import { StillLife } from "@/components/shop/ProductImage";
 
 const Arrow = () => (
   <svg
@@ -145,13 +146,13 @@ export default function BlogPage() {
           <div className="journal-intro">
             <div className="journal-reading">
               <Link href="/about">
-                <img src={image("journalFeature") || "/photos/photo-i02.webp"} alt="" />
+                {image("journalFeature") ? <img src={image("journalFeature")} alt="" /> : <StillLife name="river" />}
                 <span className="eyebrow">{t("v4.nav.story")}</span>
                 <h2>{t("v4.story.hero.title")} <Arrow /></h2>
                 <p>{t("v4.story.hero.lead")}</p>
               </Link>
               <Link href="/guide">
-                <img src="/photos/piece-11.webp" alt="" />
+                <StillLife name="care" />
                 <span className="eyebrow">{t("v4.nav.care")}</span>
                 <h2>{t("v4.care.hero.title")} <Arrow /></h2>
                 <p>{t("v4.care.hero.lead")}</p>

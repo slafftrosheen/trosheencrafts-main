@@ -7,8 +7,8 @@ import { useCartStore } from "@/lib/stores/cartStore";
 import { useSetText } from "@/lib/setCopy";
 import { useStudio, SetStories } from "./SetCollection";
 import { editionPieces, matchesPiece } from "./pieceSearch";
-import { AtelierPhoto } from "./AtelierPhoto";
-import { exampleLabel, photographOf, pieceSubtitle } from "./atelier";
+import { ModelThumbnail } from "./ProductImage";
+import { exampleLabel, pieceSubtitle } from "./atelier";
 import { useStyling } from "./useStyling";
 import { SavePiece } from "./SavePiece";
 import { workshopPhotos } from "./workshopPhotos";
@@ -124,6 +124,7 @@ function Builder({ s }: { s: Studio }) {
   const [status, announce] = useState("");
   const [picked, pick] = useState<number>();
   const [photo, setPhoto] = useState<number>();
+  const [unavailable, setUnavailable] = useState(false);
   const [sampleWax, setSampleWax] = useState<string>();
   const [sample, sampleFinish] = useState(() => previewFinishId(s, start));
   const [peek, inspect] = useState<Piece | undefined>(start?.preview ? start : undefined);
@@ -233,12 +234,8 @@ function Builder({ s }: { s: Studio }) {
   const concise = single && p.detail[l].length <= 72 && !p.candle && !p.detail[l].includes(" · ");
   const style = /_(Classic|Modern)$/.test(p.id) ? p.name[l].split(" · ")[1] : "";
   const examples = useStyling(scene, rows, idx, peek);
-  const composition = !peek && !solo && rows.length > 1 ? s.presets.find(k =>
-    k.lines.length === lines.length && k.lines.every((line, i) => line.piece === lines[i].piece)
-  ) : undefined;
-  const candidate = trial || lifted ? undefined : composition ?? (scene.parts.length === 1 ? selected : undefined);
-  const subject = candidate && photographOf(candidate) ? candidate : undefined;
-  const showingPhoto = !!original || (photo === -1 && !!subject);
+  const showingPhoto = !!original;
+  const canShowExample = examples.available && !unavailable && !showingPhoto;
   const cents = rows.reduce((n, r) => n + r.cents, 0);
   const max = lines.length >= s.max;
   function patch(change: Partial<Line>) {
@@ -339,14 +336,16 @@ function Builder({ s }: { s: Studio }) {
   }
   function buy() {
     if (edit) cart.removeItem(edit.id, edit.variant);
-    const plate = photographOf(composition ?? rows[0].p);
+    const composition = rows.length > 1 ? s.presets.find(k =>
+      k.lines.length === lines.length && k.lines.every((line, i) => line.piece === lines[i].piece)
+    ) : undefined;
     const data = {
       id:
         edit?.id ||
         "custom-set-" +
           (crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")),
       price: cents / 100,
-      image: plate ? plate + "-sm.webp" : rows[0].p.image,
+      image: (composition ?? rows[0].p).image,
       name: rows.length === 1 ? p.name[l] : "Trosheen · " + t("nav") + " / " + rows.length,
       variant: describeSet(s, lines, l) + (note ? "\n✎ " + note : ""),
       set: { revision: s.revision, lines, note, cents },
@@ -409,36 +408,27 @@ function Builder({ s }: { s: Studio }) {
                   </button>
                 ))}
               </div>}
-              {photo === -1 && subject && (
-                <AtelierPhoto subject={subject} alt={subject.name[l] + " · " + t("styledImage")}
-                  sizes="(max-width: 860px) 95vw, 680px" eager className="ts-original ts-styled" />
-              )}
               {original && (
                 <img className="ts-original" src={original.src} alt={selected.name[l] + " · " + t("photography") + " " + (photo! + 1)} />
               )}
               <div className="ts-interactive" aria-hidden={showingPhoto || undefined}>
-                <Suspense fallback={<div className="ts-poster"><img src={studioAsset(scene.parts[0].p.image)} alt="" /></div>}>
+                <Suspense fallback={<div className="ts-poster"><ModelThumbnail subject={scene.parts[0].p} eager /></div>}>
                   <Viewer parts={scene.parts} lines={scene.lines} lifted={scene.lifted} styling={examples.styling}
+                    onUnavailable={setUnavailable}
                     pin={base && markers ? { label: t("mountSpot") + " 1 · " + t("tryOn"), filled: !!insert, open: () => showDisplay(true) } : undefined}
                     placement={!peek && !solo ? placement : undefined} lampOn={!!selectedShade && lit} />
                 </Suspense>
               </div>
             </div>
-            {(subject || photographs.length > 0 || examples.available) && (
-              <div className="ts-viewbar">
+            {(photographs.length > 0 || canShowExample) && (
+              <div className="ts-viewbar" data-photos={photographs.length > 0 || undefined}>
                 <div className="ts-views" role="group" aria-label={t("displayOptions")}>
-                  {(subject || photographs.length > 0) && <>
-                    <button type="button" aria-pressed={!showingPhoto} aria-label={t("view3d")} onClick={() => setPhoto(undefined)}>
-                      <Move3d size={18} aria-hidden /> 3D
+                  {photographs.length > 0 && (
+                    <button type="button" aria-pressed={!showingPhoto} aria-label={unavailable ? selected.name[l] : t("view3d")}
+                      onClick={() => setPhoto(undefined)}>
+                      {unavailable ? <ModelThumbnail subject={selected} /> : <><Move3d size={18} aria-hidden /> 3D</>}
                     </button>
-                    {subject && (
-                      <button className="ts-scene-choice" type="button" aria-pressed={photo === -1}
-                        onClick={() => setPhoto(-1)} aria-label={t("styledImage")}>
-                        <AtelierPhoto subject={subject} sizes="56px" />
-                        <span>{t("styledImage")}</span>
-                      </button>
-                    )}
-                  </>}
+                  )}
                   {photographs.map(({ src, finish }, i) => {
                     const match = samples.find(f => f.id === finish);
                     const label = t("photography") + " · " + (match?.name[l] || i + 1);
@@ -452,7 +442,7 @@ function Builder({ s }: { s: Studio }) {
                       </button>
                     );
                   })}
-                  {examples.available && !showingPhoto && (
+                  {canShowExample && (
                     <button type="button" className="ts-usage" role="switch" aria-checked={examples.checked}
                       aria-label={examples.aggregate ? t("inUse") : [t("inUse"), selected.name[l], exampleLabel(selected, l)].join(" · ")}
                       aria-describedby="ts-use-note" onClick={examples.toggle}>
@@ -461,8 +451,8 @@ function Builder({ s }: { s: Studio }) {
                   )}
                 </div>
                 <p id="ts-use-note" className="ts-use-note" aria-live="polite">
-                  {original ? t("photography") : showingPhoto ? t("imageNote")
-                    : examples.available ? (selected.candle ? t("waxVisibility") : t("stylingNote")) : null}
+                  {showingPhoto ? t("photography")
+                    : canShowExample ? t(selected.candle ? "waxVisibility" : "stylingNote") : null}
                 </p>
               </div>
             )}
@@ -652,7 +642,7 @@ function Builder({ s }: { s: Studio }) {
                     e.dataTransfer.setData(pieceDrag, String(i));
                   }}
                 >
-                  <AtelierPhoto subject={r.p} sizes="76px" />
+                  <ModelThumbnail subject={r.p} sizes="76px" />
                   <i style={{ background: swatch(r.f) }} />
                 </button>
               ))}
@@ -832,7 +822,7 @@ function Builder({ s }: { s: Studio }) {
                       else chooseFit(key);
                       showDisplay(false);
                     }}>
-                      <AtelierPhoto subject={part} sizes="180px" />
+                      <ModelThumbnail subject={part} sizes="180px" />
                       <strong>{part.name[l]}</strong>
                     </button>
                   );
@@ -880,7 +870,7 @@ function Builder({ s }: { s: Studio }) {
                   open(null);
                 }}
               >
-                <AtelierPhoto subject={o} sizes="(max-width: 700px) 42vw, 218px" />
+                <ModelThumbnail subject={o} sizes="(max-width: 700px) 42vw, 218px" />
                 <strong>{o.name[l].split(" · ")[0]}</strong>
                 <span>{pieceSubtitle(o, l)}</span>
                 <b>{o.preview ? t("preview") : s.zeroPrices ? t("onRequest") : euro(o.cents)}</b>

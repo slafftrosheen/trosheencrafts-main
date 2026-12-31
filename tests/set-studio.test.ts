@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import sharp from "sharp";
 import { Box3, Mesh, Raycaster, Texture, Vector3 } from "three";
-import { exampleAvailable, exampleFor, exampleLabel, photographOf, pieceSubtitle, purpose } from "../client/src/components/shop/atelier";
+import { exampleAvailable, exampleFor, exampleLabel, pieceSubtitle, purpose } from "../client/src/components/shop/atelier";
+import { basketImage, editorialPhotoOf, featuredPieces, featuredSets, smallThumbnail } from "../client/src/components/shop/catalogueImages";
 import { buildExample, printSource } from "../client/src/components/shop/castProps";
 import { lampLink, leaveLampLink, previewOf, shadesFor, studioAsset } from "../client/src/components/shop/lampPreviews";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -38,27 +39,20 @@ const catalogue = studioSchema.parse({
   pieces: [...seed.pieces, ...pack.pieces, ...valentine.pieces, ...raksti.pieces, ...orbita.pieces, ...veidoli.pieces],
   presets: [...seed.presets, ...pack.presets, ...valentine.presets, ...raksti.presets, ...orbita.presets],
 });
-test("every catalogue entry has responsive, geometry-specific imagery and a named example", async () => {
+test("shop thumbnails and restored baskets use model images and every piece has a named example", () => {
   const sources = [...catalogue.pieces, ...catalogue.presets];
   assert.equal(catalogue.pieces.length, 90);
   assert.equal(catalogue.presets.length, 7);
-  const files = new Set<string>();
   for (const item of sources) {
-    const src = photographOf(item);
-    assert.equal(src, "/atelier/" + item.id);
-    assert.equal(photographOf({ ...item, image: "/uploads/workshop.webp" }), undefined);
-    for (const suffix of [".webp", "-sm.webp"]) {
-      const file = "client/public" + src + suffix;
-      assert.equal(files.has(file), false);
-      files.add(file);
-      const meta = await sharp(file).metadata();
-      assert.equal(meta.format, "webp");
-      const piece = "model" in item;
-      const small = suffix.startsWith("-");
-      assert.ok(meta.width! >= (small ? 430 : 900), item.id);
-      assert.ok(Math.abs(meta.width! / meta.height! - (piece ? 1 : 1.5)) < .13, item.id);
-    }
+    const src = studioAsset(item.image);
+    assert.ok(src.startsWith("/sets/"));
+    assert.equal(smallThumbnail(item.image), item.image.replace("/sets/", "/sets/small/"));
+    assert.equal(basketImage(item.image, catalogue), src);
+    assert.equal(basketImage("/atelier/" + item.id + "-sm.webp", catalogue), src);
+    assert.equal(basketImage("/atelier/" + item.id + ".webp", catalogue), src);
+    assert.equal(editorialPhotoOf({ ...item, image: "/uploads/workshop.webp" }), undefined);
     if (!("model" in item)) continue;
+    assert.equal(item.image, item.model.replace(/\.glb$/, ".webp"));
     const picked = exampleFor(item);
     assert.ok(picked, item.id);
     for (const lang of languages) {
@@ -69,9 +63,35 @@ test("every catalogue entry has responsive, geometry-specific imagery and a name
     const custom = { ...item, model: "/uploads/replacement.glb" };
     assert.equal(exampleFor(custom), undefined);
     assert.equal(exampleAvailable(custom, false, false), false);
-    assert.equal(photographOf(custom), undefined);
+    assert.equal(editorialPhotoOf(custom), undefined);
   }
-  assert.equal(files.size, 194);
+  assert.equal(basketImage("/uploads/handmade.webp"), "/uploads/handmade.webp");
+  assert.equal(smallThumbnail("/uploads/handmade.webp"), undefined);
+  assert.equal(smallThumbnail("/editorial/care.webp"), undefined);
+  assert.equal(basketImage("/atelier/retired-sm.webp", catalogue), undefined);
+});
+
+test("only the featured selection has responsive empty-product photography", async () => {
+  const sources = [...catalogue.pieces, ...catalogue.presets].filter(editorialPhotoOf);
+  assert.deepEqual(sources.map(item => item.id).sort(), [...featuredPieces, ...featuredSets].sort());
+  assert.equal(sources.length, 9);
+  for (const [file, width] of [["care.webp", 1380], ["care-sm.webp", 660]] as const) {
+    const meta = await sharp("client/public/editorial/" + file).metadata();
+    assert.equal(meta.width, width);
+    assert.equal(meta.height, width * 2 / 3);
+  }
+  for (const item of sources) {
+    const src = editorialPhotoOf(item);
+    assert.equal(src, "/editorial/" + item.id);
+    for (const suffix of [".webp", "-sm.webp"]) {
+      const meta = await sharp("client/public" + src + suffix).metadata();
+      const small = suffix.startsWith("-");
+      const piece = "model" in item;
+      assert.equal(meta.format, "webp");
+      assert.equal(meta.width, piece ? (small ? 460 : 920) : (small ? 660 : 1380), item.id);
+      assert.ok(Math.abs(meta.width! / meta.height! - (piece ? 1 : 1.5)) < .05, item.id);
+    }
+  }
 });
 
 test("in-use props fit the catalogue roles and stay out of occupied tray seats and quotes", () => {
@@ -106,6 +126,47 @@ test("in-use props fit the catalogue roles and stay out of occupied tray seats a
   assert.deepEqual(ids("vilnis dish"), ["14_Vilnis_Classic", "14_Vilnis_Modern"]);
   assert.deepEqual(ids("vilnis phone"), ["65_Vilnis"]);
   assert.ok(ids("photo").includes("55_Apskaviens"));
+});
+
+test("prints and folded napkins sit inside the actual slots of both holder styles", async () => {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const ray = new Raycaster();
+  const texture = new Texture();
+  let count = 0;
+  for (const piece of catalogue.pieces) {
+    const role = exampleFor(piece);
+    if (role !== "card" && role !== "ringCard" && role !== "napkins") continue;
+    const bytes = readFileSync("client/public" + piece.model);
+    const { scene } = await loader.parseAsync(Uint8Array.from(bytes).buffer, "");
+    scene.updateMatrixWorld(true);
+    function surface(z: number) {
+      ray.set(new Vector3(0, 180, z), new Vector3(0, -1, 0));
+      const hit = ray.intersectObject(scene)[0];
+      assert.ok(hit, piece.id);
+      return hit.point.y;
+    }
+    // The paper is the widest component, including on the ring dishes.
+    const example = buildExample(piece, false, texture)!;
+    const width = (box: Box3) => box.max.x - box.min.x;
+    const paper = example.children.map(m => new Box3().setFromObject(m)).sort((a, b) => width(b) - width(a))[0];
+    const z = paper.getCenter(new Vector3()).z;
+    const floor = surface(z);
+    const offset = role === "napkins" ? 17 : 2;
+    assert.ok(surface(z + offset) > floor + 5 && surface(z - offset) > floor + 5, piece.id);
+    if (role === "napkins") {
+      const mesh = example.children[0] as Mesh;
+      const vertices = mesh.geometry.getAttribute("position");
+      let base = Infinity;
+      for (let i = 0; i < vertices.count; i++) {
+        if (Math.abs(vertices.getX(i)) < 45) base = Math.min(base, vertices.getY(i));
+      }
+      assert.ok(Math.abs(base - floor) < .1, piece.id);
+    } else {
+      assert.ok(Math.abs(paper.min.y - floor) < .1, piece.id);
+    }
+    count++;
+  }
+  assert.equal(count, 9);
 });
 
 test("direct lamp links remember the base, shade and light without replacing order links", () => {

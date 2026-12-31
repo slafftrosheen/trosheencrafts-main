@@ -353,9 +353,9 @@
   border-radius: var(--r-s);
   background: radial-gradient(ellipse at 29% 14%, #fff8ecae, transparent 79%), var(--ground);
 }
-:is(.studio-card, .edition__slide):nth-child(4n+2) .studio-card__plate { --ground: #d7cebe; }
-:is(.studio-card, .edition__slide):nth-child(4n+3) .studio-card__plate { --ground: #e6d2bf; }
-:is(.studio-card, .edition__slide):nth-child(4n) .studio-card__plate { --ground: #d0d4c6; }
+.studio-grid > .studio-entry:nth-child(4n+2) .studio-card__plate { --ground: #d7cebe; }
+.studio-grid > .studio-entry:nth-child(4n+3) .studio-card__plate { --ground: #e6d2bf; }
+.studio-grid > .studio-entry:nth-child(4n) .studio-card__plate { --ground: #d0d4c6; }
 .studio-card__plate::before {
   content: "";
   position: absolute;
@@ -363,19 +363,6 @@
   background: url("/textures/trosheen-texture-gypsum-tile-1024.webp") center / 380px;
   mix-blend-mode: multiply;
   opacity: .098;
-}
-.studio-card__plate::after {
-  content: "";
-  position: absolute;
-  left: 21%;
-  right: 12%;
-  bottom: 10.1%;
-  height: 17%;
-  background: radial-gradient(ellipse closest-side, #3e29155e 3%, #5841272b 59%, transparent);
-  transform: rotate(-4deg);
-  filter: blur(3px);
-  transition: opacity .65s;
-  z-index: -1;
 }
 .studio-card__plate img {
   position: relative;
@@ -418,8 +405,7 @@
   font-size: .855rem;
   font-weight: 480;
 }
-.studio-card:is(:hover, :focus-visible) .studio-card__plate img { transform: translateY(-2%) scale(1.045); }
-.studio-card:is(:hover, :focus-visible) .studio-card__plate::after { opacity: .7; }
+.studio-card:is(:hover, :focus-visible) .studio-card__plate img { transform: scale(1.045); }
 .studio-card:is(:hover, :focus-visible) .studio-card__title svg { transform: translate(2px, -2px); }
 @media (min-width: 1021px) {
   .edition__turn:is([data-count="2"], [data-count="3"], [data-count="4"]) { display: none; }
@@ -443,7 +429,6 @@
 @media (max-width: 560px) {
   .edition__window { --columns: 1.8; margin-right: calc(-1 * var(--gutter)); padding-right: 0; }
   .studio-card__plate { aspect-ratio: 4 / 5; }
-  .studio-card__plate::after { bottom: 14%; }
 }
 @media (max-width: 355px) {
   .edition__header { flex-wrap: wrap; }
@@ -769,7 +754,20 @@ body:has(.gallery-zoom[open]) { overflow: hidden; }
 .journal-reading, .journal-notice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
 .journal-reading { margin-block: clamp(2rem, 3.5vw, 4rem); }
 .journal-reading a { text-decoration: none; }
-.journal-reading img { width: 100%; aspect-ratio: 1.82; object-fit: cover; border-radius: var(--r-s); }
+.care-intro__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5.5rem);
+  align-items: center;
+}
+.care-intro__layout h1 { font-size: clamp(2.6rem, 4.65vw, 5rem); text-wrap: balance; }
+.care-intro__layout .care-disclaimer { margin-bottom: 0; }
+.care-intro__layout img { width: 100%; height: auto; border-radius: var(--r-s); }
+@media (max-width: 760px) {
+  .care-intro__layout { grid-template-columns: 1fr; gap: 1.65rem; }
+  .care-intro__layout h1 { font-size: clamp(2.2rem, 8.5vw, 3.6rem); }
+}
+.journal-reading img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r-s); }
 .journal-reading .eyebrow { margin: 1.5rem 0 .65rem; }
 .journal-reading h2 { font-size: clamp(1.7rem, 2.65vw, 2.5rem); margin-bottom: .7rem; }
 .journal-reading h2 svg { display: inline-block; vertical-align: middle; margin-left: .3rem; }
@@ -781,13 +779,12 @@ body:has(.gallery-zoom[open]) { overflow: hidden; }
   .journal-notice { gap: .55rem; justify-items: start; }
 }
 
-/* Catalogue scenes use the same crops on the home rail, shop and gallery. */
+/* Use a full crop for the editorial photographs and contain the model renders. */
 .studio-entry { position: relative; min-width: 0; }
-.studio-card__plate:has(img[data-atelier]) { aspect-ratio: 1; background: var(--linen-deep); }
-.studio-card__plate:has(img[data-atelier])::before,
-.studio-card__plate:has(img[data-atelier])::after { display: none; }
-.studio-card__plate img[data-atelier] { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.studio-card:is(:hover, :focus-visible) .studio-card__plate img[data-atelier] { transform: scale(1.035); }
+.studio-card__plate:has(img[data-editorial]) { aspect-ratio: 1; background: var(--linen-deep); }
+.studio-card__plate:has(img[data-editorial])::before { display: none; }
+.studio-card__plate img[data-editorial] { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.studio-card:is(:hover, :focus-visible) .studio-card__plate img[data-editorial] { transform: scale(1.035); }
 .studio-card__plate .studio-card__mode {
   top: auto;
   bottom: .85rem;
@@ -816,30 +813,40 @@ body:has(.gallery-zoom[open]) { overflow: hidden; }
 .storefront .studio-save:hover { color: var(--kiln); background: #fff; }
 .storefront .studio-entry > .studio-save:focus-visible { outline: 2px solid var(--spruce); outline-offset: 3px; }
 .gallery-casts--list .studio-entry > .studio-save { top: .35rem; left: .35rem; right: auto; }
-.storefront .ts-hero figure img[data-atelier] { padding: 0; object-fit: cover; }
-.storefront .ts-hero figure:has(img[data-atelier]) {
+.storefront .ts-hero figure img[data-editorial] { padding: 0; object-fit: contain; }
+.storefront .ts-hero figure:has(img[data-editorial]) {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-self: center;
   min-height: 0;
   aspect-ratio: auto;
 }
-.ts-hero figure:has(img[data-atelier]) > a {
+.ts-hero figure:has(img[data-editorial]) > a {
   display: block;
   position: relative;
   aspect-ratio: 3 / 2;
-  min-height: 100%;
   width: 100%;
   overflow: hidden;
 }
-.storefront .ts-hero figure:has(img[data-atelier]) figcaption {
+@media (min-width: 741px) and (max-width: 1000px) {
+  .ts-feature .ts-hero > div { padding: clamp(1.3rem, 3vw, 2rem); }
+  .ts-feature .ts-hero figure:has(img[data-editorial]) {
+    margin: 1.3rem 1.3rem 1.3rem 0;
+    border-radius: var(--r-s);
+    overflow: hidden;
+  }
+  .ts-feature .ts-hero h2 { font-size: clamp(2.05rem, 4vw, 2.45rem); }
+  .ts-feature .ts-hero p:not(.ts-label) { margin: .8rem 0 1rem; font-size: 1rem; }
+  .ts-feature .ts-hero .btn { padding-inline: 1.15rem; }
+}
+.storefront .ts-hero figure:has(img[data-editorial]) figcaption {
   position: static;
   background: var(--linen-warm);
   padding: .57rem 1rem .57rem 1.3rem;
 }
-.storefront .ts-hero figure:has(img[data-atelier]) figcaption span { display: block; padding: 0; background: none; }
-.storefront .ts-hero figure:has(img[data-atelier]) figcaption button { border: 1px solid var(--line); }
-.storefront .ts-hero figure:has(img[data-atelier]) figcaption button:hover { color: var(--linen-warm); background: var(--spruce); }
-.storefront .ts-stories img[data-atelier] { padding: 0; object-fit: cover; width: 100%; height: auto; aspect-ratio: 3 / 2; }
+.storefront .ts-hero figure:has(img[data-editorial]) figcaption span { display: block; padding: 0; background: none; }
+.storefront .ts-hero figure:has(img[data-editorial]) figcaption button { border: 1px solid var(--line); }
+.storefront .ts-hero figure:has(img[data-editorial]) figcaption button:hover { color: var(--linen-warm); background: var(--spruce); }
 .workshop-shop .shop-studio-intro { max-width: 43ch; align-self: end; line-height: 1.5; }
 .shop-studio-intro p { margin: 0 0 .45rem; color: var(--ink-soft); text-wrap: pretty; }
 .shop-studio-intro .quiet-link { min-height: 32px; }
@@ -896,7 +903,7 @@ body:has(.gallery-zoom[open]) { overflow: hidden; }
   .storefront .studio-entry > .studio-save { top: .5rem; right: .5rem; width: 36px; height: 36px; }
   .studio-card__plate .studio-card__mode { bottom: .55rem; left: .55rem; font-size: .62rem; gap: .18rem; padding: .24rem .35rem; }
   .studio-card__mode svg { width: 12px; height: 12px; }
-  .storefront .ts-hero figure:has(img[data-atelier]) figcaption { padding: .62rem .8rem; }
+  .storefront .ts-hero figure:has(img[data-editorial]) figcaption { padding: .62rem .8rem; }
 }
 
 .shop-title-short, .shop-use-select { display: none; }

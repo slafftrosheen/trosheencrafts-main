@@ -49,9 +49,9 @@ const bundle = await build({
       import { previewOf } from "./lampPreviews";
       import { arrangeSet, resolveLine } from "../../../../shared/setStudio";
 
-      window.prepare = (s, sets) => {
+      window.prepare = (s) => {
         const holder = document.body;
-        const viewer = createViewer(holder, document.createElement('div'), () => {}, sets ? "contact" : "transparent");
+        const viewer = createViewer(holder, document.createElement('div'), () => {}, "contact");
         window.closeViewer = () => viewer.dispose();
         window.render = async ({ id, shade, lit, orbit }, zoom) => {
           const preset = s.presets.find(pr => pr.id === id);
@@ -60,10 +60,11 @@ const bundle = await build({
           if (!preset) {
             const p = previewOf(s.pieces.find(item => item.id === id), shade);
             const f = previewFinishes(s,p).find(a => a.id === previewFinishId(s,p));
-            const w = p.candle ? s.waxes.find(a => a.active && (!p.waxes.length || p.waxes.includes(a.id))) : undefined;
-            parts.push({ p, f, w, cents: 0 });
+            parts.push({ p, f, cents: 0 });
           }
-          await viewer.show(parts, !!lit, lines);
+          // A preset can contain a wax selection. Keep the catalogue plate
+          // empty even then. The interactive viewer controls its own examples.
+          await viewer.show(parts, !!lit, lines, undefined, parts.map(() => false));
           viewer.reset();
           if (orbit) viewer.orbit(...orbit);
           if (zoom < 1) viewer.zoom(zoom);
@@ -99,7 +100,7 @@ try {
     });
     await page.goto("https://studio.invalid/");
     await page.addScriptTag({ content: bundle.outputFiles[0].text });
-    await page.evaluate(([data, mode]) => window.prepare(data, mode), [catalogue, sets]);
+    await page.evaluate(data => window.prepare(data), catalogue);
     for (const job of group) {
       if (!/^\/sets\/[\w/-]+\.webp$/.test(job.image)) throw Error(job.image);
       let result;

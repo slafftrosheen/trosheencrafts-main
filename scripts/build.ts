@@ -1,7 +1,8 @@
 import { build } from 'esbuild';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { readdirSync, statSync } from 'node:fs';
+import { mkdirSync, readdirSync, statSync } from 'node:fs';
+import sharp from 'sharp';
 import valentine from '../server/db/valentine.json';
 import raksti from '../server/db/raksti.json';
 import orbita from '../server/db/orbita.json';
@@ -10,6 +11,7 @@ import daugavpils from '../server/db/daugavpils.json';
 import studio from '../server/db/baltic-relief.json';
 import lamps from '../client/src/components/shop/lampViews.json';
 import { workshopPhotographs } from '../client/src/components/shop/workshopPhotos';
+import { featuredPieces, featuredSets, smallThumbnail } from '../client/src/components/shop/catalogueImages';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,9 +21,11 @@ async function buildServer() {
   const dir = path.join(__dirname, '../dist/public/sets');
   const assets = new Set(readdirSync(dir, { recursive: true, encoding: 'utf8' })
     .map(name => '/sets/' + name.split(path.sep).join('/')));
+  const packs = [studio, daugavpils, valentine, raksti, orbita];
+  const pieces = [...packs.flatMap(pack => pack.pieces), ...veidoli.pieces];
+  const plates = [...pieces, ...packs.flatMap(pack => pack.presets)].map(item => item.image);
   const expected = new Set([
-    ...[...studio.pieces, ...daugavpils.pieces, ...valentine.pieces, ...raksti.pieces, ...orbita.pieces, ...veidoli.pieces].flatMap(piece => [piece.model, piece.image]),
-    ...[...studio.presets, ...daugavpils.presets, ...valentine.presets, ...raksti.presets, ...orbita.presets].map(preset => preset.image),
+    ...pieces.map(piece => piece.model), ...plates,
     '/sets/mineral.webp', '/sets/swatch.webp',
     ...Object.values(workshopPhotographs).flat().map(photo => photo.src),
     ...studio.finishes.map(f => '/sets/' + (f.texture === 'plain' ? 'grain' : f.texture) + '.png'),
@@ -32,19 +36,27 @@ async function buildServer() {
       throw new Error('Missing built catalogue asset: ' + asset);
     }
   }
-  const atelier = path.join(__dirname, '../dist/public/atelier');
-  const scenes = new Set(readdirSync(atelier));
-  const images = [
-    ...[studio, daugavpils, valentine, raksti, orbita].flatMap(pack => [...pack.pieces, ...pack.presets]),
-    ...veidoli.pieces,
-  ].flatMap(entry => [entry.id + '.webp', entry.id + '-sm.webp']);
-  images.push('card-forest.webp', 'card-river.webp', 'card-sea.webp');
-  for (const name of images) {
-    if (!scenes.has(name) || !statSync(path.join(atelier, name)).size) {
-      throw new Error('Missing built atelier image ' + name);
+  // Keep the 900 px source for high-density screens and derive the picker
+  // size from it, so both versions always show the same empty model.
+  mkdirSync(path.join(dir, 'small'), { recursive: true });
+  for (const plate of plates) {
+    const target = smallThumbnail(plate);
+    if (!target) throw new Error('Invalid catalogue thumbnail ' + plate);
+    await sharp(path.join(dir, '..', plate)).resize(450, 360)
+      .webp({ quality: 90, alphaQuality: 98 }).toFile(path.join(dir, '..', target));
+  }
+  const photographs = [...featuredPieces, ...featuredSets, 'care'].flatMap(id => [id + '.webp', id + '-sm.webp']);
+  const prints = ['card-forest.webp', 'card-river.webp', 'card-sea.webp'];
+  for (const [folder, images] of Object.entries({ editorial: photographs, atelier: prints })) {
+    const directory = path.join(__dirname, '../dist/public', folder);
+    const files = new Set(readdirSync(directory));
+    for (const name of images) {
+      if (!files.has(name) || !statSync(path.join(directory, name)).size) {
+        throw new Error('Missing built image ' + folder + '/' + name);
+      }
     }
   }
-  console.log('Verified ' + expected.size + ' catalogue assets and ' + images.length + ' atelier images.');
+  console.log('Verified ' + expected.size + ' catalogue assets, ' + photographs.length + ' editorial images and ' + prints.length + ' card textures. Built ' + plates.length + ' thumbnails.');
   console.log('Building server...');
   
   await build({

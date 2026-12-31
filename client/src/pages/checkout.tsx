@@ -178,7 +178,7 @@ export default function CheckoutPage() {
                 {items.map((item) => (
                   <div key={String(item.id) + (item.variant || "")} className="flex items-center gap-3">
                     <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-muted">
-                      {item.image ? <LazyImage src={item.image} alt={basketCopy(item).name} className="h-full w-full object-cover" /> : <img src="/brand/icons/candle.svg" alt="" className="h-full w-full object-contain p-3 opacity-65" />}
+                      {item.image ? <LazyImage src={item.image} alt={basketCopy(item).name} className="h-full w-full" objectFit={item.set ? "contain" : "cover"} /> : <img src="/brand/icons/candle.svg" alt="" className="h-full w-full object-contain p-3 opacity-65" />}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{basketCopy(item).name}</p>

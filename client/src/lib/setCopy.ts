@@ -13,26 +13,12 @@ const words = {
     pl: "W użyciu",
     uk: "У вжитку",
   },
-  styledImage: {
-    en: "Styled image",
-    lv: "Noskaņas attēls",
-    ru: "В интерьере",
-    pl: "Aranżacja",
-    uk: "В інтер’єрі",
-  },
   stylingNote: {
     en: "Props are for illustration only.",
     lv: "Dekori paredzēti tikai ilustrācijai.",
     ru: "Аксессуары показаны для примера.",
     pl: "Dodatki służą wyłącznie ilustracji.",
     uk: "Аксесуари показані для прикладу.",
-  },
-  imageNote: {
-    en: "AI illustration. See the 3D view for your chosen finish.",
-    lv: "MI ilustrācija. Izvēlēto apdari apskati 3D skatā.",
-    ru: "ИИ-иллюстрация. Выбранная отделка видна в 3D.",
-    pl: "Ilustracja AI. Wybrane wykończenie zobaczysz w 3D.",
-    uk: "ШІ-ілюстрація. Вибране оздоблення видно в 3D.",
   },
   displayOptions: {
     en: "Preview options",

@@ -6,13 +6,14 @@ import { studioAsset } from "./lampPreviews";
 import { TrayPoints, type Placement } from "./TrayPoints";
 import type { Line, ResolvedLine } from "../../../../shared/setStudio";
 import { createViewer } from "./castViewer";
-import { AtelierPhoto } from "./AtelierPhoto";
-import { exampleLabel, photographOf } from "./atelier";
+import { ModelThumbnail } from "./ProductImage";
+import { exampleLabel } from "./atelier";
 
 const noLines: Line[] = [];
-export default function Viewer({ parts, lampOn = false, lines = noLines, placement, lifted, pin, styling }: {
+export default function Viewer({ parts, lampOn = false, lines = noLines, placement, lifted, pin, styling, onUnavailable }: {
   parts: ResolvedLine[]; lampOn?: boolean; lines?: Line[]; placement?: Placement; lifted?: string;
   styling?: readonly boolean[];
+  onUnavailable?: (unavailable: boolean) => void;
   pin?: { label: string; filled: boolean; open: () => void };
 }) {
   const { language } = useLanguage();
@@ -53,11 +54,12 @@ export default function Viewer({ parts, lampOn = false, lines = noLines, placeme
     };
   }, [parts, lampOn, lines, lifted, styling]);
   const showPin = !!pin;
+  useEffect(() => onUnavailable?.(failed), [failed, onUnavailable]);
   useEffect(() => { if (!failed && !busy) view.current?.draw(); }, [placement?.visible, showPin, failed, busy]);
   return (
     <>
       {busy && !ready && !failed && parts.length === 1 && (
-        <div className="ts-poster"><img src={studioAsset(parts[0].p.image)} alt="" /></div>
+        <div className="ts-poster"><ModelThumbnail subject={parts[0].p} eager /></div>
       )}
       <div className="ts-canvas" hidden={failed} aria-busy={busy}>
         <div className="ts-render" ref={holder} role="group" tabIndex={0}
@@ -86,14 +88,10 @@ export default function Viewer({ parts, lampOn = false, lines = noLines, placeme
       </div>
       {failed ? (
         <div className="ts-fallback">
-          {parts.map((r, i) => styling?.[i] && photographOf(r.p) ? (
-            <AtelierPhoto subject={r.p} key={i} alt={r.p.name[language]} eager />
+          {parts.map(({ p }, i) => lampOn ? (
+            <img key={i} src={studioAsset(p.model.replace(/\.glb$/, "_lit.webp"))} alt={p.name[language]} />
           ) : (
-            <img
-              key={i}
-              src={studioAsset(lampOn ? r.p.model.replace(/\.glb$/, "_lit.webp") : r.p.image)}
-              alt={r.p.name[language]}
-            />
+            <ModelThumbnail subject={p} key={i} alt={p.name[language]} eager />
           ))}
           <small>{t("fallback")}</small>
         </div>

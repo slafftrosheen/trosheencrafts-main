@@ -138,7 +138,26 @@ export function createViewer(
   let study: string | undefined;
   let overhead = false;
   let deskSet = false;
+  let aspect = 1, span = 1;
   const point = new T.Vector3();
+  function frame() {
+    let height = span;
+    // At an oblique angle the width of an upright insert can project
+    // beyond the top or bottom of a shallow holder's original framing.
+    // Protect the frame at 1×. Explicit zoom remains independent.
+    if (background === "studio" && bounds.x > 2 * bounds.z) {
+      camera.updateMatrixWorld();
+      const m = camera.matrixWorldInverse.elements;
+      const extent = (axis: number) => Math.abs(m[axis]) * bounds.x +
+        Math.abs(m[axis + 4]) * bounds.y + Math.abs(m[axis + 8]) * bounds.z;
+      height = Math.max(span, 1.055 * extent(1), 1.055 * extent(0) / aspect);
+    }
+    camera.top = height / 2;
+    camera.bottom = -camera.top;
+    camera.right = camera.top * aspect;
+    camera.left = -camera.right;
+    camera.updateProjectionMatrix();
+  }
   function draw() {
     if (dead) return;
     renderer.render(scene, camera);
@@ -185,7 +204,8 @@ export function createViewer(
   function resize() {
     const w = el.clientWidth || 1,
       h = el.clientHeight || 1;
-    const span = study ? Math.max(
+    aspect = w / h;
+    span = study ? Math.max(
       (Math.max(bounds.x, bounds.z) * 1.21 * h) / w,
       bounds.y * 1.09 + bounds.z * .37,
     ) : overhead ? Math.max(
@@ -195,13 +215,7 @@ export function createViewer(
       (Math.hypot(bounds.x, bounds.z * 0.73) * 1.21 * h) / w,
       (bounds.y * 0.87 + bounds.z * 0.58 + bounds.x * 0.09) * 1.1,
     );
-    Object.assign(camera, {
-      top: span / 2,
-      bottom: -span / 2,
-      left: (-span * w) / h / 2,
-      right: (span * w) / h / 2,
-    });
-    camera.updateProjectionMatrix();
+    frame();
     renderer.setSize(w, h);
     draw();
   }
@@ -220,7 +234,10 @@ export function createViewer(
   }
   const observer = new ResizeObserver(resize);
   observer.observe(el);
-  controls.addEventListener("change", draw);
+  controls.addEventListener("change", () => {
+    frame();
+    draw();
+  });
   const shadow = background === "transparent" ? undefined
     : createContactShadow(renderer, sun.position, background === "studio");
   const candles = createCandleDetails();

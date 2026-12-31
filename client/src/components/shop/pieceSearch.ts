@@ -1,7 +1,8 @@
 import { purpose, exampleLabel } from "./atelier";
+import { featuredPieces } from "./catalogueImages";
 import type { Language, Piece } from "../../../../shared/setStudio";
 
-const veidoliSelection = ["76_Plivurs", "82_Skaviens", "69_Adijums", "73_Pumpurs", "81_Domas", "74_Miers", "71_Meness", "72_Sauja"];
+const veidoliSelection = [...featuredPieces, "71_Meness", "72_Sauja"];
 
 // Keep one sequence on the home rail, the edition shelf and the preview arrows.
 // Unfeatured pieces retain their relative order from the workshop.

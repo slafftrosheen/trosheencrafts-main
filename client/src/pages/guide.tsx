@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { useLanguage } from "@/lib/LanguageContext";
 import { Lottie } from "@/components/brand/Lottie";
 import { Ornament } from "@/components/brand/Ornament";
+import { StillLife } from "@/components/shop/ProductImage";
 
 const CARE_CARDS = [
   { lottie: "trosheen-07-botanical-imprint.json", title: "v4.care.c1.title", note: "v4.care.c1.note" },
@@ -18,11 +19,14 @@ export default function GuidePage() {
   return (
     <div className="care-page">
       <section className="section section--tight care-intro">
-        <div className="wrap--narrow">
-          <p className="eyebrow"><Ornament name="auseklis" size="sm" draw /> {t("v4.care.hero.eyebrow")}</p>
-          <h1>{t("v4.care.hero.title")}</h1>
-          <p className="lead">{t("v4.care.hero.lead")}</p>
-          <p className="care-disclaimer">{t("v4.care.materials.note")}</p>
+        <div className="wrap care-intro__layout">
+          <div>
+            <p className="eyebrow"><Ornament name="auseklis" size="sm" draw /> {t("v4.care.hero.eyebrow")}</p>
+            <h1>{t("v4.care.hero.title")}</h1>
+            <p className="lead">{t("v4.care.hero.lead")}</p>
+            <p className="care-disclaimer">{t("v4.care.materials.note")}</p>
+          </div>
+          <StillLife name="care" />
         </div>
       </section>
 
