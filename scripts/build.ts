@@ -32,7 +32,19 @@ async function buildServer() {
       throw new Error('Missing built catalogue asset: ' + asset);
     }
   }
-  console.log('Verified ' + expected.size + ' catalogue assets.');
+  const atelier = path.join(__dirname, '../dist/public/atelier');
+  const scenes = new Set(readdirSync(atelier));
+  const images = [
+    ...[studio, daugavpils, valentine, raksti, orbita].flatMap(pack => [...pack.pieces, ...pack.presets]),
+    ...veidoli.pieces,
+  ].flatMap(entry => [entry.id + '.webp', entry.id + '-sm.webp']);
+  images.push('card-forest.webp', 'card-river.webp', 'card-sea.webp');
+  for (const name of images) {
+    if (!scenes.has(name) || !statSync(path.join(atelier, name)).size) {
+      throw new Error('Missing built atelier image ' + name);
+    }
+  }
+  console.log('Verified ' + expected.size + ' catalogue assets and ' + images.length + ' atelier images.');
   console.log('Building server...');
   
   await build({

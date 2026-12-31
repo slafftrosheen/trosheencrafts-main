@@ -2,8 +2,8 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 interface WishlistState {
-  ids: number[];
-  toggle: (id: number) => void;
+  ids: (number | string)[];
+  toggle: (id: number | string) => void;
 }
 
 /** Local-first favourites; no account or remote tracking. */

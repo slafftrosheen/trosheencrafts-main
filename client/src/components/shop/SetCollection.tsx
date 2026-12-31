@@ -9,9 +9,10 @@ import { useSetText } from "@/lib/setCopy";
 import { useCartStore, type CartItem } from "@/lib/stores/cartStore";
 import { resolveLine, describeSet, quote, type Piece, type Studio } from "../../../../shared/setStudio";
 import "./sets.css";
-import { editionPieces, matchesPiece } from "./pieceSearch";
-import { studioAsset } from "./lampPreviews";
-import { workshopPhotos } from "./workshopPhotos";
+import { editionPieces } from "./pieceSearch";
+import { pieceSubtitle } from "./atelier";
+import { AtelierPhoto } from "./AtelierPhoto";
+import { SavePiece } from "./SavePiece";
 
 export function useStudio() {
   return useQuery<Studio>({
@@ -51,7 +52,8 @@ export function SetFeature({ shop = false }: { shop?: boolean }) {
         </div>
         <figure>
           <Link href={url}>
-            <img key={preset.id} src={studioAsset(preset.image)} loading={shop ? "eager" : "lazy"} alt={preset.name[l]} />
+            <AtelierPhoto key={preset.id} subject={preset} alt={preset.name[l]} eager={shop}
+              sizes="(max-width: 740px) 96vw, (max-width: 1350px) 52vw, 760px" />
           </Link>
           <figcaption>
             <span>
@@ -81,21 +83,25 @@ export function matchesCollection(preset: Studio["presets"][number], term: strin
   return normalized([preset.id, ...Object.values(preset.name)].join(" ")).includes(normalized(term));
 }
 
-export function StudioCard({ piece, compact = false }: { piece: Piece; compact?: boolean }) {
+export function StudioCard({ piece, compact = false, eager = false, onRequest = false }: {
+  piece: Piece; compact?: boolean; eager?: boolean; onRequest?: boolean;
+}) {
   const { language } = useLanguage();
   const t = useSetText();
-  const [name, ...description] = piece.name[language].split(" · ");
+  const [name] = piece.name[language].split(" · ");
   return (
-    <Link className="studio-card" href={"/constructor?piece=" + encodeURIComponent(piece.id)}>
-      <div className="studio-card__plate">
-        <img src={studioAsset(piece.image)} loading="lazy" decoding="async" alt="" width="900" height="720" />
-        <span className="studio-card__mode"><Box size={15} strokeWidth={1.6} aria-hidden /> 3D</span>
-      </div>
-      <div className="studio-card__title"><h3>{name}</h3><ArrowUpRight size={19} strokeWidth={1.6} aria-hidden /></div>
-      {description.length > 0 && <span>{description.join(" · ")}</span>}
-      {!compact && !description.length && <span>{piece.detail[language]}</span>}
-      {!compact && <small>{piece.preview ? t("preview") : "€" + (piece.cents / 100).toFixed(2)}</small>}
-    </Link>
+    <article className="studio-entry">
+      <Link className="studio-card" href={"/constructor?piece=" + encodeURIComponent(piece.id)}>
+        <div className="studio-card__plate">
+          <AtelierPhoto subject={piece} eager={eager} />
+          <span className="studio-card__mode"><Box size={14} strokeWidth={1.6} aria-hidden /> 3D</span>
+        </div>
+        <div className="studio-card__title"><h3>{name}</h3><ArrowUpRight size={19} strokeWidth={1.6} aria-hidden /></div>
+        <span>{pieceSubtitle(piece, language)}</span>
+        {!compact && <small>{piece.preview ? t("preview") : onRequest ? t("onRequest") : "€" + (piece.cents / 100).toFixed(2)}</small>}
+      </Link>
+      <SavePiece piece={piece} />
+    </article>
   );
 }
 
@@ -136,60 +142,35 @@ export function VeidoliFeature() {
   );
 }
 
-export function SetShelf({
-  term = "",
-  saved = false,
-  onlySets = false,
-  candles = false,
-  collection,
-  sort = "featured",
-}: {
-  term?: string;
-  saved?: boolean;
-  onlySets?: boolean;
-  candles?: boolean;
-  collection?: string;
-  sort?: string;
+export function SetShelf({ s, pieces, presets, compact }: {
+  s: Studio; pieces: Piece[]; presets: Studio["presets"]; compact?: boolean;
 }) {
-  const { data: s } = useStudio(),
-    { language: l } = useLanguage(),
-    t = useSetText();
-  if (!s?.enabled || saved) return null;
-  const q = term.trim().toLowerCase();
-  const collections = collection || candles ? [] : s.presets.filter((k) => matchesCollection(k, term));
-  const source = collection ? editionPieces(s.pieces, collection) : s.pieces;
-  // The edition heading already explains when the whole collection is for viewing.
-  const viewingOnly = !!collection && source.every(p => p.preview);
-  const found = source.filter((p) =>
-    p.active && (!candles || p.candle) && matchesPiece(p, q, l, t(p.group)),
-  );
-  if (candles && sort === "featured")
-    found.sort((a, b) => workshopPhotos(b).length - workshopPhotos(a).length);
-  if (sort === "price-asc" || sort === "price-desc")
-    found.sort((a, b) => (a.cents - b.cents) * (sort === "price-asc" ? 1 : -1));
-  if (sort === "newest") found.sort((a, b) => parseInt(b.id) - parseInt(a.id));
-  if (!onlySets && !candles && !q) return null;
+  const { language: l } = useLanguage();
+  const t = useSetText();
+  if (!s.enabled || (!pieces.length && !presets.length)) return null;
   return (
     <section className="ts-shelf">
-      {collections.length > 0 && (
+      {presets.length > 0 && (
         <div className="ts-stories ts-shop-sets">
-          <h2>{t("studio")}</h2>
+          {pieces.length > 0 && <h2>{t("studio")}</h2>}
           <div>
-            {collections.map((preset) => (
-              <Link key={preset.id} href={"/constructor?set=" + preset.id}>
-                <img loading="lazy" src={studioAsset(preset.image)} alt="" />
-                <strong>{preset.name[l]} <ArrowUpRight size={20} /></strong>
-                <span>{presetSummary(s, preset, l)}</span>
-              </Link>
+            {presets.map((preset, i) => (
+              <article className="studio-entry" key={preset.id}>
+                <Link href={"/constructor?set=" + preset.id}>
+                  <AtelierPhoto subject={preset} eager={i < 3} sizes="(max-width: 740px) 94vw, 450px" />
+                  <strong>{preset.name[l]} <ArrowUpRight size={20} /></strong>
+                  <span>{presetSummary(s, preset, l)}</span>
+                </Link>
+                <SavePiece piece={preset} />
+              </article>
             ))}
           </div>
-          {found.length > 0 && <h2>{t("pieces")}</h2>}
+          {pieces.length > 0 && <h2>{t("pieces")}</h2>}
         </div>
       )}
-      {!!found.length && <div className="studio-grid">
-        {found.map((p) => <StudioCard key={p.id} piece={p} compact={viewingOnly} />)}
+      {!!pieces.length && <div className="studio-grid">
+        {pieces.map((p, i) => <StudioCard key={p.id} piece={p} compact={compact} eager={i < 4} onRequest={!!s.zeroPrices} />)}
       </div>}
-      {!found.length && !collections.length && onlySets && <p role="status">{t("none")}</p>}
     </section>
   );
 }
@@ -205,8 +186,7 @@ function presetSummary(s: Studio, preset: Studio["presets"][number], language: k
   }
   return (
     Array.from(counts, ([name, n]) => (n === 1 ? name : n + " × " + name)).join(" / ") +
-    " · €" +
-    (cents / 100).toFixed(2)
+    (s.zeroPrices ? "" : " · €" + (cents / 100).toFixed(2))
   );
 }
 export function SetStories({ s, pick }: { s: Studio; pick: (i: number) => void }) {
@@ -219,7 +199,7 @@ export function SetStories({ s, pick }: { s: Studio; pick: (i: number) => void }
       <div>
         {s.presets.map((k, i) => (
           <button onClick={() => pick(i)} key={k.id}>
-            <img loading="lazy" src={studioAsset(k.image)} alt="" />
+            <AtelierPhoto subject={k} sizes="(max-width: 740px) 76vw, 450px" />
             <strong>
               {k.name[l]} <ArrowUpRight size={20} />
             </strong>
@@ -249,7 +229,7 @@ export function useStorefrontCart() {
     if (!s?.enabled || stale || !item.set) return { name: item.name, details: item.variant, stale };
     const { lines, note } = item.set;
     return {
-      name: "Trosheen · " + t("nav") + " / " + lines.length,
+      name: lines.length === 1 ? resolveLine(s, lines[0])!.p.name[l] : "Trosheen · " + t("nav") + " / " + lines.length,
       details:
         describeSet(s, lines, l) + (note ? "\n✎ " + note : ""),
       stale,

@@ -6,10 +6,13 @@ import { studioAsset } from "./lampPreviews";
 import { TrayPoints, type Placement } from "./TrayPoints";
 import type { Line, ResolvedLine } from "../../../../shared/setStudio";
 import { createViewer } from "./castViewer";
+import { AtelierPhoto } from "./AtelierPhoto";
+import { exampleLabel, photographOf } from "./atelier";
 
 const noLines: Line[] = [];
-export default function Viewer({ parts, lampOn = false, lines = noLines, placement, lifted, pin }: {
+export default function Viewer({ parts, lampOn = false, lines = noLines, placement, lifted, pin, styling }: {
   parts: ResolvedLine[]; lampOn?: boolean; lines?: Line[]; placement?: Placement; lifted?: string;
+  styling?: readonly boolean[];
   pin?: { label: string; filled: boolean; open: () => void };
 }) {
   const { language } = useLanguage();
@@ -34,7 +37,7 @@ export default function Viewer({ parts, lampOn = false, lines = noLines, placeme
     let live = true;
     wait(true);
     view.current
-      ?.show(parts, lampOn, lines, lifted)
+      ?.show(parts, lampOn, lines, lifted, styling)
       .then(() => {
         if (live) {
           wait(false);
@@ -48,8 +51,9 @@ export default function Viewer({ parts, lampOn = false, lines = noLines, placeme
     return () => {
       live = false;
     };
-  }, [parts, lampOn, lines, lifted]);
-  useEffect(() => { if (!failed && !busy) view.current?.draw(); }, [placement?.visible, failed, busy]);
+  }, [parts, lampOn, lines, lifted, styling]);
+  const showPin = !!pin;
+  useEffect(() => { if (!failed && !busy) view.current?.draw(); }, [placement?.visible, showPin, failed, busy]);
   return (
     <>
       {busy && !ready && !failed && parts.length === 1 && (
@@ -57,7 +61,7 @@ export default function Viewer({ parts, lampOn = false, lines = noLines, placeme
       )}
       <div className="ts-canvas" hidden={failed} aria-busy={busy}>
         <div className="ts-render" ref={holder} role="group" tabIndex={0}
-          aria-label={parts.map(r => r.p.name[language]).join(", ") + ". " + t("keys")}
+          aria-label={parts.map((r, i) => [r.p.name[language], styling?.[i] && exampleLabel(r.p, language)].filter(Boolean).join(" · ")).join(", ") + ". " + t("keys")}
           onKeyDown={event => {
             if (event.altKey || event.ctrlKey || event.metaKey || !view.current) return;
             switch (event.key) {
@@ -82,7 +86,9 @@ export default function Viewer({ parts, lampOn = false, lines = noLines, placeme
       </div>
       {failed ? (
         <div className="ts-fallback">
-          {parts.map((r, i) => (
+          {parts.map((r, i) => styling?.[i] && photographOf(r.p) ? (
+            <AtelierPhoto subject={r.p} key={i} alt={r.p.name[language]} eager />
+          ) : (
             <img
               key={i}
               src={studioAsset(lampOn ? r.p.model.replace(/\.glb$/, "_lit.webp") : r.p.image)}

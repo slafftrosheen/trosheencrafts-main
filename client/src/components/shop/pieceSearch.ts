@@ -1,3 +1,4 @@
+import { purpose, exampleLabel } from "./atelier";
 import type { Language, Piece } from "../../../../shared/setStudio";
 
 const veidoliSelection = ["76_Plivurs", "82_Skaviens", "69_Adijums", "73_Pumpurs", "81_Domas", "74_Miers", "71_Meness", "72_Sauja"];
@@ -22,7 +23,10 @@ export function matchesPiece(piece: Piece, term: string, language: Language, cat
   const needle = normalize(term.trim());
   // Old model IDs can have a different name from the finished piece.
   // Allow catalogue codes, but keep word searches on the visible copy.
-  return !needle || normalize(piece.id).startsWith(needle) || normalize([
+  if (!needle || normalize(piece.id).startsWith(needle)) return true;
+  const haystack = normalize([
     piece.collection, ...Object.values(piece.name), piece.detail[language], category,
-  ].join(" ")).includes(needle);
+    purpose(piece, language), exampleLabel(piece, language),
+  ].join(" "));
+  return needle.split(/\s+/).every(word => haystack.includes(word));
 }

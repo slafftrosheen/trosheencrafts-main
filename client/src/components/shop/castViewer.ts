@@ -6,6 +6,8 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { createCandleDetails } from "./candleDetails";
 import { createContactShadow } from "./contactShadow";
+import { buildExample, printSource } from "./castProps";
+import { exampleFor, exampleAvailable } from "./atelier";
 import { carmineDetail, castMaterial } from "./castMaterial";
 import { studioAsset } from "./lampPreviews";
 import type { Line, ResolvedLine } from "../../../../shared/setStudio";
@@ -126,6 +128,7 @@ export function createViewer(
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     textureLoader = new T.TextureLoader();
   const cache = new Map<string, Promise<T.Group>>(),
+    examples = new Map<string, T.Group>(),
     textures = new Map<string, Promise<T.Texture>>();
   let dead = false,
     version = 0,
@@ -134,6 +137,7 @@ export function createViewer(
   let loaded: { parts: ResolvedLine[]; objects: T.Group[] } | undefined;
   let study: string | undefined;
   let overhead = false;
+  let deskSet = false;
   const point = new T.Vector3();
   function draw() {
     if (dead) return;
@@ -203,8 +207,10 @@ export function createViewer(
   }
   function reset() {
     if (study === "76_Plivurs") camera.position.set(-235, 635, 1720);
-    else if (study === "82_Skaviens") camera.position.set(1050, 464, 1510);
+    else if (study === "82_Skaviens") camera.position.set(860, 1100, 1510);
+    else if (study === "65_Vilnis") camera.position.set(1280, 506, 1420);
     else if (study) camera.position.set(360, 490, 1800);
+    else if (deskSet) camera.position.set(-1110, 1390, 1040);
     else if (overhead) camera.position.set(230, 2190, 1570);
     else camera.position.set(390, 1040, 1650);
     camera.zoom = 1;
@@ -220,7 +226,14 @@ export function createViewer(
   const candles = createCandleDetails();
   function disposeMaterials(o: T.Object3D) {
     o.traverse((m) => {
-      if (m instanceof T.Mesh && m.name !== "contact") m.material.dispose();
+      if (m instanceof T.Mesh && !m.userData.stylingProp && m.name !== "contact") m.material.dispose();
+    });
+  }
+  function releaseExample(o: T.Group) {
+    o.traverse(m => {
+      if (!(m instanceof T.Mesh)) return;
+      m.geometry.dispose();
+      m.material.dispose();
     });
   }
   function releaseModel(p: Promise<T.Group>) {
@@ -260,20 +273,35 @@ export function createViewer(
     textures.set(url, pending);
     return pending;
   }
-  async function show(parts: ResolvedLine[], lampOn: boolean, lines: Line[], lifted?: string) {
+  function modelAsset(url: string) {
+    if (!cache.has(url)) {
+      cache.set(url, loadModel(url).catch(error => {
+        cache.delete(url);
+        throw error;
+      }));
+    }
+    return cache.get(url)!;
+  }
+  async function show(parts: ResolvedLine[], lampOn: boolean, lines: Line[], lifted?: string, styling: readonly boolean[] = []) {
     const epoch = ++version;
+    const activeModels = new Set(parts.map(({ p }) => p.model));
+    const occupied = new Set(lines.map(line => line.mount?.tray));
+    const activeExamples = new Set<string>();
+    const boxModel = "/sets/56_Sirsnina.glb";
     const assets = await Promise.all(
-      parts.map(async ({ p, f }) => {
+      parts.map(async ({ p, f }, i) => {
         const url = "/sets/" + (f.texture === "plain" ? "grain" : f.texture) + ".png";
-        if (!cache.has(p.model))
-          cache.set(
-            p.model,
-            loadModel(p.model).catch((error) => {
-              cache.delete(p.model);
-              throw error;
-            }),
-          );
-        return Promise.all([cache.get(p.model)!, texture(url), texture(studioAsset("/sets/mineral.webp"))]);
+        const mounted = !!lines[i]?.mount;
+        const role = styling[i] && exampleAvailable(p, occupied.has(i), mounted) ? exampleFor(p) : undefined;
+        if (role === "lid") activeModels.add(boxModel);
+        const print = role === "card" || role === "ringCard";
+        const [model, t, mineral, box, photo] = await Promise.all([
+          modelAsset(p.model), texture(url), texture(studioAsset("/sets/mineral.webp")),
+          role === "lid" ? modelAsset(boxModel).catch(() => undefined) : undefined,
+          print ? texture(printSource(p.id)).catch(() => undefined) : undefined,
+        ]);
+        if (photo) photo.colorSpace = T.SRGBColorSpace;
+        return { model, t, mineral, box, photo, role, mounted };
       }),
     );
     if (dead || epoch !== version) return;
@@ -281,7 +309,6 @@ export function createViewer(
     disposeMaterials(root);
     // A long session can visit every preset. Keep only the current models and
     // a few recent ones resident, sharing geometry across repeated pieces.
-    const activeModels = new Set(parts.map(({ p }) => p.model));
     for (const [name, pending] of Array.from(cache)) {
       if (cache.size <= 10) break;
       if (!activeModels.has(name)) {
@@ -290,10 +317,15 @@ export function createViewer(
       }
     }
     root = new T.Group();
-    const objects = assets.map(([model, t, mineral], i) => {
+    const objects = assets.map(({ model, t, mineral, box, photo, role, mounted }, i) => {
       const o = model.clone(),
-        { f } = parts[i];
+        { f, p } = parts[i];
       if (i === 0 && lifted) o.getObjectByName("Trosheen_" + lifted)?.removeFromParent();
+      if (box) {
+        const base = box.clone();
+        base.position.y = -23.45;
+        o.add(base);
+      }
       o.traverse((m) => {
         if (m instanceof T.Mesh)
           m.material =
@@ -305,16 +337,40 @@ export function createViewer(
                   ? castMaterial(carmineDetail, t, mineral, false)
                   : castMaterial(f, t, mineral, m.userData.trosheenVisibility === true && m.geometry.hasAttribute("color"));
       });
-      candles.addTo(o, parts[i]);
+      if (styling[i] !== false || exampleFor(p) !== "wax") candles.addTo(o, parts[i]);
+      if (role && role !== "wax" && role !== "lid") {
+        const key = JSON.stringify([p.id, mounted, p.deck, p.seats[0], !!photo]);
+        const model = examples.get(key) ?? buildExample(p, mounted, photo);
+        if (model) {
+          activeExamples.add(key);
+          examples.set(key, model);
+          o.add(model.clone());
+        }
+      }
       return o;
     });
+    // Reuse the same small meshes across finish changes and duplicate lines.
+    examples.forEach((o, key) => {
+      if (activeExamples.has(key)) return;
+      releaseExample(o);
+      examples.delete(key);
+    });
     const single = parts.length === 1 ? parts[0].p : undefined;
-    const nextStudy = single && ["75_Divseja", "76_Plivurs", "77_Flora", "80_Atbalss", "81_Domas", "82_Skaviens"].includes(single.id) &&
+    const nextStudy = single && ["65_Vilnis", "75_Divseja", "76_Plivurs", "77_Flora", "80_Atbalss", "81_Domas", "82_Skaviens"].includes(single.id) &&
       single.model === "/sets/" + single.id + ".glb" ? single.id : undefined;
     // Look down into shallow pieces so the top engraving remains legible.
-    const fromAbove = !!single && single.size[2] < .56 * single.size[1];
-    const reframe = study !== nextStudy || overhead !== fromAbove ||
+    const fromAbove = !!single && (single.id === "68_Celms" || (
+      single.size[2] < .56 * single.size[1] &&
+      new T.Box3().setFromObject(objects[0]).getSize(new T.Vector3()).y < .85 * single.size[1]
+    ));
+    // At the front of Orbīta a phone would otherwise conceal the pen holder.
+    const phoneOnTray = parts.some(({ p }, i) => {
+      const mount = lines[i]?.mount;
+      return mount && p.id === "65_Vilnis" && parts[mount.tray].p.id === "62_Orbita";
+    });
+    const reframe = study !== nextStudy || overhead !== fromAbove || phoneOnTray !== deskSet ||
       (single && (loaded?.parts.length !== 1 || single.id !== loaded.parts[0].p.id));
+    deskSet = phoneOnTray;
     study = nextStudy;
     overhead = fromAbove;
     const groups = arrange(objects, parts, lines);
@@ -341,7 +397,7 @@ export function createViewer(
     });
     // A finish change reuses both shadow maps unless it changes the geometry
     // (for example, adding the metallic stars to the surface of the wax).
-    const shape = JSON.stringify([lifted, parts.map(({ p }, i) => [
+    const shape = JSON.stringify([lifted, styling, parts.map(({ p }, i) => [
       p.model, p.deck, p.seats, p.waxLevel, p.waxRadius, lines[i]?.mount, objects[i].children.length,
     ])]);
     if (!shadow || shadow.addTo(root, b, shape)) renderer.shadowMap.needsUpdate = true;
@@ -375,6 +431,7 @@ export function createViewer(
       controls.dispose();
       disposeMaterials(root);
       cache.forEach(releaseModel);
+      examples.forEach(releaseExample);
       textures.forEach((p) => p.then((t) => t.dispose()).catch(() => {}));
       for (const item of [sun.shadow, shadow, map, candles, renderer]) item?.dispose();
       renderer.domElement.remove();

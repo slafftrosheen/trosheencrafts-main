@@ -1,4 +1,5 @@
 import { useStudio } from "@/components/shop/SetCollection";
+import { photographOf } from "@/components/shop/atelier";
 import { studioAsset } from "@/components/shop/lampPreviews";
 import { useEffect, useRef } from "react";
 import { useLocation, useSearch } from "wouter";
@@ -25,8 +26,10 @@ export function Layout({ children }: LayoutProps) {
   // Only a published catalogue ID can form a share link. Keep basket edits,
   // search terms and arbitrary query parameters out of the page metadata.
   const piece = !query.has("edit") && !query.has("set")
-    ? sets?.pieces.find(p => p.active && p.preview && p.id === query.get("piece")) : undefined;
-  const image = piece?.image ?? sets?.presets[0]?.image;
+    ? sets?.pieces.find(p => p.active && p.id === query.get("piece")) : undefined;
+  const subject = piece ?? sets?.presets.find(k => k.id === query.get("set")) ?? sets?.presets[0];
+  const styled = subject && photographOf(subject);
+  const image = styled ? styled + ".webp" : subject?.image;
   const rootRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const previousPath = useRef(location);

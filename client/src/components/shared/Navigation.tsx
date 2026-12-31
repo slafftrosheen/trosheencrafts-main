@@ -2,7 +2,7 @@ import {useSetText} from "@/lib/setCopy";
 import {useStudio} from "@/components/shop/SetCollection";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { useLanguage } from "@/lib/LanguageContext";
 import { cn } from "@/lib/utils";
 import { ShoppingCartComponent } from "@/components/features/ShoppingCart";
@@ -33,6 +33,7 @@ const ICONS = {
 /** Trosheen v4 site header: season ribbon sits above it (see Layout), drawer below. */
 export function Navigation() {
   const [location] = useLocation();
+  const search = useSearch();
   const st=useSetText(),{data:studio}=useStudio();
   const { t, language, setLanguage } = useLanguage();
   const [compact, setCompact] = useState(false);
@@ -49,7 +50,7 @@ export function Navigation() {
 
   useEffect(() => {
     setDrawerOpen(false);
-  }, [location]);
+  }, [location, search]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -87,8 +88,9 @@ export function Navigation() {
     { href: "/contact", label: t("v4.nav.contact") },
   ];
 
+  const section = location === "/constructor" && new URLSearchParams(search).has("piece") ? "/shop" : location;
   const isActive = (href: string) =>
-    href === "/" ? location === "/" : location === href || location.startsWith(href + "/");
+    href === "/" ? section === "/" : section === href || section.startsWith(href + "/");
 
   return (
     <>

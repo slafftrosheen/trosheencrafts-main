@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import sharp from "sharp";
-import { Box3, Mesh, Raycaster, Vector3 } from "three";
+import { Box3, Mesh, Raycaster, Texture, Vector3 } from "three";
+import { exampleAvailable, exampleFor, exampleLabel, photographOf, pieceSubtitle, purpose } from "../client/src/components/shop/atelier";
+import { buildExample, printSource } from "../client/src/components/shop/castProps";
 import { lampLink, leaveLampLink, previewOf, shadesFor, studioAsset } from "../client/src/components/shop/lampPreviews";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -31,6 +33,81 @@ import {
 } from "../shared/setStudio";
 
 const s = studioSchema.parse(seed);
+const catalogue = studioSchema.parse({
+  ...seed,
+  pieces: [...seed.pieces, ...pack.pieces, ...valentine.pieces, ...raksti.pieces, ...orbita.pieces, ...veidoli.pieces],
+  presets: [...seed.presets, ...pack.presets, ...valentine.presets, ...raksti.presets, ...orbita.presets],
+});
+test("every catalogue entry has responsive, geometry-specific imagery and a named example", async () => {
+  const sources = [...catalogue.pieces, ...catalogue.presets];
+  assert.equal(catalogue.pieces.length, 90);
+  assert.equal(catalogue.presets.length, 7);
+  const files = new Set<string>();
+  for (const item of sources) {
+    const src = photographOf(item);
+    assert.equal(src, "/atelier/" + item.id);
+    assert.equal(photographOf({ ...item, image: "/uploads/workshop.webp" }), undefined);
+    for (const suffix of [".webp", "-sm.webp"]) {
+      const file = "client/public" + src + suffix;
+      assert.equal(files.has(file), false);
+      files.add(file);
+      const meta = await sharp(file).metadata();
+      assert.equal(meta.format, "webp");
+      const piece = "model" in item;
+      const small = suffix.startsWith("-");
+      assert.ok(meta.width! >= (small ? 430 : 900), item.id);
+      assert.ok(Math.abs(meta.width! / meta.height! - (piece ? 1 : 1.5)) < .13, item.id);
+    }
+    if (!("model" in item)) continue;
+    const picked = exampleFor(item);
+    assert.ok(picked, item.id);
+    for (const lang of languages) {
+      assert.ok(pieceSubtitle(item, lang));
+      assert.ok(purpose(item, lang));
+      if (picked !== "lamp") assert.ok(exampleLabel(item, lang), item.id + " " + lang);
+    }
+    const custom = { ...item, model: "/uploads/replacement.glb" };
+    assert.equal(exampleFor(custom), undefined);
+    assert.equal(exampleAvailable(custom, false, false), false);
+    assert.equal(photographOf(custom), undefined);
+  }
+  assert.equal(files.size, 194);
+});
+
+test("in-use props fit the catalogue roles and stay out of occupied tray seats and quotes", () => {
+  const prints = new Set<string>();
+  const texture = new Texture();
+  let extra = 0;
+  for (const piece of catalogue.pieces) {
+    const saved = JSON.stringify(piece);
+    const role = exampleFor(piece)!;
+    if (role === "card" || role === "ringCard") {
+      const src = printSource(piece.id);
+      assert.ok(existsSync("client/public" + src));
+      prints.add(src);
+    }
+    if (role === "tray" || role === "trough") {
+      assert.ok(exampleAvailable(piece, false, false));
+      assert.equal(exampleAvailable(piece, true, false), false);
+    }
+    if (role === "bust" || role === "lid") assert.equal(exampleAvailable(piece, false, true), false);
+    if (role === "wax" || role === "lamp" || role === "lid") continue;
+    const model = buildExample(piece, false, texture);
+    assert.ok(model?.children.length, piece.id);
+    const bounds = new Box3().setFromObject(model!);
+    assert.ok(!bounds.isEmpty() && Number.isFinite(bounds.max.length()), piece.id);
+    assert.ok(model!.children.every(m => m instanceof Mesh && m.userData.stylingProp));
+    assert.equal(JSON.stringify(piece), saved);
+    extra++;
+  }
+  assert.equal(prints.size, 3);
+  assert.equal(extra, 79);
+  const ids = (term: string) => catalogue.pieces.filter(p => matchesPiece(p, term, "en")).map(p => p.id);
+  assert.deepEqual(ids("vilnis dish"), ["14_Vilnis_Classic", "14_Vilnis_Modern"]);
+  assert.deepEqual(ids("vilnis phone"), ["65_Vilnis"]);
+  assert.ok(ids("photo").includes("55_Apskaviens"));
+});
+
 test("direct lamp links remember the base, shade and light without replacing order links", () => {
   const base = s.pieces.find((piece) => piece.id === "40_Prizma_Modern")!;
   const href = "https://trosheen.shop/constructor?piece=39_Rita_Classic&lang=lv";

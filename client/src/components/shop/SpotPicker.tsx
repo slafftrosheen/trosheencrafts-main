@@ -6,7 +6,8 @@ import { useSetText } from "@/lib/setCopy";
 import { firstLine, type Line, type Piece, type Studio } from "../../../../shared/setStudio";
 import { moveLine, occupant, samePoint, validLayout, type Mount } from "../../../../shared/trayPlacement";
 import { matchesPiece } from "./pieceSearch";
-import { studioAsset } from "./lampPreviews";
+import { AtelierPhoto } from "./AtelierPhoto";
+import { purpose } from "./atelier";
 import type { Placement } from "./TrayPoints";
 
 export function atPoint<T>(items: T[], index: number, item: T): T[] {
@@ -52,7 +53,7 @@ export default function SpotPicker({ s, placement, at, close, choose, detach }: 
         <div className="ts-spot-scroll">
           {taken >= 0 && (
             <div className="ts-seat-occupied">
-              <img src={studioAsset(parts[taken].image)} alt="" />
+              <AtelierPhoto subject={parts[taken]} sizes="78px" />
               <strong>#{taken + 1} · {parts[taken].name[l]}</strong>
               <button onClick={() => { placement.onSelect(taken); close(); }}>{t("edit")}</button>
               <button onClick={() => detach(taken)}><Minus size={16} />{t("beside")}</button>
@@ -68,7 +69,7 @@ export default function SpotPicker({ s, placement, at, close, choose, detach }: 
                   const swapped = taken >= 0 && before && samePoint(move![taken].mount, before);
                   return (
                     <button className="ts-tile" key={i} onClick={() => placement.onDrop(i, at)}>
-                      <img src={studioAsset(p.image)} alt="" />
+                      <AtelierPhoto subject={p} sizes="180px" />
                       <strong>#{i + 1} · {p.name[l]}</strong>
                       <span>{s.finishes.find((f) => f.id === lines[i].finish)?.name[l]}</span>
                       {taken >= 0 && !swapped && <span>#{taken + 1} · {t("beside")}</span>}
@@ -85,10 +86,10 @@ export default function SpotPicker({ s, placement, at, close, choose, detach }: 
               <div className="ts-grid">
                 {options.map(({ p, line }) => (
                   <button key={p.id} className="ts-tile" onClick={() => choose(p, line)}>
-                    <img loading="lazy" src={studioAsset(p.image)} alt="" />
+                    <AtelierPhoto subject={p} sizes="180px" />
                     <strong>{p.name[l]}</strong>
-                    <span>{p.size.slice(0, 2).map(Math.round).join(" × ")} mm</span>
-                    <b>{p.preview ? t("tryOn") : (taken >= 0 ? t("replace") : t("add")) + " · €" + (p.cents / 100).toFixed(2)}</b>
+                    <span>{purpose(p, l)} · {p.size.slice(0, 2).map(Math.round).join(" × ")} mm</span>
+                    <b>{p.preview ? t("tryOn") : (taken >= 0 ? t("replace") : t("add")) + (s.zeroPrices ? "" : " · €" + (p.cents / 100).toFixed(2))}</b>
                   </button>
                 ))}
               </div>
