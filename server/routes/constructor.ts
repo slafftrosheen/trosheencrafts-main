@@ -47,7 +47,17 @@ constructorRouter.put("/admin", adminAuthMiddleware, async (req, res, next) => {
     ...parsed.data.pieces.flatMap((piece) => [piece.image, piece.model]),
     ...parsed.data.presets.map((preset) => preset.image),
   ];
-  if (assets.some((url) => !url.startsWith("/sets/") && !managedKeyFromUrl(url))) {
+  const media = [
+    parsed.data.presentation?.seal,
+    ...parsed.data.pieces.flatMap(({ display: d }) => [
+      d?.editorial, d?.prop?.print, d?.prop?.model, ...(d?.photos?.map(photo => photo.src) ?? []),
+      ...(d?.shades?.flatMap(shade => [shade.model, shade.image, shade.litImage]) ?? []),
+    ]),
+    ...parsed.data.presets.map(preset => preset.display?.editorial),
+    ...parsed.data.finishes.flatMap(f => [f.surface?.pattern, f.surface?.swatch]),
+  ];
+  if (assets.some(url => !url.startsWith("/sets/") && !managedKeyFromUrl(url)) ||
+      media.some(url => url && !/^\/(sets|editorial|atelier)\//.test(url) && !managedKeyFromUrl(url))) {
     return res.status(400).json({ message: "Используйте файлы каталога /sets/ или медиатеки R2." });
   }
   const value = { ...parsed.data, revision: parsed.data.revision + 1 };

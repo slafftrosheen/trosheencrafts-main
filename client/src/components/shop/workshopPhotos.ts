@@ -15,6 +15,7 @@ export const workshopPhotographs: Record<string, readonly Photograph[]> = {
 
 // These are photographs of the two workshop originals, not generic swatches.
 export function workshopPhotos(piece?: Piece) {
+  if (piece?.display?.photos) return piece.display.photos;
   if (!piece?.preview || !piece.candle || piece.model !== "/sets/" + piece.id + ".glb") return [];
   return Object.hasOwn(workshopPhotographs, piece.id) ? workshopPhotographs[piece.id] : [];
 }

@@ -11,6 +11,41 @@ import { exampleFor, exampleAvailable } from "./atelier";
 import { carmineDetail, castMaterial } from "./castMaterial";
 import { studioAsset } from "./lampPreviews";
 import type { Line, ResolvedLine } from "../../../../shared/setStudio";
+import type { Lighting, PropSettings, ViewSettings } from "../../../../shared/studioDisplay";
+
+export type RenderSettings = { lighting?: Lighting; view?: ViewSettings };
+
+function initialPose(role: ReturnType<typeof exampleFor>): [number, number] | undefined {
+  switch (role) {
+    case "card": case "ringCard": return [18, 19];
+    case "phone": case "charger": return [38, 22];
+    case "tea": case "coaster": return [-23, 36];
+    case "napkins": return [24, 21];
+    case "teaLight": return [19, 42];
+    case "glasses": return [13, 46];
+    case "bowl": case "rings": return [14, 53];
+    case "pearls": return [18, 38];
+    case "leaf": return [11, 34];
+    case "box": return [15, 50];
+  }
+}
+
+// Keep the bottom of an insert in its slot when adjusting width or angle.
+// Coordinates use the same local millimetres as the product's GLB.
+export function adjustProp(object: T.Group, adjustment?: PropSettings) {
+  if (!adjustment) return;
+  const { scale = 100, x = 0, y = 0, z = 0, angle = 0 } = adjustment;
+  if (scale !== 100 || angle) {
+    const box = new T.Box3().setFromObject(object);
+    const anchor = box.getCenter(new T.Vector3()).setY(box.min.y);
+    const delta = object.position.clone().sub(anchor).multiplyScalar(scale / 100);
+    const rotation = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), T.MathUtils.degToRad(angle));
+    object.position.copy(anchor).add(delta.applyQuaternion(rotation));
+    object.quaternion.premultiply(rotation);
+    object.scale.multiplyScalar(scale / 100);
+  }
+  object.position.add(new T.Vector3(x, y, z));
+}
 
 function shadeMaterial(lit: boolean) {
   const mat = new T.MeshStandardMaterial({
@@ -74,7 +109,7 @@ export function createViewer(
 ) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   renderer.toneMapping = T.NeutralToneMapping;
-  renderer.toneMappingExposure = .77;
+  renderer.toneMappingExposure = .8;
   // Keep fine lettering legible at fractional browser zoom and standard desktop DPI.
   renderer.setPixelRatio(T.MathUtils.clamp(window.devicePixelRatio, 1.5, 2));
   const scene = new T.Scene(),
@@ -98,32 +133,46 @@ export function createViewer(
       panel.lookAt(0, 0, 0);
       env.add(panel);
     };
-    card(-5.4, 2.8, 2.35, 1.4, 5, 6);
-    card(.25, -.76, 1.1, 1.6, .48, 1.95);
+    // Paired window panes and a narrow strip at the far shoulder give gold,
+    // glass and glazed clay a distinct highlight as the customer turns them.
+    card(-3.1, 2.35, 2.8, 1.72, 4.7, 7.4);
+    card(-1.59, 2.35, 3.92, 1.42, 4.7, 5.2);
+    card(3.1, 2, -2.85, .68, 4.6, 8.5);
+    card(2.4, .45, .68, .68, 3.2, .045);
+    card(.25, -.76, 1.1, 1.65, .42, 1.36);
     const gen = new T.PMREMGenerator(renderer);
     map = gen.fromScene(env, 0, .1, 100, { size: 128 });
     scene.environment = map.texture;
-    scene.environmentIntensity = .26;
+    scene.environmentIntensity = .255;
     env.dispose();
     gen.dispose();
   }
-  const sun = new T.DirectionalLight(0xfff5e8, 3.15);
-  sun.position.set(-1140, 1490, 770);
+  const sun = new T.DirectionalLight(0xfff3e5, 3.3);
+  sun.position.set(-1280, 1470, 615);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = variance ? T.VSMShadowMap : T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.radius = variance ? 21 : 3;
+  sun.shadow.radius = variance ? 11 : 2;
   sun.shadow.blurSamples = 16;
-  sun.shadow.normalBias = 0.21;
-  const rim = new T.DirectionalLight(0xffe8cb, .86);
-  rim.position.set(6, 7, -8);
-  scene.add(rim);
-  scene.add(sun, new T.HemisphereLight(0xe6edff, 0xac896e, .46));
-  const bounce = new T.DirectionalLight(0xffecdf, .22);
-  bounce.position.set(1, .1, 1);
-  scene.add(bounce);
+  sun.shadow.normalBias = .145;
+  const rim = new T.DirectionalLight(0xffe3bd, 1.16);
+  rim.position.set(5.5, 5.2, -9);
+  const sky = new T.HemisphereLight(0xe3edff, 0xc49976, .38);
+  const bounce = new T.DirectionalLight(0xe1ecff, .32);
+  bounce.position.set(.9, .4, 1.1);
+  scene.add(sun, rim, sky, bounce);
+  function illuminate(light: Lighting = {}) {
+    const fill = (light.fill ?? 100) / 100;
+    renderer.toneMappingExposure = .8 * (light.exposure ?? 100) / 100;
+    sun.intensity = 3.3 * (light.key ?? 100) / 100;
+    sun.shadow.radius = (variance ? 11 : 2) * (light.softness ?? 100) / 100;
+    rim.intensity = 1.16 * (light.rim ?? 100) / 100;
+    sky.intensity = .38 * fill;
+    bounce.intensity = .32 * fill;
+    scene.environmentIntensity = .255 * fill;
+  }
   el.appendChild(renderer.domElement);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     textureLoader = new T.TextureLoader();
@@ -138,6 +187,9 @@ export function createViewer(
   let study: string | undefined;
   let overhead = false;
   let deskSet = false;
+  let angle: ViewSettings | undefined;
+  let framing = "";
+  let customPose: [number, number] | undefined;
   let aspect = 1, span = 1;
   const point = new T.Vector3();
   function frame() {
@@ -227,7 +279,15 @@ export function createViewer(
     else if (deskSet) camera.position.set(-1110, 1390, 1040);
     else if (overhead) camera.position.set(230, 2190, 1570);
     else camera.position.set(390, 1040, 1650);
-    camera.zoom = 1;
+    if (customPose || angle?.yaw !== undefined || angle?.elevation !== undefined) {
+      const position = new T.Spherical().setFromVector3(camera.position);
+      if (angle?.yaw != null || customPose)
+        position.theta = T.MathUtils.degToRad(angle?.yaw ?? customPose![0]);
+      if (angle?.elevation != null || customPose)
+        position.phi = T.MathUtils.degToRad(90 - (angle?.elevation ?? customPose![1]));
+      camera.position.setFromSpherical(position);
+    }
+    camera.zoom = (angle?.zoom ?? 100) / 100;
     controls.target.set(0, 0, 0);
     controls.update();
     resize();
@@ -299,8 +359,11 @@ export function createViewer(
     }
     return cache.get(url)!;
   }
-  async function show(parts: ResolvedLine[], lampOn: boolean, lines: Line[], lifted?: string, styling: readonly boolean[] = []) {
+  async function show(parts: ResolvedLine[], lampOn: boolean, lines: Line[], lifted?: string,
+    styling: readonly boolean[] = [], settings: RenderSettings = {}) {
     const epoch = ++version;
+    let missing = false;
+    const optional = () => { missing = true; return undefined; };
     const activeModels = new Set(parts.map(({ p }) => p.model));
     const occupied = new Set(lines.map(line => line.mount?.tray));
     const activeExamples = new Set<string>();
@@ -308,20 +371,27 @@ export function createViewer(
     const assets = await Promise.all(
       parts.map(async ({ p, f }, i) => {
         const url = "/sets/" + (f.texture === "plain" ? "grain" : f.texture) + ".png";
+        const prop = p.display?.prop;
         const mounted = !!lines[i]?.mount;
         const role = styling[i] && exampleAvailable(p, occupied.has(i), mounted) ? exampleFor(p) : undefined;
         if (role === "lid") activeModels.add(boxModel);
         const print = role === "card" || role === "ringCard";
-        const [model, t, mineral, box, photo] = await Promise.all([
-          modelAsset(p.model), texture(url), texture(studioAsset("/sets/mineral.webp")),
-          role === "lid" ? modelAsset(boxModel).catch(() => undefined) : undefined,
-          print ? texture(printSource(p.id)).catch(() => undefined) : undefined,
+        const extra = role === "model" && prop?.model;
+        if (extra) activeModels.add(extra);
+        const [model, t, mineral, box, photo, custom] = await Promise.all([
+          modelAsset(p.model), f.surface?.pattern ? texture(f.surface.pattern).catch(() => texture(url)) : texture(url),
+          texture(studioAsset("/sets/mineral.webp")),
+          role === "lid" ? modelAsset(boxModel).catch(optional) : undefined,
+          print ? texture(prop?.print || printSource(p.id)).catch(optional) : undefined,
+          extra ? modelAsset(extra).catch(optional) : undefined,
         ]);
         if (photo) photo.colorSpace = T.SRGBColorSpace;
-        return { model, t, mineral, box, photo, role, mounted };
+        return { model, t, mineral, box, photo, role, mounted, custom };
       }),
     );
     if (dead || epoch !== version) return;
+    illuminate(settings.lighting);
+    const grain = (settings.lighting?.grain ?? 100) / 100;
     scene.remove(root);
     disposeMaterials(root);
     // A long session can visit every preset. Keep only the current models and
@@ -334,13 +404,14 @@ export function createViewer(
       }
     }
     root = new T.Group();
-    const objects = assets.map(({ model, t, mineral, box, photo, role, mounted }, i) => {
+    const objects = assets.map(({ model, t, mineral, box, photo, role, mounted, custom }, i) => {
       const o = model.clone(),
         { f, p } = parts[i];
       if (i === 0 && lifted) o.getObjectByName("Trosheen_" + lifted)?.removeFromParent();
       if (box) {
         const base = box.clone();
         base.position.y = -23.45;
+        adjustProp(base, p.display?.prop);
         o.add(base);
       }
       o.traverse((m) => {
@@ -352,16 +423,33 @@ export function createViewer(
                 ? new T.MeshStandardMaterial({ color: 0xad8041, metalness: 0.72, roughness: 0.35 })
                 : m.name === "carmine_detail"
                   ? castMaterial(carmineDetail, t, mineral, false)
-                  : castMaterial(f, t, mineral, m.userData.trosheenVisibility === true && m.geometry.hasAttribute("color"));
+                  : castMaterial(f, t, mineral, m.userData.trosheenVisibility === true && m.geometry.hasAttribute("color"), grain);
       });
-      if (styling[i] !== false || exampleFor(p) !== "wax") candles.addTo(o, parts[i]);
-      if (role && role !== "wax" && role !== "lid") {
-        const key = JSON.stringify([p.id, mounted, p.deck, p.seats[0], !!photo]);
+      if (role === "wax" || (styling[i] !== false && p.candle && !p.display?.prop?.kind && !exampleFor(p))) candles.addTo(o, parts[i]);
+      if (custom) {
+        const accessory = custom.clone();
+        const material = new T.MeshStandardMaterial({ color: p.display?.prop?.color ?? "#bd915c", roughness: .48 });
+        accessory.traverse(m => { if (m instanceof T.Mesh) m.material = material; });
+        adjustProp(accessory, p.display?.prop);
+        o.add(accessory);
+      }
+      if (role && role !== "wax" && role !== "lid" && role !== "model") {
+        const key = JSON.stringify([p.id, p.model, p.size, role, mounted, p.deck, p.seats[0], p.display?.prop?.color,
+          p.display?.prop?.print, !!photo]);
         const model = examples.get(key) ?? buildExample(p, mounted, photo);
         if (model) {
           activeExamples.add(key);
           examples.set(key, model);
-          o.add(model.clone());
+          const accessory = model.clone();
+          adjustProp(accessory, p.display?.prop);
+          if (role === "led") accessory.traverse(node => {
+            if (node instanceof T.PointLight) {
+              const scale = (p.display?.prop?.scale ?? 100) / 100;
+              node.intensity *= scale * scale;
+              node.distance *= scale;
+            }
+          });
+          o.add(accessory);
         }
       }
       return o;
@@ -385,8 +473,13 @@ export function createViewer(
       const mount = lines[i]?.mount;
       return mount && p.id === "65_Vilnis" && parts[mount.tray].p.id === "62_Orbita";
     });
-    const reframe = study !== nextStudy || overhead !== fromAbove || phoneOnTray !== deskSet ||
+    angle = settings.view ?? single?.display;
+    const frameKey = JSON.stringify([angle?.yaw, angle?.elevation, angle?.zoom]);
+    const reframe = framing !== frameKey || study !== nextStudy || overhead !== fromAbove || phoneOnTray !== deskSet ||
       (single && (loaded?.parts.length !== 1 || single.id !== loaded.parts[0].p.id));
+    framing = frameKey;
+    customPose = background === "studio" && single ? initialPose(exampleFor(single)) : undefined;
+    if (background === "studio" && single?.model === "/sets/66_Sirdspine.glb") customPose = [9, 64];
     deskSet = phoneOnTray;
     study = nextStudy;
     overhead = fromAbove;
@@ -414,7 +507,8 @@ export function createViewer(
     });
     // A finish change reuses both shadow maps unless it changes the geometry
     // (for example, adding the metallic stars to the surface of the wax).
-    const shape = JSON.stringify([lifted, styling, parts.map(({ p }, i) => [
+    const shape = JSON.stringify([lifted, styling, missing, settings.lighting?.softness, parts.map(({ p }, i) => [
+      p.display?.prop, p.display?.stars,
       p.model, p.deck, p.seats, p.waxLevel, p.waxRadius, lines[i]?.mount, objects[i].children.length,
     ])]);
     if (!shadow || shadow.addTo(root, b, shape)) renderer.shadowMap.needsUpdate = true;
@@ -422,12 +516,22 @@ export function createViewer(
     scene.add(root);
     if (reframe) reset();
     else resize();
+    return { missing };
   }
   reset();
   return {
     show,
     reset,
     draw,
+    cameraPose() {
+      const direction = new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+      const degrees = (radians: number) => Math.round(T.MathUtils.radToDeg(radians));
+      return {
+        yaw: degrees(direction.theta),
+        elevation: T.MathUtils.clamp(90 - degrees(direction.phi), 5, 89),
+        zoom: T.MathUtils.clamp(Math.round(camera.zoom * 100), 65, 180),
+      };
+    },
     orbit(horizontal: number, vertical: number) {
       const offset = camera.position.clone().sub(controls.target);
       const spherical = new T.Spherical().setFromVector3(offset);

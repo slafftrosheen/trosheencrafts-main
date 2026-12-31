@@ -7,13 +7,14 @@ export const carmineDetail = { color: "#922d40", accent: "#922d40", texture: "pl
 
 // The authored meshes have no shared UV layout. Project in local millimetres
 // so pores follow the cast through an orbit, zoom or move onto a tray.
-export function castMaterial(f: Pick<Finish, "color" | "accent" | "texture">, pattern: T.Texture, mineral: T.Texture, visibility: boolean) {
-  const bronze = f === antiqueBronze || f === graphite;
+export function castMaterial(f: Pick<Finish, "color" | "accent" | "texture"> & Partial<Pick<Finish, "surface" | "id">>,
+  pattern: T.Texture, mineral: T.Texture, visibility: boolean, grain = 1) {
+  const bronze = f.id === antiqueBronze.id || f.id === graphite.id;
   const painted = f === carmineDetail;
   const plain = f.texture === "plain" && !bronze && !painted;
   const material = new T.MeshStandardMaterial({
-    roughness: plain ? .69 : bronze ? .315 : painted ? .44 : .49,
-    metalness: bronze ? .8 : 0,
+    roughness: f.surface?.roughness ?? (plain ? .625 : bronze ? .34 : painted ? .43 : .46),
+    metalness: f.surface?.metalness ?? (bronze ? .79 : 0),
     vertexColors: visibility,
   });
   const technique = bronze ? "BRONZE" : plain ? "STONE" : painted ? "PAINT" : "VEIN";
@@ -24,6 +25,8 @@ export function castMaterial(f: Pick<Finish, "color" | "accent" | "texture">, pa
       accent: { value: new T.Color(f.accent) },
       finishMap: { value: pattern },
       mineralMap: { value: mineral },
+      finishScale: { value: (f.surface?.textureScale ?? 100) / 100 },
+      grainAmount: { value: grain * (f.surface?.grain ?? 100) / 100 },
     });
     const varyings = "varying vec3 pointMM; varying vec3 castAxis;\n";
     shader.vertexShader = varyings + shader.vertexShader.replace(
@@ -37,11 +40,12 @@ export function castMaterial(f: Pick<Finish, "color" | "accent" | "texture">, pa
       uniform vec3 accent;
       uniform sampler2D finishMap;
       uniform sampler2D mineralMap;
+      uniform float grainAmount, finishScale;
     ` + shader.fragmentShader.replace("#include <color_fragment>", `
       vec3 axis = normalize(castAxis);
       vec3 k = pow(abs(axis), vec3(4.));
       k /= max(dot(k, vec3(1.)), 0.00001);
-      vec3 p = pointMM / 140.;
+      vec3 p = pointMM / (127. * finishScale);
       vec3 pattern = k.x * texture2D(finishMap, p.yz).rgb
                    + k.y * texture2D(finishMap, p.xz).rgb
                    + k.z * texture2D(finishMap, p.xy).rgb;
@@ -54,8 +58,14 @@ export function castMaterial(f: Pick<Finish, "color" | "accent" | "texture">, pa
       vec3 b = texture2D(mineralMap, q.xz).rgb - .5;
       vec3 c = texture2D(mineralMap, q.xy).rgb - .5;
       vec3 slope = k.x * vec3(0.,a.rg) + k.y * vec3(b.r,0.,b.g) + k.z * vec3(c.rg,0.);
-      float grit = dot(k,vec3(a.b,b.b,c.b));
-      float pores = smoothstep(.08,.35,-grit);
+      // The form is cast in one pour. Cross the fine field with a second
+      // mineral size to break up repeats across the wide tray surfaces.
+      vec3 coarse = pointMM / 89. + vec3(.51,.21,.76);
+      vec3 fleck = k.x * texture2D(mineralMap, coarse.zy).rgb
+                 + k.y * texture2D(mineralMap, coarse.zx).rgb
+                 + k.z * texture2D(mineralMap, coarse.yx).rgb - .5;
+      float grit = grainAmount * (dot(k,vec3(a.b,b.b,c.b)) + fleck.b*.37);
+      float pores = smoothstep(.10,.34,-grit);
       float sky = ${visibility ? "vColor.r" : "1."};
       float veins = 0.;
       #ifdef CAST_BRONZE
@@ -65,21 +75,21 @@ export function castMaterial(f: Pick<Finish, "color" | "accent" | "texture">, pa
       #elif defined(CAST_PAINT)
         diffuseColor.rgb = pigment;
       #elif defined(CAST_STONE)
-        diffuseColor.rgb = pigment * (.84 + .32 * pattern.r);
+        diffuseColor.rgb = pigment * (.865 + .27 * pattern.r);
       #else
         veins = smoothstep(.085, .88, pattern.r + .13 * pattern.g);
         diffuseColor.rgb = mix(pigment * (.79 + .4 * pattern.b), accent, veins);
       #endif
-      diffuseColor.rgb *= max(.48, 1. + grit*.36 - pores*.15);
+      diffuseColor.rgb *= clamp(1. + grit*.43 - pores*.19, .45, 1.38);
     `).replace("#include <roughnessmap_fragment>", `
       #include <roughnessmap_fragment>
-      roughnessFactor = clamp(roughnessFactor - .18*veins - .33*grit + .09*pores, .26, .95);
+      roughnessFactor = clamp(roughnessFactor - .18*veins - .33*grit + .09*pores, .12, 1.);
     `).replace("#include <metalnessmap_fragment>", `
       #include <metalnessmap_fragment>
-      metalnessFactor += veins*.66;
+      metalnessFactor = min(1.,metalnessFactor + veins*.66);
     `).replace("#include <normal_fragment_maps>", `
       #include <normal_fragment_maps>
-      vec3 relief = slope - axis * dot(slope, axis);
+      vec3 relief = grainAmount * (slope - axis * dot(slope, axis));
       normal = normalize(normal + normalMatrix * relief * ${plain ? ".79" : bronze ? ".27" : ".52"});
     `).replace("#include <aomap_fragment>", `
       #include <aomap_fragment>
@@ -94,7 +104,7 @@ export function castMaterial(f: Pick<Finish, "color" | "accent" | "texture">, pa
       reflectedLight.indirectSpecular *= sky;
       // Keep direct light from bleeding through small recesses below the
       // shadow kernel's resolution, using the visibility baked into the mesh.
-      float opening = smoothstep(.33, .90, sky);
+      float opening = smoothstep(.31, .88, sky);
       reflectedLight.directDiffuse *= mix(.12, 1., opening);
       reflectedLight.directSpecular *= opening;
     `);

@@ -958,3 +958,55 @@ body:has(.gallery-zoom[open]) { overflow: hidden; }
   .shop-use-select { max-width: 42%; }
   .shop-count { padding-inline: .27rem; }
 }
+
+/* Keep the catalogue still and let the object's proportions lead. */
+.workshop-shop .ts-shop-intro h1 { text-wrap: balance; }
+.workshop-shop .ts-shop-intro .wrap { align-items: end; }
+.workshop-shop .studio-card__plate { aspect-ratio: 1 / 1.035; }
+.workshop-shop .studio-card__plate img {
+  width: calc(90% * var(--cast-scale, 1));
+  height: calc(75% * var(--cast-scale, 1));
+}
+.studio-size { display: none; }
+.workshop-shop .studio-card > small {
+  display: flex;
+  gap: .22rem .6rem;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: .54rem;
+  line-height: 1.28;
+}
+.workshop-shop .studio-size {
+  display: inline;
+  color: var(--ink-soft);
+  font-weight: 400;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+}
+.workshop-shop .studio-card > span { overflow-wrap: anywhere; }
+.workshop-shop :is(.studio-card, .chip, .shop-uses button, .shop-available input, .studio-save):focus-visible {
+  outline: 2px solid var(--kiln);
+  outline-offset: 4px;
+}
+.workshop-shop :is(.chip, .shop-uses button, .shop-available) { min-height: 42px; }
+.workshop-shop .studio-card__title { align-items: baseline; }
+.workshop-shop .studio-card__title svg { flex: none; align-self: center; }
+@media (min-width: 741px) {
+  .workshop-shop .shop-filters { padding-top: 1.45rem; }
+  .workshop-shop .shop-refine { margin-block: 1rem 1.45rem; }
+}
+@media (max-width: 740px) {
+  .workshop-shop .ts-shop-intro .wrap { align-items: center; }
+  .workshop-shop .studio-card__plate { aspect-ratio: 4 / 4.7; }
+  .workshop-shop .studio-card__plate img { height: calc(67% * var(--cast-scale, 1)); }
+  .workshop-shop .studio-card > small { display: grid; margin-top: .45rem; font-size: .855rem; }
+  .workshop-shop .studio-size { font-size: .78rem; }
+  .workshop-shop .shop-query input, .workshop-shop :is(.shop-use-select, .shop-query) select { font-size: 1rem; min-height: 44px; }
+  .workshop-shop .shop-refine { margin-block: .72rem .95rem; }
+  .workshop-shop .shop-filters .chip-saved { min-width: 40px; }
+  .workshop-shop .studio-entry > .studio-save { width: 39px; height: 39px; }
+}
+@media (max-width: 365px) {
+  .workshop-shop .studio-size { display: none; }
+}

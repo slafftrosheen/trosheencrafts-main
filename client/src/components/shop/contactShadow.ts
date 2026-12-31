@@ -84,8 +84,8 @@ export function createContactShadow(renderer: T.WebGLRenderer, sun: T.Vector3, d
       void main() {
         vec2 foot = texture2D(feet, (st - .5) * crop.z + .5 + crop.xy).rg;
         vec2 shade = texture2D(light, st).rg;
-        float a = dot(foot, vec2(.64,.36));
-        float b = strength * dot(shade, vec2(.23,.135));
+        float a = dot(foot, vec2(.72,.33));
+        float b = strength * dot(shade, vec2(.27,.12));
         gl_FragColor = vec4(colour, a + b * (1.-a));
         #include <colorspace_fragment>
       }`,

@@ -13,5 +13,7 @@ export const DEFAULT_HOMEPAGE_IMAGES: Record<HomepageImageSlot, string> = {
   shopFeature: "/photos/piece-04.webp",
   galleryFeature: "",
   journalFeature: "",
+  careFeature: "/editorial/care.webp",
+  journalStory: "",
   familyFeature: "/heroes/trosheen-hero-desktop-04-1920.jpg",
 };

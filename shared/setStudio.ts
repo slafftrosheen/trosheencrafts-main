@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { collectionName, pieceDisplay, presetDisplay, presentationSchema, surfaceSchema } from "./studioDisplay";
 import { validLayout, withDefaults, mountLabel } from "./trayPlacement";
 
 export const languages = ["en", "lv", "ru", "pl", "uk"] as const;
@@ -15,17 +16,18 @@ const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
 const path = z
   .string()
   .max(800)
-  .regex(/^(?:\/sets\/|https:\/\/[a-z0-9.-]+\/)[a-zA-Z0-9_/-]+\.(webp|jpg|png|glb)$/i);
+  .regex(/^(?:\/sets\/|https:\/\/[a-z0-9.-]+\/)[a-zA-Z0-9_/-]+\.(webp|jpe?g|png|glb)$/i);
 export const groups = ["light", "tray", "gift", "green", "home", "desk"] as const;
 export const textures = ["plain", "champagne", "gold", "silver"] as const;
 const option = z.object({ id, name: names, cents: z.number().int().min(0).max(999999), active: z.boolean() });
-const finish = option.extend({ color: hex, accent: hex, texture: z.enum(textures) });
+const finish = option.extend({ color: hex, accent: hex, texture: z.enum(textures), surface: surfaceSchema.optional() });
 const piece = option.extend({
+  display: pieceDisplay.optional(),
   group: z.enum(groups),
-  collection: id.optional(),
+  collection: collectionName.optional(),
   detail: copy,
   size: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]),
-  image: path.regex(/\.(webp|jpg|png)$/),
+  image: path.regex(/\.(webp|jpe?g|png)$/),
   model: path.regex(/\.glb$/),
   candle: z.boolean(),
   preview: z.boolean(),
@@ -49,9 +51,10 @@ export const lineSchema = z
   })
   .strict();
 const preset = z.object({
+  display: presetDisplay.optional(),
   id,
   name: names,
-  image: path.regex(/\.(webp|jpg|png)$/),
+  image: path.regex(/\.(webp|jpe?g|png)$/),
   lines: z.array(lineSchema).min(1).max(8),
   active: z.boolean(),
 });
@@ -69,6 +72,7 @@ export const studioSchema = z
     enabled: z.boolean(),
     zeroPrices: z.boolean().optional(),
     promote: z.boolean(),
+    presentation: presentationSchema.optional(),
     title: names,
     intro: copy,
     info: copy,
@@ -87,6 +91,11 @@ export const studioSchema = z
     }
     if (s.min > s.max) error("Check the set size");
     for (const p of s.pieces) {
+      const prop = p.display?.prop;
+      if (prop?.kind === "model" && !prop.model) error(p.id + " · Загрузите модель аксессуара");
+      if (prop?.kind === "wax" && !p.candle) error(p.id + " · Воск доступен только для свечи");
+      const shades = p.display?.shades;
+      if (shades && new Set(shades.map(o => o.id)).size !== shades.length) error(p.id + " · Повторяется код абажура");
       for (const key of ["finishes", "waxes", "scents"] as const) {
         if (key !== "finishes" && !p.candle) continue;
         if (p.active && !p.preview && !s[key].some((o) => o.active && allowed(p[key], o.id)))
@@ -122,13 +131,17 @@ export function storefrontProduct<T extends { price: string }>(product: T, zeroP
 export const allowed = (ids: string[], key: string) => !ids.length || ids.includes(key);
 export function firstLine(s: Studio, p: Piece, prefer?: string): Line {
   const colors = s.finishes.filter((f) => f.active && allowed(p.finishes, f.id));
+  const firstOption = (key: "waxes" | "scents", preferred?: string) => {
+    const choices = s[key].filter(o => o.active && allowed(p[key], o.id));
+    return (choices.find(o => o.id === preferred) ?? choices[0])?.id;
+  };
   return {
     piece: p.id,
-    finish: (colors.find((f) => f.id === prefer) || colors[0])?.id || "",
+    finish: (colors.find((f) => f.id === prefer) || colors.find(f => f.id === p.display?.finish) || colors[0])?.id || "",
     ...(p.candle
       ? {
-          wax: s.waxes.find((w) => w.active && allowed(p.waxes, w.id))?.id,
-          scent: s.scents.find((a) => a.active && allowed(p.scents, a.id))?.id,
+          wax: firstOption("waxes", p.display?.wax),
+          scent: firstOption("scents", p.display?.scent),
         }
       : {}),
   };
@@ -170,7 +183,7 @@ export function availablePresets(s: Studio) {
       k.lines.length >= s.min &&
       k.lines.length <= s.max &&
       usableSet(s, k.lines),
-  );
+  ).sort((a, b) => (a.display?.rank ?? 1000) - (b.display?.rank ?? 1000));
 }
 export function quote(s: Studio, set: Selection) {
   if (!s.enabled || s.revision !== set.revision || set.lines.length < s.min || set.lines.length > s.max)

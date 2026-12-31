@@ -1,5 +1,5 @@
 import type { Studio } from "../../../../shared/setStudio";
-import { exampleFor, type Subject } from "./atelier";
+import { originalExample, type Subject } from "./atelier";
 import { studioAsset } from "./lampPreviews";
 
 // Only these original, empty casts have a photograph in the home features.
@@ -8,12 +8,14 @@ export const featuredSets = ["valentine", "dusk", "river"];
 
 // Smaller copies of the transparent catalogue renders are made at build time.
 export function smallThumbnail(image: string) {
-  if (/^\/sets\/[\w-]+\.webp$/.test(image)) return image.replace("/sets/", "/sets/small/");
+  if (/^\/sets\/[\w-]+\.webp$/.test(image) && !/(?:_lit|\/mineral|\/swatch)\.webp$/.test(image))
+    return image.replace("/sets/", "/sets/small/");
 }
 
 export function editorialPhotoOf(subject: Subject) {
+  if (subject.display?.editorial !== undefined) return subject.display.editorial ?? undefined;
   if ("model" in subject) {
-    if (!featuredPieces.includes(subject.id) || subject.collection !== "Veidoli" || !exampleFor(subject)) return;
+    if (!featuredPieces.includes(subject.id) || subject.collection !== "Veidoli" || !originalExample(subject)) return;
   } else if (!featuredSets.includes(subject.id)) return;
   if (subject.image !== "/sets/" + subject.id + ".webp") return;
   return "/editorial/" + subject.id;

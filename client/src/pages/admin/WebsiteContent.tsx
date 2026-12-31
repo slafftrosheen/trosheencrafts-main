@@ -19,7 +19,7 @@ const copyKeys = Object.keys(translations)
   .filter(key => !/^(admin[._-]|settings[._-])/.test(key))
   .sort();
 const sections: Record<string, string> = {
-  "nav": "Навигация", "hero": "Главный экран", "letter": "Приветствие",
+  "studio": "Конструктор и магазин", "nav": "Навигация", "hero": "Главный экран", "letter": "Приветствие",
   "pillars": "Принципы", "cats": "Категории", "works": "Работы",
   "fresh": "Новинки", "steps": "Процесс", "band": "История",
   "custom": "На заказ", "duo": "Галерея и журнал", "news": "Рассылка",
@@ -32,8 +32,8 @@ const sections: Record<string, string> = {
 export default function WebsiteContent() {
   const queryClient = useQueryClient();
   const [language, setLanguage] = useState<Language>("ru");
-  const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState(copyKeys[0] || "");
+  const [search, setSearch] = useState(() => new URLSearchParams(location.search).get("q") || "");
+  const [selected, setSelected] = useState(() => copyKeys.find(key => key.includes(search)) || copyKeys[0] || "");
   const [draft, setDraft] = useState("");
   const { data: overrides = {}, isLoading, isError, refetch } = useQuery<SiteCopyOverrides>({
     queryKey: ["siteCopy"],

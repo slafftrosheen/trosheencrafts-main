@@ -11,7 +11,6 @@ import { localizedText } from "@/lib/localizedContent";
 import { useWishlist } from "@/lib/wishlist";
 import { useProducts, type Product } from "@/hooks/useApi";
 import { Lottie } from "@/components/brand/Lottie";
-import { Ornament } from "@/components/brand/Ornament";
 import { ProductCardV4, productTitle } from "@/components/brand/ProductCardV4";
 
 const departments = [
@@ -83,7 +82,7 @@ export default function ShopPage() {
   }
 
   const showPieces = !!studio && !setsOnly && (!department || candles);
-  const candidates = !showPieces ? [] : collection ? editionPieces(active, collection)
+  const candidates = !showPieces ? [] : collection ? editionPieces(active, collection, studio?.presentation?.catalogueOrder)
     : active.filter(p => (!candles || p.candle) && (!savedOnly || wished.includes(savedKey(p))));
   const canOrder = candidates.some(p => !p.preview) && candidates.some(p => p.preview);
   const orderable = canOrder && url.searchParams.get("available") === "1";
@@ -95,11 +94,16 @@ export default function ShopPage() {
   if (sort === "price-asc" || sort === "price-desc")
     pieces.sort((a, b) => Number(a.preview) - Number(b.preview) || (a.cents - b.cents) * (sort === "price-asc" ? 1 : -1));
   else if (sort === "newest") pieces.sort((a, b) => parseInt(b.id) - parseInt(a.id));
-  else if (!collection && !group && !search.trim()) pieces.sort((a, b) => rank(a.id) - rank(b.id));
+  else if (!collection) {
+    const priority = (p: typeof pieces[number]) => p.display?.rank ??
+      (studio?.presentation?.catalogueOrder || group || search.trim() ? 2000 : 1000 + rank(p.id));
+    pieces.sort((a, b) => priority(a) - priority(b));
+  }
 
   const includeSets = setsOnly || (!group && (savedOnly || (all && !!search.trim())));
   const presets = includeSets && studio ? studio.presets.filter(k =>
     (!savedOnly || wished.includes(savedKey(k))) && matchesCollection(k, search)) : [];
+  presets.sort((a,b) => (a.display?.rank ?? 1000) - (b.display?.rank ?? 1000));
   const showPublished = !setsOnly && !piecesOnly && !collection && !group;
   const visible = useMemo(() => {
     if (!showPublished) return [];
@@ -138,9 +142,6 @@ export default function ShopPage() {
       <section className="ts-shop-intro">
         <div className="wrap">
           <div>
-            <p className="eyebrow">
-              <Ornament name="jumis" size="sm" draw /> {t("v4.shop.eyebrow")}
-            </p>
             <h1>{collection || (savedOnly ? t("v4.shop.saved") : setsOnly ? st("studio") : <>
               <span className="shop-title">{t("v4.shop.title")}</span>
               <span className="shop-title-short">{t("v4.nav.shop")}</span>

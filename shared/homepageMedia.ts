@@ -15,6 +15,8 @@ export const HOMEPAGE_IMAGE_SLOTS = [
   { key: "shopFeature", title: "Индивидуальный заказ", description: "Фото в блоке с переходом в конструктор на главной.", aspect: "landscape" },
   { key: "galleryFeature", title: "Галерея · анонс", description: "Фото ссылки на галерею на главной. Пока фото не загружено, выводится фирменная анимация.", aspect: "landscape" },
   { key: "journalFeature", title: "Журнал · анонс", description: "Фото ссылки на журнал на главной. Пока фото не загружено, выводится фирменная анимация.", aspect: "landscape" },
+  { key: "careFeature", title: "Уход · изделия", description: "Иллюстрация на странице ухода и в журнале. Покажите изделия без дополнительных предметов.", aspect: "landscape" },
+  { key: "journalStory", title: "Журнал · наша история", description: "Фотография для первой ссылки в журнале. По умолчанию используется фото анонса или набор у Даугавы.", aspect: "landscape" },
   { key: "familyFeature", title: "О нас · главный экран", description: "Главная иллюстрация страницы «Наша история».", aspect: "landscape" },
 ] as const;
 

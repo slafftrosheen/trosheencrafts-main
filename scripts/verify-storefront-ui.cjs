@@ -144,7 +144,8 @@ expect(!seo.includes("window.location.href"), "Never publish checkout token in c
 // Prevent silent UI regressions where t("missing.key") prints the key verbatim.
 const translationText = text("client/src/lib/LanguageContext.tsx") + "\n" +
   text("client/src/lib/brandCopy.ts") + "\n" +
-  text("client/src/lib/v4Copy.ts") + "\n" + text("client/src/lib/setCopy.ts");
+  text("client/src/lib/v4Copy.ts") + "\n" + text("client/src/lib/setCopy.ts") + "\n" +
+  text("client/src/lib/studioWords.ts");
 const translationKeys = new Set();
 for (const match of translationText.matchAll(/(?:^|[,\n])\s*(?:"([^"]+)"|'([^']+)'|([a-zA-Z_][\w.]*))\s*:\s*\{\s*["']?(?:en|lv|ru|pl|uk)["']?\s*:/g)) {
   translationKeys.add(match[1] || match[2] || match[3]);
@@ -174,6 +175,11 @@ const localizedPages = [
   "client/src/components/features/ShoppingCart.tsx",
   "client/src/components/features/ContactForm.tsx",
   "client/src/components/shop/CandleConstructor.tsx",
+  "client/src/components/shop/CandlePreview3D.tsx",
+  "client/src/components/shop/PreviewFrame.tsx",
+  "client/src/components/shop/SetCollection.tsx",
+  "client/src/components/shop/SpotPicker.tsx",
+  "client/src/components/shop/TrayPoints.tsx",
   "client/src/components/NewsletterSubscribe.tsx",
   "client/src/components/PromotionalGallery.tsx",
 ];

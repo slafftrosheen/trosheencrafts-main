@@ -6,12 +6,13 @@ const veidoliSelection = [...featuredPieces, "71_Meness", "72_Sauja"];
 
 // Keep one sequence on the home rail, the edition shelf and the preview arrows.
 // Unfeatured pieces retain their relative order from the workshop.
-export function editionPieces(pieces: Piece[], collection: string) {
+export function editionPieces(pieces: Piece[], collection: string, catalogueOrder = false) {
   const members = pieces.filter(p => p.active && p.collection === collection);
-  if (collection !== "Veidoli") return members;
   const rank = (p: Piece) => {
+    if (p.display?.rank) return p.display.rank;
+    if (collection !== "Veidoli" || catalogueOrder) return 2000;
     const index = veidoliSelection.indexOf(p.id);
-    return index < 0 ? veidoliSelection.length : index;
+    return 1000 + (index < 0 ? veidoliSelection.length : index);
   };
   return members.sort((a, b) => rank(a) - rank(b));
 }

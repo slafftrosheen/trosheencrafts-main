@@ -6,7 +6,11 @@ import { resolve } from "node:path";
 import express from "express";
 import { storefrontAssets } from "../server/middleware/storefrontAssets";
 import sharp from "sharp";
-import { Box3, Mesh, Raycaster, Texture, Vector3 } from "three";
+import { Box3, BoxGeometry, Group, Mesh, Raycaster, Texture, Vector3 } from "three";
+import { adjustProp } from "../client/src/components/shop/castViewer";
+import { examples } from "../shared/studioDisplay";
+import { studioFiles } from "../client/src/components/admin/StudioLibrary";
+import { words } from "../client/src/lib/studioWords";
 import { exampleAvailable, exampleFor, exampleLabel, pieceSubtitle, purpose } from "../client/src/components/shop/atelier";
 import { basketImage, editorialPhotoOf, featuredPieces, featuredSets, smallThumbnail } from "../client/src/components/shop/catalogueImages";
 import { buildExample, printSource } from "../client/src/components/shop/castProps";
@@ -38,6 +42,12 @@ import {
 } from "../shared/setStudio";
 
 const s = studioSchema.parse(seed);
+test("the public copy editor has defaults for every studio translation in all five languages", () => {
+  for (const [key, translations] of Object.entries(words)) {
+    assert.match("v4.studio." + key, /^[A-Za-z][A-Za-z0-9_.-]{1,100}$/);
+    for (const l of languages) assert.ok(translations[l]?.trim(), key + " · " + l);
+  }
+});
 const catalogue = studioSchema.parse({
   ...seed,
   pieces: [...seed.pieces, ...pack.pieces, ...valentine.pieces, ...raksti.pieces, ...orbita.pieces, ...veidoli.pieces],
@@ -60,7 +70,7 @@ test("public shop media load concurrently without the session store, including 3
   const paths = ["/sets/42_Sils_Gift.webp", "/editorial/76_Plivurs-sm.webp", "/atelier/card-forest.webp"];
   await Promise.all(Array.from({ length: 24 }, async (_, i) => {
     const path = paths[i % paths.length];
-    const response = await fetch(base + path + "?surface=20261231");
+    const response = await fetch(base + studioAsset(path));
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("set-cookie"), null);
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), readFileSync("client/public" + path));
@@ -685,5 +695,175 @@ test("preview mounts are separate from orders and match the GLB node transforms"
     const [x, y, z] = plan.at;
     assert.deepEqual(nodes.find((n: any) => n.name === "Trosheen_" + plan.supplied).translation, [x, z, y ? -y : 0]);
     assert.equal(nodes.length, 2);
+  }
+});
+
+test("display settings round-trip independently from line prices and order data", () => {
+  const draft = structuredClone(s);
+  draft.presentation = {
+    examplesOn: false, catalogueOrder: true, featuredCollection: "Spring",
+    lighting: { exposure: 105, key: 125, rim: 86, fill: 110, softness: 80, grain: 123, backdrop: "#cfcfcf" },
+  };
+  draft.finishes[0].surface = { roughness: .36, metalness: .57, grain: 79, textureScale: 140, pattern: "/sets/grain.png" };
+  draft.presets[0].display = { yaw: -35, elevation: 25, zoom: 127, editorial: null, rank: 2 };
+  const piece = draft.pieces.find(o => o.id === "42_Sils_Gift")!;
+  piece.display = {
+    prop: { visible: true, scale: 105, x: -1.5, y: 1.2, z: 0, angle: -12, color: "#e5ddc8",
+      print: "/atelier/card-forest.webp", label: { en: "Forest print" } },
+    subtitle: { en: "Custom holder" }, backdrop: "#d3d5bf", editorial: "/editorial/river.webp",
+    photos: [{ src: "/editorial/river.webp", finish: "natural-white" }], rank: 1,
+  };
+  const edition = studioSchema.parse(JSON.parse(JSON.stringify(draft)));
+  assert.deepEqual(edition, draft);
+  assert.deepEqual(quote(edition, sample), quote(s, sample));
+  assert.equal(quote({ ...edition, zeroPrices: true }, { ...sample, cents: 0 })!.unitPrice, 0);
+  assert.equal(pieceSubtitle(piece, "en"), "Custom holder");
+  assert.equal(exampleLabel(piece, "en"), "Forest print");
+  assert.equal(exampleLabel(piece, "lv"), "Fotogrāfija");
+  assert.equal(editorialPhotoOf(piece), "/editorial/river.webp");
+  assert.equal(editorialPhotoOf(draft.presets[0]), undefined);
+  assert.equal(workshopPhotos(piece)[0].finish, "natural-white");
+  assert.deepEqual(basketImage(piece.image, edition), studioAsset(piece.image));
+  assert.equal(setSchema.safeParse({ ...sample, display: { price: 0 } }).success, false);
+  assert.equal(setSchema.safeParse({ ...sample, lines: [{ ...sample.lines[0], prop: piece.display.prop }] }).success, false);
+});
+
+test("model replacements only opt in to an explicit accessory and labels have a fallback in every language", () => {
+  const p = { ...s.pieces[0], model: "/sets/test.glb" };
+  assert.equal(exampleFor(p), undefined);
+  const texture = new Texture();
+  for (const kind of examples) {
+    const item = { ...p, display: { prop: { kind } } };
+    assert.equal(exampleFor(item), kind);
+    for (const language of languages) assert.ok(exampleLabel(item, language), kind);
+    if (!["model", "lid", "wax"].includes(kind)) {
+      const o = buildExample(item, false, texture);
+      assert.ok(o?.children.length, kind);
+      assert.ok(new Box3().setFromObject(o!).getSize(new Vector3()).length() > 0);
+    }
+  }
+  assert.equal(exampleAvailable({ ...p, display: { prop: { kind: "none" } } }, false, false), false);
+});
+
+test("accessory size and rotation preserve the seat and then apply local millimetre offsets", () => {
+  const item = new Group();
+  const mesh = new Mesh(new BoxGeometry(10, 4, 20));
+  mesh.position.set(6, 12, -9);
+  item.add(mesh);
+  adjustProp(item, { scale: 150, angle: 90, x: 2, y: 4.5, z: 1 });
+  const result = new Box3().setFromObject(item);
+  assert.ok(result.getSize(new Vector3()).distanceTo(new Vector3(30, 6, 15)) < .00001);
+  assert.ok(result.getCenter(new Vector3()).distanceTo(new Vector3(8, 17.5, -8)) < .00001);
+  assert.equal(result.min.y, 14.5);
+  assert.equal(mesh.position.y, 12);
+});
+
+test("per-piece defaults fall back to the available choices and explicit finishes take priority", () => {
+  const draft = structuredClone(s);
+  const p = draft.pieces.find(o => o.candle)!;
+  p.finishes = p.waxes = p.scents = [];
+  p.display = { finish: draft.finishes[1].id, wax: draft.waxes[1].id, scent: draft.scents[1].id };
+  const defaults = firstLine(draft, p);
+  assert.equal(defaults.finish, draft.finishes[1].id);
+  assert.equal(defaults.wax, draft.waxes[1].id);
+  assert.equal(defaults.scent, draft.scents[1].id);
+  assert.equal(firstLine(draft, p, draft.finishes[0].id).finish, draft.finishes[0].id);
+  draft.waxes[1].active = false;
+  p.finishes = [draft.finishes[0].id];
+  assert.equal(firstLine(draft, p).wax, draft.waxes[0].id);
+  assert.equal(firstLine(draft, p).finish, draft.finishes[0].id);
+  assert.ok(resolveLine(draft, firstLine(draft, p)));
+  const hands = catalogue.pieces.find(o => o.id === "82_Skaviens")!;
+  const changed = { ...catalogue, presentation: { graphite: null, bronze: {
+    color: "#985111", accent: "#eeeeee", name: { en: "Bronze sample" },
+  } } };
+  const samples = previewFinishes(changed, hands);
+  assert.equal(samples.find(o => o.id === antiqueBronze.id)?.name.en, "Bronze sample");
+  assert.ok(!samples.some(o => o.id === graphite.id));
+  assert.equal(previewFinishId(changed, { ...hands, display: { finish: "natural-white" } }), "natural-white");
+  assert.equal(editionPieces([{ ...hands, display: { rank: 1 } }, ...catalogue.pieces.filter(o => o.id !== hands.id)], "Veidoli")[0].id, hands.id);
+});
+
+test("catalogue validation rejects invalid display data before publishing", () => {
+  const p = s.pieces.find(o => !o.candle)!;
+  for (const display of [
+    { prop: { kind: "wax" } }, { prop: { kind: "model" } },
+    { prop: { kind: "model", model: "/sets/file.png" } }, { prop: { print: "/sets/../file.png" } },
+    { prop: { scale: -1 } }, { prop: { angle: 181 } }, { prop: { x: 502 } }, { prop: { color: "red" } },
+    { photos: [{ src: "http://example.test/test.jpg" }] }, { editorial: "/sets/image.svg" },
+    { elevation: 0 }, { zoom: 900 }, { rank: 0 }, { backdrop: "url(test)" },
+  ]) assert.equal(studioSchema.safeParse({ ...s, pieces: [{ ...p, display }] }).success, false, JSON.stringify(display));
+  assert.equal(studioSchema.safeParse({ ...s, presentation: { lighting: { exposure: 0 } } }).success, false);
+  assert.equal(studioSchema.safeParse({ ...s, presentation: { lighting: { softness: 0 } } }).success, false);
+});
+
+test("the workshop can replace preview galleries, lamps and bases without modifying production geometry", () => {
+  const full = structuredClone(catalogue);
+  const lamp = full.pieces.find(p => p.id === "39_Rita_Classic")!;
+  const source = shadesFor(lamp)[0];
+  const custom = {
+    ...source, id: "meadow", name: "Meadow", image: "/sets/40_Prizma_Modern.webp",
+    model: "/sets/40_Prizma_Modern.glb", litImage: "/sets/40_Prizma_Modern_lit.webp",
+  };
+  lamp.display = { shades: [custom], rank: 3 };
+  lamp.model = "/sets/custom-lamp.glb";
+  assert.deepEqual(shadesFor(lamp), [custom]);
+  assert.equal(previewOf(lamp, "meadow")?.model, custom.model);
+  const original = "https://trosheen.shop/constructor?piece=39_Rita_Classic";
+  const changed = lampLink(original, lamp, "meadow", true)!;
+  assert.equal(new URL(changed).searchParams.get("shade"), "meadow");
+  assert.equal(leaveLampLink(changed, lamp), "https://trosheen.shop/constructor");
+  const hands = full.pieces.find(p => p.id === "82_Skaviens")!;
+  hands.display = { photos: [], base: { at: [3, 5, 6], choices: ["59_Mals"] } };
+  assert.deepEqual(workshopPhotos(hands), []);
+  assert.deepEqual(displayBase(hands)?.at, [3, 5, 6]);
+  assert.equal(displayBase({ ...hands, preview: false }), undefined);
+  const eligible = availablePresets(full);
+  assert.ok(eligible.length > 1);
+  const hero = eligible[eligible.length - 1];
+  hero.display = { rank: 1 };
+  assert.equal(availablePresets(full)[0]?.id, hero.id);
+  full.presentation = { showDimensions: false, thumbnailScale: 95, seal: null, featuredCollection: "Līgo svētki" };
+  full.finishes[0].surface = { swatch: "/sets/swatch.webp" };
+  assert.deepEqual(studioSchema.parse(full), full);
+  lamp.display.shades = [custom, custom];
+  assert.equal(studioSchema.safeParse(full).success, false);
+});
+
+test("portrait photos are cropped to the print instead of stretching the image", () => {
+  const holder = catalogue.pieces.find(p => p.id === "42_Sils_Gift")!;
+  const texture = new Texture();
+  texture.image = { width: 900, height: 1200 };
+  const group = buildExample(holder, false, texture)!;
+  const print = group.children.find(o => o instanceof Mesh && o.material.map === texture) as Mesh;
+  const uv = print.geometry.getAttribute("uv");
+  const box = new Box3().setFromObject(print);
+  const height = box.max.y - box.min.y;
+  const width = box.max.x - box.min.x;
+  const v = Array.from({ length: uv.count }, (_, i) => uv.getY(i));
+  const sampled = (Math.max(...v) - Math.min(...v)) * 1200;
+  assert.ok(Math.abs((width / height) - 900 / sampled) < .001);
+  assert.equal(texture.repeat.y, 1);
+});
+
+test("admin can restore stock models, covers, photos and textures after a replacement", () => {
+  const edited = structuredClone(catalogue);
+  edited.pieces[0].model = "https://media.example/gallery/changed.glb";
+  edited.pieces[0].image = "https://media.example/images/changed.webp";
+  const models = studioFiles("model", edited).map(f => f.url);
+  const covers = studioFiles("cover", edited).map(f => f.url);
+  for (const p of catalogue.pieces) assert.ok(models.includes(p.model), p.id);
+  for (const subject of [...catalogue.pieces, ...catalogue.presets]) assert.ok(covers.includes(subject.image), subject.id);
+  assert.ok(covers.every(path => path.startsWith("/sets/") && !path.includes("_lit.")));
+  const stock = [...catalogue.pieces, ...catalogue.presets].map(p => p.image);
+  for (const shelf of ["model", "cover", "lit", "shade", "photo", "editorial", "texture", "print"] as const) {
+    const files = studioFiles(shelf, edited);
+    assert.ok(files.length);
+    assert.equal(new Set(files.map(o => o.url)).size, files.length);
+    for (const { url, image } of files) {
+      assert.ok(existsSync("client/public" + url), url);
+      assert.ok(existsSync("client/public" + image), image);
+      if (smallThumbnail(image)) assert.ok(stock.includes(image), image);
+    }
   }
 });

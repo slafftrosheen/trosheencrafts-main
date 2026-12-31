@@ -29,7 +29,7 @@ export function SetFeature() {
     t = useSetText();
   const [slide, show] = useState(0);
   if (!s?.enabled || !s.promote) return null;
-  const features = s.presets.filter(editorialPhotoOf);
+  const features = s.presets.filter(editorialPhotoOf).sort((a,b) => (a.display?.rank ?? 1000) - (b.display?.rank ?? 1000));
   const presets = features.length ? features : s.presets;
   const n = presets.length,
     preset = n ? presets[slide % n] : undefined,
@@ -46,7 +46,7 @@ export function SetFeature() {
     <section className="ts-feature wrap">
       <div className="ts-hero">
         <div>
-          <p className="ts-label">Trosheen &nbsp; / &nbsp; Baltic Relief</p>
+          <p className="ts-label">Trosheen &nbsp; / &nbsp; {t("family")}</p>
           <h2>{s.title[l]}</h2>
           <p>{s.intro[l]}</p>
           <Link className="btn" href={url}>
@@ -86,16 +86,22 @@ export function matchesCollection(preset: Studio["presets"][number], term: strin
   return normalized([preset.id, ...Object.values(preset.name)].join(" ")).includes(normalized(term));
 }
 
-export function StudioCard({ piece, compact = false, eager = false, onRequest = false, editorial = false }: {
+export function StudioCard({ piece, compact = false, eager = false, onRequest = false, editorial = false, presentation }: {
   piece: Piece; compact?: boolean; eager?: boolean; onRequest?: boolean; editorial?: boolean;
+  presentation?: Studio["presentation"];
 }) {
   const { language } = useLanguage();
   const t = useSetText();
   const [name] = piece.name[language].split(" · ");
+  const ground = piece.display?.backdrop || presentation?.cardBackdrop;
+  const scale = presentation?.thumbnailScale;
   return (
     <article className="studio-entry">
       <Link className="studio-card" href={"/constructor?piece=" + encodeURIComponent(piece.id)}>
-        <div className="studio-card__plate">
+        <div className="studio-card__plate" style={!editorial ? {
+          background: ground,
+          ...(scale ? { "--cast-scale": scale / 100 } : {}),
+        } : undefined}>
           {editorial ? <EditorialPhoto subject={piece} /> : (
             <ModelThumbnail subject={piece} eager={eager} sizes="(max-width: 700px) 44vw, (max-width: 1020px) 30vw, 320px" />
           )}
@@ -103,7 +109,10 @@ export function StudioCard({ piece, compact = false, eager = false, onRequest = 
         </div>
         <div className="studio-card__title"><h3>{name}</h3><ArrowUpRight size={19} strokeWidth={1.6} aria-hidden /></div>
         <span>{pieceSubtitle(piece, language)}</span>
-        {!compact && <small>{piece.preview ? t("preview") : onRequest ? t("onRequest") : "€" + (piece.cents / 100).toFixed(2)}</small>}
+        {!compact && <small>
+          {piece.preview ? t("preview") : onRequest ? t("onRequest") : "€" + (piece.cents / 100).toFixed(2)}
+          {presentation?.showDimensions !== false && <span className="studio-size">{piece.size.map(Math.round).join(" × ")} mm</span>}
+        </small>}
       </Link>
       <SavePiece piece={piece} />
     </article>
@@ -117,16 +126,17 @@ export function VeidoliFeature() {
     align: "start", loop: true,
     breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
   });
-  const pieces = s?.enabled && s.promote ? editionPieces(s.pieces, "Veidoli").filter(editorialPhotoOf) : [];
+  const collection = s?.presentation?.featuredCollection || "Veidoli";
+  const pieces = s?.enabled && s.promote ? editionPieces(s.pieces, collection, s.presentation?.catalogueOrder).filter(editorialPhotoOf) : [];
   if (!pieces.length) return null;
   return (
     <section className="edition wrap" aria-labelledby="edition-title">
       <div className="edition__header">
         <div>
           <p className="eyebrow">{t("collection")}</p>
-          <h2 id="edition-title">Veidoli</h2>
+          <h2 id="edition-title">{collection}</h2>
         </div>
-        <Link className="quiet-link" href="/shop?collection=Veidoli">
+        <Link className="quiet-link" href={"/shop?collection=" + encodeURIComponent(collection)}>
           {t("seeCollection")} <ArrowUpRight size={18} aria-hidden />
         </Link>
         {pieces.length > 1 && <div className="edition__turn" data-count={Math.min(5, pieces.length)}>
@@ -162,7 +172,7 @@ export function SetShelf({ s, pieces, presets, compact }: {
             {presets.map((preset, i) => (
               <article className="studio-entry" key={preset.id}>
                 <Link href={"/constructor?set=" + preset.id}>
-                  <ModelThumbnail subject={preset} eager={i < 3} sizes="(max-width: 740px) 91vw, 450px" />
+                  <ModelThumbnail subject={preset} eager={i < 3} sizes="(max-width: 740px) 91vw, 450px" backdrop={preset.display?.backdrop || s.presentation?.cardBackdrop} />
                   <strong>{preset.name[l]} <ArrowUpRight size={20} /></strong>
                   <span>{presetSummary(s, preset, l)}</span>
                 </Link>
@@ -174,7 +184,7 @@ export function SetShelf({ s, pieces, presets, compact }: {
         </div>
       )}
       {!!pieces.length && <div className="studio-grid">
-        {pieces.map((p, i) => <StudioCard key={p.id} piece={p} compact={compact} eager={i < 4} onRequest={!!s.zeroPrices} />)}
+        {pieces.map((p, i) => <StudioCard key={p.id} piece={p} compact={compact} eager={i < 4} onRequest={!!s.zeroPrices} presentation={s.presentation} />)}
       </div>}
     </section>
   );
@@ -204,7 +214,7 @@ export function SetStories({ s, pick }: { s: Studio; pick: (i: number) => void }
       <div>
         {s.presets.map((k, i) => (
           <button onClick={() => pick(i)} key={k.id}>
-            <ModelThumbnail subject={k} sizes="(max-width: 740px) 76vw, 450px" />
+            <ModelThumbnail subject={k} sizes="(max-width: 740px) 76vw, 450px" backdrop={k.display?.backdrop} />
             <strong>
               {k.name[l]} <ArrowUpRight size={20} />
             </strong>

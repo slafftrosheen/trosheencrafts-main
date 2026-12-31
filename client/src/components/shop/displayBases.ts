@@ -25,6 +25,7 @@ const bases: Record<string, DisplayBase> = {
 };
 export const geometryId = (p: Piece) => p.model.split("/").pop()!.replace(/\.glb$/, "");
 export function displayBase(p?: Piece) {
+  if (p?.preview && p.display?.base !== undefined) return p.display.base ?? undefined;
   if (!p?.preview || p.model !== "/sets/" + p.id + ".glb") return;
   return Object.hasOwn(bases, p.id) ? bases[p.id] : undefined;
 }

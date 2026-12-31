@@ -146,7 +146,7 @@ export default function BlogPage() {
           <div className="journal-intro">
             <div className="journal-reading">
               <Link href="/about">
-                {image("journalFeature") ? <img src={image("journalFeature")} alt="" /> : <StillLife name="river" />}
+                {image("journalStory") || image("journalFeature") ? <img src={image("journalStory") || image("journalFeature")} alt="" /> : <StillLife name="river" />}
                 <span className="eyebrow">{t("v4.nav.story")}</span>
                 <h2>{t("v4.story.hero.title")} <Arrow /></h2>
                 <p>{t("v4.story.hero.lead")}</p>

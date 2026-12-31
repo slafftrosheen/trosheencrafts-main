@@ -7,15 +7,27 @@ export function print(b: Props, texture: T.Texture, id: string, mounted: boolean
   const [foot, z] = ring ? [21, -24.55] : id === "50_Varti" ? [48.5, -1.2]
     : id === "55_Apskaviens" ? [23.7, -.85] : [10, -1.2];
   const frame = b.group(b.root, 0, foot, z);
-  const w = mounted ? 77 : ring ? 94 : 104, h = (w - 8) * 2 / 3;
+  const w = mounted ? 74 : ring ? 84 : id === "50_Varti" ? 91 : 96, h = (w - 8) * 2 / 3;
   const border = id === "45_Majup_Gift" || ring ? 10 : 6;
-  b.box(frame, 0xfffcf4, 0, (h + border + 4) / 2, 0, w, h + border + 4, .45, .2);
-  const image = new T.MeshStandardMaterial({ map: texture, roughness: .48 });
-  b.mesh(frame, new T.PlaneGeometry(w - 8, h), image, 0, border + h / 2, .26);
+  b.box(frame, 0xfffcf6, 0, (h + border + 4) / 2, 0, w, h + border + 4, .45, .2);
+  const image = new T.MeshStandardMaterial({ map: texture, roughness: .55 });
+  const page = new T.PlaneGeometry(w - 8, h);
+  const source = texture.image as { width: number; height: number } | null;
+  if (source?.width && source?.height) {
+    // Fit a portrait or panoramic upload to the opening without stretching it.
+    const ratio = (source.width / source.height) / ((w - 8) / h);
+    const uv = page.attributes.uv;
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, .5 + (uv.getX(i) - .5) / Math.max(1, ratio),
+        .5 + (uv.getY(i) - .5) * Math.min(1, ratio));
+    }
+  }
+  b.mesh(frame, page, image, 0, border + h / 2, .26);
 }
 
 export function phone(b: Props, cable: boolean) {
   const phone = b.group(b.root, 0, cable ? 35 : 15.1, cable ? 9.6 : 5.4);
+  phone.scale.set(.94, .91, 1);
   phone.rotation.x = cable ? -.268 : -.214;
   const metal = steel();
   const glass = new T.MeshStandardMaterial({ color: 0x171b21, metalness: .32, roughness: .175 });
@@ -45,6 +57,8 @@ export function phone(b: Props, cable: boolean) {
   display.customProgramCacheKey = () => "phone-window";
   b.mesh(phone, new T.ShapeGeometry(screen), display, 0, 0, 4.45);
   b.box(phone, 0x09090a, 0, 138.5, 4.52, 14, 2.5, .2, .1);
+  b.cylinder(phone, 0x33404a, 5.2, 138.5, 4.64, .8, .15).rotation.x = Math.PI / 2;
+  b.box(phone, 0xdcdad0, 0, 5.7, 4.53, 19, .62, .1, .05);
   b.box(phone, metal, 35, 91, -.33, 1, 16, 3.2, .47);
   b.box(phone, metal, -35, 100, -.33, 1, 21, 3.2, .47);
   b.box(phone, 0x42464a, 18, 123, -5.3, 26, 29, 2.8, 1.4);
@@ -79,6 +93,15 @@ export function remote(b: Props, silver: boolean) {
   b.box(g, body, 0, h / 2, 0, 36, h, 13, 6);
   b.cylinder(g, rubber, 0, h - 24, 6.7, 13, 1.6).rotation.x = Math.PI / 2;
   b.cylinder(g, 0x131516, 0, h - 24, 7.6, 6.8, 1.4).rotation.x = Math.PI / 2;
+  for (let i=0; i<4; i++) {
+    const arrow = b.group(g, 0, h-24, 7.56);
+    arrow.rotation.z = Math.PI * .5 * i;
+    b.mesh(arrow, new T.CircleGeometry(1.55,3,Math.PI*.5),0xd6d2c8,0,9.7,.015);
+  }
+  for (const x of [-10, 10]) {
+    b.box(g, 0xbeb9ac, x, h-45, 7.88, 3, .48, .17);
+    if (x > 0) b.box(g, 0xbeb9ac, x, h-45, 7.88, .48, 3, .17);
+  }
   b.cylinder(g, silver ? 0x333333 : 0xb44d38, -9, h - 6, 6.6, 2.45, 1.4).rotation.x = Math.PI / 2;
   for (const x of [-10, 0, 10]) {
     for (let i = 0; i < (silver ? 2 : 5); i++) b.box(g, rubber, x, h - 45 - 8 * i, 6.6, 7.7, 4.5, 2.4, 1.2);

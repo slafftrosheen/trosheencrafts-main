@@ -103,8 +103,8 @@ export function createCandleDetails() {
       wick.rotation.y = wickAngle;
       wick.position.y = p.waxLevel + 3.2;
       group.add(wax, wick);
-      if (p.preview && p.model === "/sets/76_Plivurs.glb" && p.waxRadius >= 31 &&
-          f.id === "natural-white" && w.id === "soy") {
+      if (p.waxRadius >= 31 && (p.display?.stars ?? (p.preview && p.model === "/sets/76_Plivurs.glb" &&
+          f.id === "natural-white" && w.id === "soy"))) {
         const gold = new T.Mesh(flecks ??= stars(), new T.MeshStandardMaterial({
           color: 0xd7900b, metalness: .63, roughness: .33,
         }));

@@ -8,6 +8,7 @@ import { useSetText } from "@/lib/setCopy";
 import { useStudio, SetStories } from "./SetCollection";
 import { editionPieces, matchesPiece } from "./pieceSearch";
 import { ModelThumbnail } from "./ProductImage";
+import { PreviewFrame } from "./PreviewFrame";
 import { exampleLabel, pieceSubtitle } from "./atelier";
 import { useStyling } from "./useStyling";
 import { SavePiece } from "./SavePiece";
@@ -138,21 +139,24 @@ function Builder({ s }: { s: Studio }) {
   const pieceKey = lifted ?? base?.supplied;
   const insert = base && s.pieces.find((o) => o.active && geometryId(o) === pieceKey);
   const samples = useMemo(() => peek ? previewFinishes(s, peek) : [], [s, peek]);
-  const photographs = trial ? [] : workshopPhotos(peek);
+  const photographs = trial ? [] : workshopPhotos(peek ?? (lines.length === 1 ? s.pieces.find(item => item.id === lines[0].piece) : undefined));
   const original = photo !== undefined ? photographs[photo] : undefined;
   const browsing = !!peek?.collection && !trial;
   const collection = useMemo(() => peek?.collection && !trial
-    ? editionPieces(s.pieces, peek.collection).filter(o => o.preview) : [], [s, peek, trial]);
+    ? editionPieces(s.pieces, peek.collection, s.presentation?.catalogueOrder).filter(o => o.preview) : [], [s, peek, trial]);
   const position = collection.findIndex(o => o.id === peek?.id);
   const waxes = useMemo(() => peek?.candle ? s.waxes.filter(w => w.active && allowed(peek.waxes, w.id)) : [], [s, peek]);
   const shades = shadesFor(peek);
-  const selectedShade = shades.find((option) => option.model === shown?.model);
+  const selectedShade = shades.find(o => o.id === shade) ?? shades.find(o => o.model === shown?.model);
   function showLamp(base: Piece, style: string, on: boolean) {
+    const options = shadesFor(base);
+    const next = options.find(o => o.id === style) ?? options.find(o => o.model === base.model) ?? options[0];
+    if (!next) return;
     setPhoto(undefined);
     inspect(base);
-    selectShade(style);
+    selectShade(next.id);
     setLit(on);
-    const url = lampLink(location.href, base, style, on);
+    const url = lampLink(location.href, base, next.id, on, peek);
     if (url && url !== location.href) history.replaceState(history.state, "", url);
   }
   function leavePreview() {
@@ -194,7 +198,7 @@ function Builder({ s }: { s: Studio }) {
             {
               p: shown,
               f: samples.find((c) => c.id === sample) || samples[0] || s.finishes[0],
-              w: waxes.find(w => w.id === sampleWax) ?? waxes[0],
+              w: waxes.find(w => w.id === (sampleWax ?? peek.display?.wax)) ?? waxes[0],
               a: undefined,
               cents: 0,
             },
@@ -231,9 +235,16 @@ function Builder({ s }: { s: Studio }) {
   const single = !peek && rows.length === 1;
   const detailPage = single || browsing || (!!peek && !trial);
   const selected = peek || p;
-  const concise = single && p.detail[l].length <= 72 && !p.candle && !p.detail[l].includes(" · ");
+  const concise = single && !p.display?.subtitle?.[l] && p.detail[l].length <= 72 && !p.candle && !p.detail[l].includes(" · ");
   const style = /_(Classic|Modern)$/.test(p.id) ? p.name[l].split(" · ")[1] : "";
-  const examples = useStyling(scene, rows, idx, peek);
+  const examples = useStyling(scene, rows, idx, peek, s.presentation?.examplesOn);
+  const matchesLines = (k: Studio["presets"][number]) =>
+    k.lines.length === lines.length && k.lines.every((line, i) => line.piece === lines[i].piece);
+  const currentSet = !peek && !solo && !params.has("piece") && !edit && pre && matchesLines(pre)
+    ? pre : scene.parts.length > 1 && !peek ? s.presets.find(matchesLines) : undefined;
+  const viewSettings = currentSet?.display ?? (scene.parts.length === 1 || peek ? selected.display : undefined);
+  const lighting = s.presentation?.lighting;
+  const backdrop = viewSettings?.backdrop || lighting?.backdrop;
   const showingPhoto = !!original;
   const canShowExample = examples.available && !unavailable && !showingPhoto;
   const cents = rows.reduce((n, r) => n + r.cents, 0);
@@ -365,7 +376,7 @@ function Builder({ s }: { s: Studio }) {
         <div>
           <p className="ts-label">
             <Link href="/shop">{tr("v4.nav.shop")}</Link>
-            <span className="ts-family"> &nbsp; / &nbsp; Trosheen · Baltic Relief</span>
+            <span className="ts-family"> &nbsp; / &nbsp; Trosheen · {t("family")}</span>
             {peek?.collection && (
               <> &nbsp; / &nbsp; <Link href={"/shop?collection=" + encodeURIComponent(peek.collection)}>{peek.collection}</Link></>
             )}
@@ -388,9 +399,10 @@ function Builder({ s }: { s: Studio }) {
       {replaced && <p role="status">{t("stale")}</p>}
       <div className="ts-layout">
         <div className="ts-left">
-          <div className="ts-display">
-            <div className="ts-stage" data-photo={showingPhoto}>
-              <img className="ts-seal" src="/brand/trosheen-seal-spruce.svg" alt="Trosheen" />
+          <PreviewFrame name={currentSet?.name[l] || (scene.parts.length > 1 && !peek ? s.title[l] : selected.name[l])}>
+            <div className="ts-stage" data-photo={showingPhoto} style={!showingPhoto && backdrop ? { background: backdrop } : undefined}>
+              {s.presentation?.seal !== null &&
+                <img className="ts-seal" src={s.presentation?.seal || "/brand/trosheen-seal-spruce.svg"} alt="Trosheen" />}
               {!detailPage && <div className="ts-switch">
                 {[false, true].map((v) => (
                   <button type="button"
@@ -411,9 +423,11 @@ function Builder({ s }: { s: Studio }) {
               {original && (
                 <img className="ts-original" src={original.src} alt={selected.name[l] + " · " + t("photography") + " " + (photo! + 1)} />
               )}
-              <div className="ts-interactive" aria-hidden={showingPhoto || undefined}>
+              <div className="ts-interactive" inert={showingPhoto} aria-hidden={showingPhoto || undefined}>
                 <Suspense fallback={<div className="ts-poster"><ModelThumbnail subject={scene.parts[0].p} eager /></div>}>
                   <Viewer parts={scene.parts} lines={scene.lines} lifted={scene.lifted} styling={examples.styling}
+                    lighting={lighting} viewSettings={viewSettings}
+                    litImage={selectedShade?.litImage}
                     onUnavailable={setUnavailable}
                     pin={base && markers ? { label: t("mountSpot") + " 1 · " + t("tryOn"), filled: !!insert, open: () => showDisplay(true) } : undefined}
                     placement={!peek && !solo ? placement : undefined} lampOn={!!selectedShade && lit} />
@@ -421,7 +435,7 @@ function Builder({ s }: { s: Studio }) {
               </div>
             </div>
             {(photographs.length > 0 || canShowExample) && (
-              <div className="ts-viewbar" data-photos={photographs.length > 0 || undefined}>
+              <div className="ts-viewbar" data-photos={photographs.length > 0 || undefined} data-gallery={photographs.length > 2 || undefined}>
                 <div className="ts-views" role="group" aria-label={t("displayOptions")}>
                   {photographs.length > 0 && (
                     <button type="button" aria-pressed={!showingPhoto} aria-label={unavailable ? selected.name[l] : t("view3d")}
@@ -430,15 +444,15 @@ function Builder({ s }: { s: Studio }) {
                     </button>
                   )}
                   {photographs.map(({ src, finish }, i) => {
-                    const match = samples.find(f => f.id === finish);
+                    const match = (peek ? samples : s.finishes.filter(f => allowed(p.finishes, f.id))).find(f => f.id === finish);
                     const label = t("photography") + " · " + (match?.name[l] || i + 1);
                     return (
-                      <button key={src} type="button" aria-pressed={i === photo}
+                      <button key={i} type="button" aria-pressed={i === photo}
                         aria-label={label} title={label} onClick={() => {
-                          if (match) sampleFinish(match.id);
+                          if (match && peek) sampleFinish(match.id);
                           setPhoto(i);
                         }}>
-                        <img src={src} alt="" />
+                        <img src={src} alt="" loading="lazy" />
                       </button>
                     );
                   })}
@@ -456,7 +470,7 @@ function Builder({ s }: { s: Studio }) {
                 </p>
               </div>
             )}
-          </div>
+          </PreviewFrame>
           {(base || (!peek && !solo && hasTray)) && (
             <section className="ts-layout-editor" aria-label={t("trayLayout")}>
               <div className="ts-row">
@@ -524,7 +538,7 @@ function Builder({ s }: { s: Studio }) {
                 </div>
                 <h1 aria-live="polite">
                   {peek.name[l].split(" · ")[0]}
-                  <span>{selectedShade ? pieceSubtitle(peek, l) : peek.name[l].split(" · ").slice(1).join(" · ")}</span>
+                  <span>{peek.display?.subtitle?.[l] || (selectedShade ? pieceSubtitle(peek, l) : peek.name[l].split(" · ").slice(1).join(" · "))}</span>
                 </h1>
               </>
             ) : <><small>TROSHEEN · {t("preview")}</small><h2>{peek.name[l]}</h2></>}
@@ -552,7 +566,7 @@ function Builder({ s }: { s: Studio }) {
                   ))}
                 </div>
                 <div role="group" aria-label={t("lampShade")} className="ts-light-shades">
-                  {(["classicShade", "modernShade"] as const).map((family) => (
+                  {(["classicShade", "modernShade"] as const).filter(family => shades.some(o => o.style === family)).map((family) => (
                     <div key={family}>
                       <span>{t(family)}</span>
                       {shades.filter((option) => option.style === family).map((option) => (
@@ -614,7 +628,7 @@ function Builder({ s }: { s: Studio }) {
                   <span>{t(p.group)}{concise && style ? " · " + style : ""}</span>
                   <SavePiece piece={p} />
                 </div>
-                <h1>{p.name[l].split(" · ")[0]}<span>{concise ? p.detail[l] : pieceSubtitle(p, l)}</span></h1>
+                <h1>{p.name[l].split(" · ")[0]}<span>{p.display?.subtitle?.[l] || (concise ? p.detail[l] : pieceSubtitle(p, l))}</span></h1>
               </>
             ) : <>
             <div className="ts-row">
@@ -668,38 +682,6 @@ function Builder({ s }: { s: Studio }) {
                 <button onClick={() => detach(idx)}>{t("beside")}</button>
               </div>
             )}
-            <div className="ts-actions">
-              {single ? <button disabled={max} onClick={() => open("add")}><Plus />{t("add")}</button> :
-                <button onClick={() => open("swap")}><ArrowLeftRight />{t("replace")}</button>}
-              <button
-                disabled={max}
-                onClick={() => {
-                  examples.duplicate();
-                  set(arrangeSet(s, [...lines, { ...lines[idx], mount: undefined }]));
-                  pick(undefined);
-                  announce("");
-                  select(lines.length);
-                  leavePreview();
-                  focus(false);
-                }}
-              >
-                <Copy />
-                {t("duplicate")}
-              </button>
-              {!single && <button
-                onClick={() => {
-                  examples.remove(idx);
-                  set(withoutLine(lines, idx));
-                  pick(undefined);
-                  announce("");
-                  select(Math.max(0, idx - 1));
-                  leavePreview();
-                }}
-              >
-                <Trash2 />
-                {t("remove")}
-              </button>}
-            </div>
             <div className="ts-row">
               <strong>{t("finish")}</strong>
               <span>
@@ -754,6 +736,38 @@ function Builder({ s }: { s: Studio }) {
                 ))}
               </div>
             )}
+            <div className="ts-actions">
+              {single ? <button disabled={max} onClick={() => open("add")}><Plus />{t("add")}</button> :
+                <button onClick={() => open("swap")}><ArrowLeftRight />{t("replace")}</button>}
+              <button
+                disabled={max}
+                onClick={() => {
+                  examples.duplicate();
+                  set(arrangeSet(s, [...lines, { ...lines[idx], mount: undefined }]));
+                  pick(undefined);
+                  announce("");
+                  select(lines.length);
+                  leavePreview();
+                  focus(false);
+                }}
+              >
+                <Copy />
+                {t("duplicate")}
+              </button>
+              {!single && <button
+                onClick={() => {
+                  examples.remove(idx);
+                  set(withoutLine(lines, idx));
+                  pick(undefined);
+                  announce("");
+                  select(Math.max(0, idx - 1));
+                  leavePreview();
+                }}
+              >
+                <Trash2 />
+                {t("remove")}
+              </button>}
+            </div>
             <details>
               <summary>{t("setInfo")}</summary>
               <p>{s.info[l]}</p>

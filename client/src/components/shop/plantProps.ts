@@ -1,5 +1,7 @@
 import * as T from "three";
 import { Props, type Point } from "./propTools";
+import type { Piece } from "../../../../shared/setStudio";
+import { originalExample, type Use } from "./atelier";
 
 const tau = Math.PI * 2;
 
@@ -14,7 +16,7 @@ function leaf(b: Props, parent: T.Group, colour: number, length: number, width: 
     pos.setXYZ(i, x * width * edge, length * t, z * plump * edge - width * bend + .096 * length * Math.sin(t * Math.PI));
   }
   shape.computeVertexNormals();
-  b.mesh(parent, shape, colour, 0, 0, 0);
+  b.mesh(parent, shape, b.leaf(colour), 0, 0, 0);
 }
 
 function rosette(b: Props, wide: boolean, pointed: boolean) {
@@ -71,6 +73,10 @@ function bloom(b: Props, parent: T.Group, size: number, i: number) {
     petal.rotation.set((j % 2 - .38) * .32, a, .115, "YXZ");
   }
   b.oval(flower, 0xcb8626, 0, .93, 0, 3.24, 1.9, 3.24);
+  for (let k=0; k<19; k++) {
+    const a=2.4*k, r=2.8*Math.sqrt(k/19);
+    b.oval(flower, k%2 ? 0xd39929 : 0xdda735, Math.sin(a)*r, 2.81 - r*r*.125, Math.cos(a)*r, .54, .52, .54, 8);
+  }
 }
 
 function seedHead(b: Props, parent: T.Group, size: number, i: number) {
@@ -89,8 +95,8 @@ function seedHead(b: Props, parent: T.Group, size: number, i: number) {
 // Stem origin, floor and throat height, then the spread above the rim.
 // A narrow neck constrains all stems until they have cleared the opening.
 const bouquets: Record<string, number[]> = {
-  "26_Lilija_Classic": [0, 11, 184, 107, 47, 7],
-  "27_Loks_Modern": [36, 10, 166, 96, 42, 3],
+  "26_Lilija_Classic": [0, 11, 184, 90, 51, 9],
+  "27_Loks_Modern": [36, 10, 166, 78, 40, 5],
   "60_Cirulis": [0, 12, 79, 45, 11, 1],
   "69_Adijums": [0, 9, 101, 70, 45, 7],
   "71_Meness": [0, 10, 78, 57, 26, 6],
@@ -100,9 +106,11 @@ const bouquets: Record<string, number[]> = {
   "81_Domas": [0, 60, 96, 27, 21, 5],
 };
 
-export function stems(b: Props, id: string) {
+export function stems(b: Props, piece: Piece, kind: Use) {
+  const measured = originalExample(piece) === kind;
+  const id = measured ? piece.id : "";
   function bunch(x: number, floor: number, rim: number, height: number, spread: number, count: number) {
-    const eucalyptus = id === "69_Adijums";
+    const eucalyptus = kind === "leaves";
     const g = b.group(b.root, x, rim, 0);
     for (let i = 0; i < count; i++) {
       const t = (i + .35) / count, angle = i * 2.4 + (x < 0 ? 2.81 : .42);
@@ -123,15 +131,26 @@ export function stems(b: Props, id: string) {
           joint.rotation.x = .84;
           leaf(b, joint, [0x81916f, 0x617b69, 0x6a8566][j % 3], 25 - j, 9.5, .47);
         }
-      } else if (id === "71_Meness" || id === "04_Aka_Modern" || id === "60_Cirulis" || i % 4 === 2) {
+      } else if (kind === "grasses" || id === "04_Aka_Modern" || id === "60_Cirulis" || i % 4 === 2) {
         seedHead(b, tip, id === "81_Domas" ? .46 : .84, i);
       } else {
-        bloom(b, tip, id.startsWith("04_") ? 1.42 : id === "47_Kopa_Gift" ? .62 : .8 + .17 * Math.cos(i * 3), i);
+        bloom(b, tip, id.startsWith("04_") ? 1.45 : id === "47_Kopa_Gift" ? .82 : 1.05 + .21 * Math.cos(i * 3), i);
         const sprig = b.group(stem, rx * .27, h * .44, rz * .45);
         sprig.rotation.set(.83, angle, .47);
         leaf(b, sprig, 0x958957, h * .36, 2.6, .29);
       }
     }
+  }
+  if (!measured) {
+    const [width, depth, rim] = piece.size;
+    const spread = Math.max(12, Math.min(46, Math.min(width, depth) * .45));
+    const length = Math.max(34, rim * .58);
+    if (kind === "twin") {
+      for (const sign of [-1, 1]) bunch(width * .21 * sign, rim * .25, rim, length, spread * .6, 2);
+    } else {
+      bunch(0, rim * .25, rim, length, spread, kind === "stem" ? 1 : 6);
+    }
+    return;
   }
   if (id === "47_Kopa_Gift") {
     bunch(-14, 28, 53, 56, 20, 1);

@@ -1,4 +1,5 @@
 import type { Language, Piece, Studio } from "../../../../shared/setStudio";
+import type { Example } from "../../../../shared/studioDisplay";
 
 // These examples fit only the workshop's original geometry. Uploaded models
 // and photos keep their own presentation, even when reusing an existing ID.
@@ -40,13 +41,26 @@ const forms = {
   "78_Sapnis": "led", "79_Puskis": "led", "80_Atbalss": "vase", "81_Domas": "vase",
   "82_Skaviens": "wax",
 } as const;
-export type Use = typeof forms[keyof typeof forms];
+export type Use = Example | "lamp";
 const legacy: Record<string, string> = {
   "55_Apskaviens": "55_Vestule", "57_Muziba": "57_Zieds", "60_Cirulis": "60_Vainags", "61_Cimds": "61_Pipene",
 };
-export function exampleFor(p: Piece): Use | undefined {
+// The editor can restore an original file even after its URL has been replaced.
+export function originalCasts() {
+  return Object.keys(forms).map(id => ({ id, stem: "/sets/" + (legacy[id] || id) }));
+}
+
+export function originalExample(p: Piece): Use | undefined {
   if (!Object.hasOwn(forms, p.id) || p.model !== "/sets/" + (legacy[p.id] || p.id) + ".glb") return;
   return forms[p.id as keyof typeof forms];
+}
+
+export function exampleFor(p: Piece): Use | undefined {
+  const override = p.display?.prop?.kind;
+  if (override === "none") return;
+  if (override) return override;
+  const original = originalExample(p);
+  return original === "wax" && !p.candle ? undefined : original;
 }
 
 export type Subject = Piece | Studio["presets"][number];
@@ -55,10 +69,16 @@ const column: Record<Language, number> = { en: 0, lv: 1, ru: 2, pl: 3, uk: 4 };
 type Label = readonly [string, string, string, string, string];
 // Plain-language product names, independent of collection and finish.
 const purposes: Record<Use, Label> = {
+  model: ["Accessory", "Piederums", "Аксессуар", "Dodatek", "Аксесуар"],
   wax: ["Candle", "Svece", "Свеча", "Świeca", "Свічка"],
   teaLight: ["Tealight holder", "Tējas sveces svečturis", "Подсвечник", "Świecznik na tealight", "Свічник"],
   lamp: ["Table lamp", "Galda lampa", "Настольная лампа", "Lampa stołowa", "Настільна лампа"],
   tray: ["Tray", "Paplāte", "Поднос", "Taca", "Таця"],
+  keys: ["Key tray", "Atslēgu paplāte", "Поднос для ключей", "Taca na klucze", "Таця для ключів"],
+  perfume: ["Vanity tray", "Kosmētikas paplāte", "Поднос для косметики", "Taca na kosmetyki", "Таця для косметики"],
+  bangle: ["Jewellery tray", "Rotu paplāte", "Поднос для украшений", "Tacka na biżuterię", "Таця для прикрас"],
+  glassesPen: ["Desk tray", "Galda paplāte", "Настольный поднос", "Tacka na biurko", "Настільна таця"],
+  pen: ["Pen tray", "Paplāte pildspalvām", "Поднос для ручек", "Tacka na długopisy", "Таця для ручок"],
   led: ["LED tealight holder", "LED svečturis", "Подсвечник для LED-свечи", "Świecznik LED", "Свічник для LED-свічки"],
   card: ["Photo holder", "Foto turētājs", "Подставка для фото", "Stojak na zdjęcia", "Тримач для фото"],
   rings: ["Ring dish", "Gredzenu trauciņš", "Блюдце для колец", "Talerzyk na pierścionki", "Блюдце для каблучок"],
@@ -94,11 +114,13 @@ const purposes: Record<Use, Label> = {
 };
 
 export function purpose(piece: Piece, language: Language) {
-  const role = exampleFor(piece);
+  if (piece.display?.subtitle?.[language]) return piece.display.subtitle[language];
+  const role = originalExample(piece) || exampleFor(piece);
   return role ? purposes[role][column[language]] : "";
 }
 
 export function pieceSubtitle(p: Piece, language: Language) {
+  if (p.display?.subtitle?.[language]) return p.display.subtitle[language];
   const [, ...parts] = p.name[language].split(" · ");
   const style = parts.join(" · ");
   const name = purpose(p, language);
@@ -111,13 +133,19 @@ export function pieceSubtitle(p: Piece, language: Language) {
 // space underneath for the matching box. Both can still be viewed solo.
 export function exampleAvailable(p: Piece, occupied: boolean, mounted: boolean) {
   const role = exampleFor(p);
-  return !!role && role !== "lamp" && !(occupied && (role === "tray" || role === "trough"))
+  return !!role && role !== "lamp" && !(occupied && (p.group === "tray" || role === "tray" || role === "trough"))
     && !(mounted && (role === "lid" || role === "bust"));
 }
 
 // Object labels accompany the preview switch. Keep these out of the cart,
 // which describes only the selected workshop piece, finish and candle options.
 const extras = {
+  keys: ["Keys", "Atslēgas", "Ключи", "Klucze", "Ключі"],
+  perfume: ["Perfume & ring", "Smaržas un gredzens", "Духи и кольцо", "Perfumy i pierścionek", "Парфуми й каблучка"],
+  bangle: ["Bangle & ring", "Aproce un gredzens", "Браслет и кольцо", "Bransoletka i pierścionek", "Браслет і каблучка"],
+  glassesPen: ["Glasses & pen", "Brilles un pildspalva", "Очки и ручка", "Okulary i długopis", "Окуляри й ручка"],
+  pen: ["Pen", "Pildspalva", "Ручка", "Długopis", "Ручка"],
+  model: purposes.model,
   wax: ["Wax & wick", "Vasks un dakts", "Воск и фитиль", "Wosk i knot", "Віск і ґніт"],
   teaLight: ["Tealight", "Tējas svece", "Чайная свеча", "Podgrzewacz", "Чайна свічка"],
   led: ["LED tealight", "LED tējas svece", "LED-свеча", "Podgrzewacz LED", "LED-свічка"],
@@ -153,18 +181,19 @@ const extras = {
 } satisfies Record<Exclude<Use, "twin" | "stem" | "lamp" | "leaf">, Label>;
 
 const trayLabels: Record<string, Label> = {
-  "30_Ovala_Classic": ["Perfume & ring", "Smaržas un gredzens", "Духи и кольцо", "Perfumy i pierścionek", "Парфуми й каблучка"],
-  "38_Rezgis_Modern": ["Glasses & pen", "Brilles un pildspalva", "Очки и ручка", "Okulary i długopis", "Окуляри й ручка"],
+  "30_Ovala_Classic": extras.perfume,
+  "38_Rezgis_Modern": extras.glassesPen,
   "62_Orbita": extras.pencils,
 };
-const keyLabel: Label = ["Keys", "Atslēgas", "Ключи", "Klucze", "Ключі"];
 export function exampleLabel(p: Piece, language: Language) {
   const role = exampleFor(p);
   if (!role || role === "lamp") return "";
+  const custom = p.display?.prop?.label?.[language];
+  if (custom) return custom;
   if (role === "tray") {
-    const label = ["31_Mala_Modern", "36_Sturis_Modern", "48_Daugavpils"].includes(p.id) ? keyLabel : trayLabels[p.id];
+    const label = ["31_Mala_Modern", "36_Sturis_Modern", "48_Daugavpils"].includes(p.id) ? extras.keys : trayLabels[p.id];
     if (label) return label[column[language]];
   }
-  const key = role === "twin" || role === "stem" ? "vase" : role === "leaf" ? "box" : role;
+  const key = role === "twin" || role === "stem" ? "vase" : role === "leaf" ? "rings" : role;
   return extras[key][column[language]];
 }
